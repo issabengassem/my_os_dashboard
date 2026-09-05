@@ -628,10 +628,39 @@ app.get('/api/hermes/status', (req, res) => {
   });
 });
 
-// Manual cron dispatch: run a job on demand (detached, fire-and-forget).
+// Manual-run pids recorded at trigger time (jobId -> {pid, at}).
+const cronPids = new Map();
+
+// Live log of a manual run: last 200 lines of /tmp/cron-manual-<id>.log.
+// id is charset-locked and the path template is fixed -> no traversal possible.
+app.get('/api/cron/log/:jobId', (req, res) => {
+  const id = req.params.jobId;
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad job id.' });
+  const rec = cronPids.get(id);
+  const pid = rec && /^\d+$/.test(String(rec.pid)) ? rec.pid : null;
+  const remote = `LOG="/tmp/cron-manual-${id}.log"; ` +
+    `if [ ! -f "$LOG" ]; then echo "NOLOG"; exit 3; fi; ` +
+    (pid
+      ? `if kill -0 ${pid} 2>/dev/null && tr '\\0' ' ' </proc/${pid}/cmdline 2>/dev/null | grep -q hermes; then echo "STATE:running"; else echo "STATE:done"; fi; `
+      : `echo "STATE:done"; `) +
+    `echo "---LOG---"; tail -n 200 "$LOG" 2>&1`;
+  sshExec(remote, { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+    const so = String(stdout || '');
+    if (error && !so.trim()) {
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    }
+    if (/^NOLOG/m.test(so)) {
+      return res.status(404).json({ ok: false, error: 'No manual run log for this job yet — hit Run Now first.' });
+    }
+    const running = /^STATE:running/m.test(so);
+    const log = (so.split('---LOG---')[1] || '').replace(/^\s*\n/, '').slice(0, 60000);
+    res.json({ ok: true, job: { id }, log: log || '(empty log)', completed: !running });
+  });
+});
 // Name or id accepted — resolved against the LIVE job list, so only known
 // ids ever reach SSH (injection-proof). 10-min cooldown per job + in-flight
 // guard returns 409 on duplicates. Circuit-breaker aware (503 when tripped).
+// Manual cron dispatch: run a job on demand (detached, fire-and-forget).
 const cronInFlight = new Set();
 const cronCool = new Map();
 const CRON_COOLDOWN_MS = 600000;
@@ -672,6 +701,10 @@ app.post('/api/cron/trigger', async (req, res) => {
     }
     const pid = (so.match(/PID:(\d+)/) || [])[1] || null;
     cronCool.set(job.id, Date.now());
+    if (pid) {
+      cronPids.set(job.id, { pid, at: Date.now() });
+      if (cronPids.size > 20) cronPids.delete(cronPids.keys().next().value);
+    }
     cronCache.at = 0;
     appendLog({ skill: 'manual_cron', model: job.id, status: 'done', detail: `${job.name} pid=${pid} log=${log}` });
     res.json({ ok: true, job: { id: job.id, name: job.name }, pid, log });

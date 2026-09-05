@@ -308,6 +308,21 @@ tailwind.config = { theme: { extend: {
   </div>
 </div>
 
+<!-- ============ CRON LOG MODAL ============ -->
+<div id="logModal" class="hidden fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+  <div class="card !bg-[#0a1110] p-5 w-full max-w-2xl">
+    <div class="flex items-center gap-2 flex-wrap">
+      <h3 id="logTitle" class="font-bold text-white text-sm">Run log</h3>
+      <span id="logState" class="text-[10px] font-mono px-1.5 py-0.5 rounded border border-edge text-slate-400">…</span>
+      <span class="ml-auto"></span>
+      <label class="text-[11px] font-mono text-slate-400 flex items-center gap-1.5"><input id="logAuto" type="checkbox" checked class="accent-yellow-500"> auto 4s</label>
+      <button class="pillbtn" onclick="copyCronLog()">COPY LOG</button>
+      <button class="pillbtn" onclick="closeLogModal()">CLOSE</button>
+    </div>
+    <pre id="cronLogPre" class="mt-3 p-4 text-xs font-mono text-slate-300 h-96 overflow-y-auto whitespace-pre-wrap bg-black/40 border border-edge rounded-lg">loading…</pre>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 let curModel = 'openai/gpt-5.6-luna', curEffort = 'HIGH';
@@ -441,7 +456,7 @@ async function loadMemory(fresh){try{const r=await api('/api/memory'+(fresh?'?fr
 async function loadCron(fresh){try{const r=await api('/api/cron'+(fresh?'?fresh=1':''));const d=await r.json();if(!d.ok)throw new Error(d.error||'vps');
   const s=d.scheduler||{};
   $('cronSched').innerHTML=`<span class="${s.running?'text-emerald-300':'text-red-300'}">${s.running?'● SCHEDULER RUNNING':'● SCHEDULER DOWN'}</span><span class="text-slate-500"> · </span>${escAttr((s.summary||[]).join(' · '))}${d.cached?' <span class="text-slate-600">(cached)</span>':''}`;
-  $('cronJobs').innerHTML=(d.jobs||[]).map(j=>`<div class="card p-4"><div class="flex items-center gap-2"><p class="font-bold text-white text-sm">${escAttr(j.name||j.id)}</p><span class="text-[10px] font-mono px-1.5 py-0.5 rounded border ${j.state==='active'?'border-emerald-500/40 text-emerald-300':'border-edge text-slate-500'}">${escAttr(j.state)}</span><span class="ml-auto text-[10px] font-mono text-slate-500">${escAttr(j.schedule)}</span></div><p class="text-[11px] font-mono text-slate-500 mt-2">next <b class="text-slate-300">${escAttr(j.next||'?')}</b> · last <b class="text-slate-300">${escAttr(j.last||'?')}</b>${j.script?' · <span class="text-slate-600">'+escAttr(j.script)+'</span>':''}</p><div class="mt-2.5"><button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="triggerCron('${escAttr(j.id)}','${escAttr(j.name||j.id)}',this)">▶ RUN NOW</button></div></div>`).join('')||'<div class="text-sm text-slate-600">No jobs.</div>';
+  $('cronJobs').innerHTML=(d.jobs||[]).map(j=>`<div class="card p-4"><div class="flex items-center gap-2"><p class="font-bold text-white text-sm">${escAttr(j.name||j.id)}</p><span class="text-[10px] font-mono px-1.5 py-0.5 rounded border ${j.state==='active'?'border-emerald-500/40 text-emerald-300':'border-edge text-slate-500'}">${escAttr(j.state)}</span><span class="ml-auto text-[10px] font-mono text-slate-500">${escAttr(j.schedule)}</span></div><p class="text-[11px] font-mono text-slate-500 mt-2">next <b class="text-slate-300">${escAttr(j.next||'?')}</b> · last <b class="text-slate-300">${escAttr(j.last||'?')}</b>${j.script?' · <span class="text-slate-600">'+escAttr(j.script)+'</span>':''}</p><div class="mt-2.5 flex gap-2"><button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="triggerCron('${escAttr(j.id)}','${escAttr(j.name||j.id)}',this)">▶ RUN NOW</button><button class="pillbtn" onclick="openLogModal('${escAttr(j.id)}','${escAttr(j.name||j.id)}')">📄 VIEW LOG</button></div></div>`).join('')||'<div class="text-sm text-slate-600">No jobs.</div>';
   $('cronRuns').innerHTML=(d.runs||[]).map(x=>`<div class="py-0.5 border-b border-white/5 break-all"><span class="text-slate-600">${escAttr(x.at||'')}</span> <span class="${x.status==='failed'?'text-red-300':'text-emerald-300'}">${escAttr(x.status)}</span> <span class="text-slate-400">job=${escAttr(x.job)}</span> <span class="text-slate-600">${escAttr(x.id||'').slice(0,8)}</span></div>`).join('')||'<div class="text-slate-600">No runs yet.</div>';}catch(e){$('cronSched').textContent='VPS error: '+e.message;}}
 
 /* manual cron dispatch */
@@ -454,6 +469,25 @@ async function triggerCron(id,name,btn){if(!confirm('Run "'+name+'" now on the V
     if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
     flash('✓ Triggered'+(d.pid?' · pid '+d.pid:''),true);
     setTimeout(()=>loadCron(true),10000);}catch(e){flash('✕ '+(e.message||'Failed').slice(0,60),false);}fetchLogs();}
+
+/* cron run-log viewer */
+let logPoll=null,logJobId=null;
+async function fetchCronLog(){if(!logJobId)return;try{const r=await api('/api/cron/log/'+encodeURIComponent(logJobId));const d=await r.json();
+  if(r.status===404||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+  $('cronLogPre').textContent=d.log||'(empty)';
+  $('cronLogPre').scrollTop=$('cronLogPre').scrollHeight;
+  const st=$('logState');
+  if(d.completed){st.textContent='● DONE';st.className='text-[10px] font-mono px-1.5 py-0.5 rounded border border-emerald-500/40 text-emerald-300';if(logPoll){clearInterval(logPoll);logPoll=null;}}
+  else{st.textContent='● RUNNING';st.className='text-[10px] font-mono px-1.5 py-0.5 rounded border border-gold/50 text-gold';}
+ }catch(e){$('cronLogPre').textContent='Error: '+e.message;const st=$('logState');st.textContent='✕ ERROR';st.className='text-[10px] font-mono px-1.5 py-0.5 rounded border border-red-500/40 text-red-300';if(logPoll){clearInterval(logPoll);logPoll=null;}}}
+function openLogModal(id,name){logJobId=id;$('logTitle').textContent='Run log · '+name;$('cronLogPre').textContent='loading…';
+  $('logModal').classList.remove('hidden');fetchCronLog();
+  if(logPoll)clearInterval(logPoll);
+  logPoll=setInterval(()=>{const a=$('logAuto');if(a&&a.checked&&logJobId)fetchCronLog();},4000);}
+function closeLogModal(){if(logPoll){clearInterval(logPoll);logPoll=null;}logJobId=null;$('logModal').classList.add('hidden');}
+function copyCronLog(){const t=$('cronLogPre').textContent||'';
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>{});return;}
+  const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch{}ta.remove();}
 
 /* spend ledger via /api/costs */
 let costLoaded=false;
@@ -521,7 +555,7 @@ async function openSettings(){$('settingsModal').classList.remove('hidden');$('s
  $('settingsBody').innerHTML=`<div>backend <b class="text-white">${esc(c.host||'?')}</b> · user <b class="text-white">${esc(c.user||'?')}</b></div><div>bind <b class="text-white">${esc(c.bind||'?')}</b> · token auth <b class="text-white">${c.authRequired?'ON':'OFF'}</b></div><div>runs today <b class="text-white">${s.total}</b> · VPS chats <b class="text-white">${s.vpsChats}</b></div><div class="text-slate-600">token: ${dashToken?'saved in this browser':'not set'}</div>`;}catch(e){$('settingsBody').textContent='Failed: '+e.message;}}
 function closeSettings(){$('settingsModal').classList.add('hidden');}
 function clearToken(){localStorage.removeItem('dash_token');dashToken='';openSettings();}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();closeLogModal();}});
 
 loadChats();buildModelDrop();loadSkills();fetchLogs();checkVps();loadStats();setModel(curModel);syncEffort();
 </script>
