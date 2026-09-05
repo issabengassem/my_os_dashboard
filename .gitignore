@@ -15,6 +15,9 @@ runs.log
 runs.log.1
 *.log
 
+# local process bookkeeping
+server.pid
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

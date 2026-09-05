@@ -1,53 +1,80 @@
-# Agentic OS Dashboard
+# Hermes Dashboard — Claude Code OS
 
-Dark-mode control center to trigger local AI agent skills (via headless CLI) and track every run in an execution log.
+Personal control center for the **Hermes agent running on a VPS** (`hermes@104.248.37.168` via SSH).
+Chat, resume sessions, browse transcripts, memory, cron jobs, and spend — no mock data: every number comes from `runs.log` or the VPS live.
 
 ## Requirements
 
-- Node.js 18+
+- Node.js 18+, Windows PowerShell 5.1+
+- OpenSSH client + key at `%USERPROFILE%\.ssh\hermes_ed25519` (passwordless)
+- Local `claude` CLI (optional — only for the Skills tab; falls back to mock)
 
-## Install
+## Start / stop
 
-```bash
+```powershell
 npm install
+powershell -ExecutionPolicy Bypass -File .\start-hidden.ps1  # hidden, skips if :3000 busy
+powershell -ExecutionPolicy Bypass -File .\stop.ps1           # stops via server.pid
 ```
 
-## Start
+Open http://localhost:3000 (binds **127.0.0.1 only**).
 
-```bash
-npm start
-# or
-node server.js
-```
-
-Then open http://localhost:3000 (or the port from `PORT` env var).
-
-## How it works
-
-- Click a skill card → pick a model + optional prompt override → **Run**.
-- `POST /api/run-agent` executes:
-  ```
-  claude -p "/<skill>" --model <model>
-  ```
-- If the `claude` CLI is not installed, the server returns a graceful **mock** response instead of crashing.
-- Every run (running / done / failed) is appended to `runs.log` with timestamp, skill, model, and status.
-- `GET /api/logs` returns the log contents; the dashboard terminal panel polls it every 3s.
+**Autostart:** `setup-startup.ps1` drops a `HermesDashboard.lnk` into the Windows Startup
+folder (no admin needed — already installed). `setup-task.ps1` registers a logon
+Scheduled Task instead, but requires an elevated shell.
 
 ## API
 
-| Method | Endpoint         | Body                                      |
-|--------|------------------|-------------------------------------------|
-| POST   | `/api/run-agent` | `{ "skill": "cleanup-workspace", "model": "claude-sonnet-5", "prompt": "optional override" }` |
-| GET    | `/api/logs`      | —                                         |
-| GET    | `/api/status`    | —                                         |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/status` | local health |
+| GET | `/api/config` | public client config (token required? bind, host) |
+| GET | `/api/stats?range=1\|7\|28` | real totals from `runs.log` + 28 daily buckets |
+| GET | `/api/chats` | real VPS session list (60s cache) |
+| GET | `/api/chats/:id` | real transcript via `sessions export` (5-min cache) |
+| POST | `/api/hermes` | chat: `{message, model, provider, resume, skill, effort}` → `hermes chat -q --cli -Q` over SSH |
+| GET | `/api/hermes/status` | `hermes serve --status` via SSH (circuit-broken) |
+| GET | `/api/memory[?fresh=1]` | provider + `MEMORY.md`/`USER.md` + categories (5-min cache) |
+| GET | `/api/cron[?fresh=1]` | scheduler status + jobs + runs, read-only (2-min cache) |
+| GET | `/api/costs` | ledger: runs.log counts + per-session VPS token/cost + OpenRouter public prices |
+| GET | `/api/skills` | local `~/.claude/skills` |
+| POST | `/api/run-agent` | local `claude -p "/skill"` run (mock fallback) |
+| GET | `/api/logs` | last 200 `runs.log` lines |
+
+## Environment variables
+
+| Var | Default | Purpose |
+|---|---|---|
+| `PORT` | `3000` | listen port |
+| `BIND_HOST` | `127.0.0.1` | never expose to LAN without a token |
+| `DASH_TOKEN` | _(empty)_ | when set, every `/api/*` needs header `x-dash-token` (UI prompts once, stores in `localStorage`) |
+| `HERMES_HOST` / `HERMES_USER` / `HERMES_KEY` | `104.248.37.168` / `hermes` / `~/.ssh/hermes_ed25519` | VPS SSH target |
+| `SKILLS_DIR` | `~/.claude/skills` | local skills folder |
+
+## SSH & failover
+
+- All VPS calls use `ssh -i KEY -o BatchMode=yes -o ConnectTimeout=15` via `execFile` argv
+  (no shell → no quoting bugs on Windows; inputs charset-validated).
+- **Busy guard:** one `/api/hermes` at a time; extras get `429 + Retry-After`.
+- **Circuit breaker:** after 3 straight status failures, `/api/hermes/status` answers cached-offline
+  for 5 min without touching SSH. Browser backs off 90s → 5min on failures.
+- **Log rotation:** `runs.log` rotates at ~1MB (`runs.log.1` kept), appended async.
+- Transport failures always surface as `502 { ok:false }` — never as fake chat text.
 
 ## Project structure
 
 ```
-├── package.json
-├── server.js
-├── runs.log
-├── README.md
-└── public/
-    └── index.html
+├── server.js            # express API + SSH layer
+├── public/index.html    # dashboard (Tailwind CDN)
+├── runs.log             # execution ledger (git-ignored, rotated)
+├── start-hidden.ps1     # hidden start (writes server.pid)
+├── stop.ps1             # stop via server.pid
+├── setup-startup.ps1    # autostart, no admin
+├── setup-task.ps1       # autostart via Scheduled Task (needs admin)
+└── README.md
 ```
+
+## VPS hardening
+
+See the P3 report / run these on the VPS to stop fail2ban throttling the dashboard:
+`MaxStartups` tuning in `/etc/ssh/sshd_config` + `ignoreip` in `/etc/fail2ban/jail.local`.
