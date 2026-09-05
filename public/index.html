@@ -384,6 +384,18 @@ tailwind.config = { theme: { extend: {
   </div>
 </div>
 
+<!-- ============ CONFIRM MODAL (replaces native confirm/alert) ============ -->
+<div id="confirmModal" class="hidden fixed inset-0 z-[70] grid place-items-center p-4" style="background:rgba(18,18,20,0.85);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)" onclick="if(event.target===this)settleConfirm(false)">
+  <div class="w-full max-w-sm rounded-xl p-5" style="background:#101314;border:1px solid rgba(255,255,255,0.1);box-shadow:0 20px 60px rgba(0,0,0,0.6)">
+    <h3 id="confirmTitle" class="font-bold text-white text-sm">Confirm</h3>
+    <p id="confirmMsg" class="text-sm text-slate-400 mt-2 leading-relaxed"></p>
+    <div class="flex gap-2 mt-5">
+      <button id="confirmNo" class="pillbtn flex-1 !py-2 text-center">Cancel</button>
+      <button id="confirmYes" class="flex-1 rounded-lg font-mono text-xs font-bold py-2 bg-gold text-black hover:brightness-110 transition">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 let curModel = 'openai/gpt-5.6-luna', curEffort = 'HIGH';
@@ -433,13 +445,20 @@ function paintRail(chats){const el=$('raildots');if(!el)return;const list=(chats
  el.innerHTML=list.length?list.map(c=>`<div onclick="openSession('${escAttr(c.id)}')" title="${escAttr(c.title||c.id)} · ${escAttr(c.age||'')}" class="w-8 h-8 rounded border border-gold/30 bg-gold/10 grid place-items-center text-[9px] text-gold cursor-pointer hover:bg-gold/25">◍</div>`).join(''):'<div class="text-[9px] text-slate-600 font-mono">none</div>';}
 
 /* skills — loaded live from ISSA's own .claude/skills via /api/skills, direct CLI mode */
-function paintSkills(){$('skillsGrid').innerHTML=SKILLS.length?SKILLS.map((s,i)=>`<button onclick="runSkill(${i})" class="card p-5 text-left hover:border-gold/50 transition group"><p class="font-mono text-[11px] text-gold">/${escAttr(s.slug)} <span class="text-slate-600">· ${escAttr(s.source||'local')}</span></p><h3 class="font-bold text-white mt-1 group-hover:text-gold">${escAttr(s.title)}</h3><p class="text-sm text-slate-400 mt-1">${escAttr(s.desc)}</p><span class="text-xs font-bold text-gold mt-3 inline-block">Run via CLI →</span></button>`).join(''):'<div class="text-sm text-slate-500">No skills found — drop a .md file or SKILL.md folder into ./skills.</div>';}
+function paintSkills(){$('skillsGrid').innerHTML=SKILLS.length?SKILLS.map((s,i)=>`<div class="card p-5 text-left hover:border-gold/50 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition group"><p class="font-mono text-[11px] text-gold">/${escAttr(s.slug)} ${s.source==='local'?'<span class="inline-block text-[10px] rounded bg-gold/15 text-gold px-1.5 py-0.5 ml-1">LOCAL</span>':'<span class="inline-block text-[10px] rounded bg-slate-600/30 text-slate-400 px-1.5 py-0.5 ml-1">CLAUDE</span>'}</p><h3 class="font-bold text-white mt-1 group-hover:text-gold">${escAttr(s.title)}</h3><p class="text-sm text-slate-400 mt-1">${escAttr(s.desc)}</p><div class="mt-3.5 flex gap-2"><button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="runSkill(${i},this)">⚡ RUN SKILL</button><button class="pillbtn" onclick="copySkillCmd('${escAttr(s.slug)}',this)">📋 COPY CLI</button></div></div>`).join(''):'<div class="text-sm text-slate-500">No skills found — drop a .md file or SKILL.md folder into ./skills.</div>';}
 function escAttr(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadSkills(){try{const r=await api('/api/skills');const d=await r.json();SKILLS=d.skills||[];
   const sd=$('skillsDirs');if(sd)sd.textContent=(d.dirs||[]).join('  ·  ')||'(no folders)';}catch{SKILLS=[];}paintSkills();}
-async function runSkill(i){const s=SKILLS[i];$('skillOut').textContent='⏳ running /'+s.slug+' …';
+async function runSkill(i,btn){const s=SKILLS[i];if(!s)return;$('skillOut').textContent='⏳ running /'+s.slug+' …';
+  const orig=btn?btn.innerHTML:null;if(btn){btn.disabled=true;btn.innerHTML='⚡ RUNNING…';}
   try{const r=await api('/api/run-agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({skill:s.slug,model:'claude-sonnet-5'})});
-  const d=await r.json();$('skillOut').textContent=(d.mocked?'[mock]\n':'')+(d.output||d.error||'(empty)');}catch(e){$('skillOut').textContent='Network error: '+e.message;}fetchLogs();}
+  const d=await r.json();$('skillOut').textContent=(d.mocked?'[mock]\n':'')+(d.output||d.error||'(empty)');
+  if(btn){btn.innerHTML='✓ DONE';setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false;},2500);}}catch(e){$('skillOut').textContent='Network error: '+e.message;
+  if(btn){btn.innerHTML=orig;btn.disabled=false;}}fetchLogs();}
+function copySkillCmd(slug,btn){const cmd='claude -p "/'+slug+'"';const done=()=>{const o=btn.innerHTML;btn.innerHTML='✓ COPIED';setTimeout(()=>{btn.innerHTML=o;},2000);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(cmd).then(done).catch(()=>fallbackCopy(cmd,done));return;}
+  fallbackCopy(cmd,done);}
+function fallbackCopy(text,done){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch{}ta.remove();}
 
 /* chats list — real VPS sessions via /api/chats */
 let pendingResume = null;
@@ -507,6 +526,16 @@ $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 function quickAsk(){const v=$('agentQuick').value.trim();if(!v)return;show('chats');$('chatInput').value=v;sendChat();$('agentQuick').value='';}
 $('agentQuick').addEventListener('keydown',e=>{if(e.key==='Enter')quickAsk();});
 
+/* dark confirm modal — Promise-based, replaces native confirm()/alert() */
+let confirmResolve=null;
+function askConfirm(title,msg,yesLabel){return new Promise(res=>{confirmResolve=res;
+  $('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;
+  $('confirmYes').textContent=yesLabel||'Confirm';
+  $('confirmModal').classList.remove('hidden');});}
+function settleConfirm(v){$('confirmModal').classList.add('hidden');if(confirmResolve){const r=confirmResolve;confirmResolve=null;r(v);}}
+$('confirmNo').onclick=()=>settleConfirm(false);
+$('confirmYes').onclick=()=>settleConfirm(true);
+
 /* toast */
 function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-lg border border-gold/50 bg-[#0a1110] text-gold text-sm font-mono shadow-2xl';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000);}
 
@@ -550,7 +579,7 @@ async function loadWorkflows(fresh){try{const r=await api('/api/n8n/workflows'+(
   loadN8nExecs();}catch(e){$('wfGrid').innerHTML='<div class="text-sm text-red-300">Error loading workflows: '+esc(e.message)+'</div>';}}
 
 /* manual n8n workflow trigger (button passed explicitly — no jQuery here) */
-async function triggerWf(id,name,btn){if(!confirm('Trigger workflow "'+name+'" via its production webhook?'))return;
+async function triggerWf(id,name,btn){if(!await askConfirm('Trigger workflow','Trigger "'+name+'" via its production webhook?','Trigger'))return;
   const orig=btn.innerHTML;btn.disabled=true;btn.innerHTML='Running…';
   const flash=(txt,ok)=>{btn.innerHTML=txt;btn.classList.toggle('!text-emerald-300',ok);btn.classList.toggle('!text-red-300',!ok);
     setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false;btn.classList.remove('!text-emerald-300','!text-red-300');},8000);};
@@ -559,7 +588,7 @@ async function triggerWf(id,name,btn){if(!confirm('Trigger workflow "'+name+'" v
     flash('✓ Triggered · '+d.webhook,true);setTimeout(()=>loadWorkflows(true),8000);}catch(e){flash('✕ '+(e.message||'Failed').slice(0,60),false);}fetchLogs();}
 
 /* activate / deactivate toggle — badge flips on fresh reload */
-async function toggleWf(id,name,active,btn){if(!confirm((active?'Deactivate':'Activate')+' "'+name+'"? '+(active?'Production triggers stop.':'Production triggers go live.')))return;
+async function toggleWf(id,name,active,btn){if(!await askConfirm((active?'Deactivate':'Activate')+' "'+name+'"',(active?'Production triggers stop.':'Production triggers go live.'),(active?'Deactivate':'Activate')))return;
   const orig=btn.innerHTML;btn.disabled=true;btn.innerHTML='…';
   try{const r=await api('/api/n8n/toggle/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({active})});
     const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
@@ -581,7 +610,7 @@ function openPayloadFor(id,name){const xs=n8nExecs.filter(x=>String(x.workflowId
   if(!xs.length){openPayloadModal('No executions recorded for "'+name+'" yet.',name);return;}
   const x=xs[0];
   openPayloadModal('exec '+x.id+' · '+(x.status||'?')+' · started '+(x.startedAt||'?')+(x.stoppedAt?'\nstopped '+x.stoppedAt:'')+(x.error?'\n\nERROR:\n'+x.error:'\n\n'+JSON.stringify(x,null,2).slice(0,4000)),name);}
-async function triggerCron(id,name,btn){if(!confirm('Run "'+name+'" now on the VPS?'))return;
+async function triggerCron(id,name,btn){if(!await askConfirm('Run "'+name+'"','Launches immediately on the VPS (10-min cooldown applies).','Run Now'))return;
   const orig=btn.innerHTML;btn.disabled=true;btn.innerHTML='Running…';
   const flash=(txt,ok)=>{btn.innerHTML=txt;btn.classList.toggle('!text-emerald-300',ok);btn.classList.toggle('!text-red-300',!ok);
     setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false;btn.classList.remove('!text-emerald-300','!text-red-300');},8000);};
@@ -676,7 +705,7 @@ async function openSettings(){$('settingsModal').classList.remove('hidden');$('s
  $('settingsBody').innerHTML=`<div>backend <b class="text-white">${esc(c.host||'?')}</b> · user <b class="text-white">${esc(c.user||'?')}</b></div><div>bind <b class="text-white">${esc(c.bind||'?')}</b> · token auth <b class="text-white">${c.authRequired?'ON':'OFF'}</b></div><div>runs today <b class="text-white">${s.total}</b> · VPS chats <b class="text-white">${s.vpsChats}</b></div><div class="text-slate-600">token: ${dashToken?'saved in this browser':'not set'}</div>`;}catch(e){$('settingsBody').textContent='Failed: '+e.message;}}
 function closeSettings(){$('settingsModal').classList.add('hidden');}
 function clearToken(){localStorage.removeItem('dash_token');dashToken='';openSettings();}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();closeLogModal();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();closeLogModal();closePayloadModal();settleConfirm(false);}});
 
 loadChats();buildModelDrop();loadSkills();fetchLogs();checkVps();loadStats();setModel(curModel);syncEffort();
 </script>
