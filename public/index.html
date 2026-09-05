@@ -365,6 +365,11 @@ tailwind.config = { theme: { extend: {
           <button class="pillbtn" onclick="termReconnect()">⟳ RECONNECT</button>
           <button class="pillbtn" onclick="termClear()">CLEAR</button>
         </div>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <button class="pillbtn hover:!border-gold/60 hover:!text-gold transition" title="Run the Hermes doctor script" onclick="termQuick('/opt/hermes/doctor-hermes.sh\n')">🩺 DOCTOR CHECK</button>
+          <button class="pillbtn hover:!border-gold/60 hover:!text-gold transition" title="Run the Hermes status script" onclick="termQuick('/opt/hermes/status-hermes.sh\n')">◍ HERMES STATUS</button>
+          <button class="pillbtn hover:!border-gold/60 hover:!text-gold transition" title="Show memory and disk usage" onclick="termQuick('free -h && df -h\n')">💾 MEMORY &amp; DISK</button>
+        </div>
         <div class="card mt-4 overflow-hidden">
           <div class="px-4 py-2 border-b border-edge flex justify-between text-[11px] font-mono text-slate-500"><span>● ● ●&nbsp;&nbsp; ssh pty · xterm</span><span>vps shell — keystrokes stream live</span></div>
           <div id="termBox" class="h-[480px] bg-[#121214]"></div>
@@ -720,6 +725,11 @@ function termConnect(){
   termWs.onerror=()=>termSetState('✕ ERROR','border-red-500/40 text-red-300');}
 function termReconnect(){if(termObj){termObj.clear();}termConnect();}
 function termClear(){try{termObj&&termObj.clear();}catch{}}
+/* quick-action chips: focus + pipe a command into the live pty */
+function termQuick(cmd){if(!termObj){toast('Open the Terminal tab first.');return;}
+  try{termObj.focus();}catch{}
+  if(termWs&&termWs.readyState===1){try{termWs.send(JSON.stringify({t:'in',d:cmd}));}catch{}}
+  else toast('Terminal not connected — hit ⟳ RECONNECT.');}
 window.addEventListener('resize',()=>{try{if($('view-terminal').classList.contains('on'))termFit&&termFit.fit();}catch{}});
 
 /* logs */
