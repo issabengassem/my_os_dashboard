@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Claude Code OS — Hermes Agent</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { ink:'#07090b', panel:'#0c1112', panel2:'#101618', edge:'#1d2626', gold:'#e8b73a', golddeep:'#8a6a1c', cream:'#f3ead2', moss:'#122019' },
+  fontFamily: { sans:['Inter','system-ui','sans-serif'], mono:['JetBrains Mono','ui-monospace','monospace'] }
+}}};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  html,body{height:100%}
+  body{background:#050708;color:#d7ded9;font-family:Inter,system-ui,sans-serif}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#26302f;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+  .navbtn{display:flex;align-items:center;gap:.6rem;width:100%;padding:.5rem .75rem;border-radius:.6rem;font-size:.82rem;color:#9fb0ab}
+  .navbtn:hover{background:#ffffff0d;color:#e8efec}
+  .navbtn.active{background:#ffffff12;color:#fff;box-shadow:inset 2px 0 0 #e8b73a}
+  .goldbtn{background:linear-gradient(180deg,#2a2410,#171306);border:1px solid #6b5518;color:#f5c93f;font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.06em;box-shadow:0 0 18px #e8b73a22,inset 0 1px 0 #ffffff22}
+  .goldbtn:hover{box-shadow:0 0 26px #e8b73a44,inset 0 1px 0 #ffffff33}
+  .card{background:linear-gradient(180deg,#0e1414,#0a0f10);border:1px solid #1e2a29;border-radius:.9rem}
+  .statcard{position:relative;overflow:hidden;border-radius:.9rem;border:1px solid #22302f;padding:1rem 1.1rem;min-height:118px}
+  .engrave{background:
+    radial-gradient(1200px 500px at 60% -10%, #2b3f3a55, transparent 60%),
+    repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 46px),
+    repeating-linear-gradient(0deg,#ffffff05 0 2px,transparent 2px 30px),
+    linear-gradient(180deg,#1c2a28,#0b1212);}
+  .archbg{background:
+    radial-gradient(900px 420px at 50% 110%, #e8d9a822, transparent 60%),
+    linear-gradient(180deg,rgba(5,8,8,.25),rgba(5,8,8,.78)),
+    repeating-linear-gradient(90deg,#f3ead214 0 3px,transparent 3px 90px),
+    linear-gradient(180deg,#23322f,#0c1413);}
+  .userbubble{background:#f3ead2;color:#1a1608;border-radius:.9rem .9rem .25rem .9rem}
+  .assistantcard{background:#0d1514f2;border:1px solid #223130;border-radius:.9rem}
+  .pillbtn{font-family:'JetBrains Mono',monospace;font-size:10px;padding:.3rem .6rem;border-radius:.45rem;border:1px solid #2b3a38;color:#8fa19b}
+  .pillbtn.on{border-color:#e8b73a;color:#f5c93f;background:#e8b73a14;box-shadow:0 0 12px #e8b73a33}
+  .modelitem{display:flex;align-items:center;gap:.5rem;padding:.42rem .7rem;border-radius:.5rem;font-size:.8rem;font-family:'JetBrains Mono',monospace;color:#c6d2cc;cursor:pointer}
+  .modelitem:hover{background:#e8b73a18;color:#ffe9a8}
+  .view{display:none}.view.on{display:block}
+  .bar{height:6px;border-radius:99px;background:#1b2524;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px}
+  a.link{color:#f5c93f;text-decoration:underline;word-break:break-all}
+  .dotlive{width:7px;height:7px;border-radius:99px;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:pl 1.6s infinite}
+  @keyframes pl{50%{opacity:.4}}
+  @media(max-width:1023px){#sidebar{display:none}#sidebar.open{display:flex;position:fixed;z-index:50;height:100vh}}
+</style>
+</head>
+<body>
+
+<div class="flex min-h-screen">
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="sidebar" class="w-[232px] shrink-0 flex-col bg-[#090d0d] border-r border-edge min-h-screen hidden lg:flex">
+    <div class="p-4 flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-orange-400 to-red-500 grid place-items-center text-lg">✳</div>
+      <div><p class="text-[13px] font-bold text-white leading-none">Claude Code OS</p><p class="text-[10px] tracking-[.25em] text-slate-500 font-mono mt-1">OPERATOR</p></div>
+    </div>
+    <nav class="px-3 space-y-1 text-sm">
+      <button class="navbtn active" data-view="home"><span>⌂</span> Home</button>
+      <button class="navbtn" data-view="skills"><span>✦</span> Skills</button>
+      <button class="navbtn" data-view="memory"><span>◍</span> Memory</button>
+      <button class="navbtn" data-view="activity"><span>∿</span> Activity</button>
+      <button class="navbtn" data-view="chats"><span>◫</span> Operator Chat</button>
+      <button class="navbtn" data-view="cron"><span>◷</span> Cron</button>
+    </nav>
+    <p class="px-5 mt-5 mb-2 text-[10px] tracking-[.25em] text-slate-600 font-mono">AGENTS</p>
+    <div class="px-3 space-y-2">
+      <button data-view="agent" class="navbtn goldbtn !justify-center !text-[13px] rounded-lg py-2.5">HERMES-AGENT</button>
+      <p class="text-[10px] font-mono text-slate-600 px-1">Hermes-only build · no OpenClaw</p>
+    </div>
+    <div class="mt-auto p-4 space-y-3">
+      <button class="navbtn" onclick="openSettings()"><span>⚙</span> Settings</button>
+      <div class="flex items-center gap-2.5 card p-2.5">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-stone-400 to-stone-600 grid place-items-center text-xs font-bold text-black">J</div>
+        <div><p class="text-xs font-bold text-white leading-none">ISSA</p><p class="text-[10px] font-mono text-slate-500 mt-0.5">LOCAL</p></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="flex-1 min-w-0">
+    <!-- topbar -->
+    <header class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-edge bg-[#0a0e0e]/90 sticky top-0 z-30">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="menuBtn" class="lg:hidden pillbtn">☰</button>
+        <span class="text-sm text-slate-300">Operator</span><span class="text-slate-600">/</span><span class="text-sm text-slate-500">local</span>
+        <span class="hidden sm:inline text-[10px] font-mono text-slate-500 border border-edge rounded px-1.5 py-0.5">v3.0 · d3617dd</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button data-view="chats" class="navbtn !w-auto pillbtn !text-[11px]">✎ ASK&nbsp;&nbsp;+</button>
+        <span id="vpsPill" onclick="checkVps()" title="Click to re-check VPS" class="hidden md:inline-flex items-center gap-2 text-[10px] font-mono px-2.5 py-1.5 rounded-md border border-golddeep/60 bg-gold/5 text-gold cursor-pointer"><span class="text-gold/70">HERMES-AGENT</span> <span class="dotlive"></span> <span id="vpsPillTxt">Hermes&nbsp;&nbsp;…</span></span>
+        <button class="pillbtn" data-view="activity" title="Activity / notifications">🔔</button>
+      </div>
+    </header>
+
+    <main class="p-4 sm:p-6 max-w-[1200px] mx-auto">
+
+      <!-- ===== VIEW: HOME (Today at a glance) ===== -->
+      <section id="view-home" class="view on">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight"><span class="text-slate-500 font-medium">◍</span> <span id="greet">Hello, ISSA.</span> <span class="text-slate-500 font-semibold">Today at a glance.</span>
+              <span id="scorePill" class="ml-2 align-middle text-[10px] font-mono px-2 py-1 rounded-full border border-edge text-slate-400">● …</span></h1>
+            <p class="text-xs font-mono text-slate-500 mt-1.5">● Currently in <span class="text-slate-300">C:\Bureau\MORE\projects\opencode\claude_code_os</span> · <span id="sessCount">…</span></p>
+          </div>
+          <div class="flex gap-1 text-[10px] font-mono" id="rangeBtns">
+            <button class="pillbtn" data-range="1" onclick="setRange(1)">TODAY</button><button class="pillbtn" data-range="7" onclick="setRange(7)">7 DAYS</button><button class="pillbtn on !bg-white !text-black !border-white" data-range="28" onclick="setRange(28)">28 DAYS</button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 mt-4">
+          <div class="statcard bg-gradient-to-br from-[#2a1608] to-[#120b06]">
+            <p class="text-[10px] font-mono tracking-widest text-orange-300/70">⚡ VPS CHATS <span class="float-right text-slate-600">LIVE</span></p>
+            <p id="statVps" class="text-4xl font-extrabold text-orange-300 mt-1">…</p>
+            <p class="text-[11px] text-slate-500">answered via SSH · live</p>
+            <svg id="spark1" viewBox="0 0 200 36" class="absolute bottom-2 left-0 w-full h-9 opacity-80"></svg>
+          </div>
+          <div class="statcard bg-gradient-to-br from-[#0a241c] to-[#07110d]">
+            <p class="text-[10px] font-mono tracking-widest text-emerald-300/70">✓ RUNS DONE <span class="float-right text-slate-600">LIVE</span></p>
+            <p id="statDoneH" class="text-4xl font-extrabold text-emerald-300 mt-1">…</p>
+            <p class="text-[11px] text-slate-500">successful runs · runs.log</p>
+            <svg id="spark2" viewBox="0 0 200 36" class="absolute bottom-2 left-0 w-full h-9 opacity-80"></svg>
+          </div>
+          <div class="statcard bg-gradient-to-br from-[#1a1530] to-[#0c0a18]">
+            <p class="text-[10px] font-mono tracking-widest text-violet-300/70">↗ ACTIVITY</p>
+            <p id="statAct" class="text-4xl font-extrabold text-violet-200 mt-1">…</p>
+            <p class="text-[11px] text-slate-500">log lines · runs.log</p>
+            <svg id="spark3" viewBox="0 0 200 36" class="absolute bottom-2 left-0 w-full h-9 opacity-80"></svg>
+          </div>
+        </div>
+
+        <div class="card p-4 mt-4">
+          <div class="flex gap-2 text-[10px] font-mono"><span class="pillbtn on">BACKEND</span><span class="pillbtn">KEYS · VERIFIED ON VPS</span><span class="ml-auto text-slate-600">via SSH · no keys in browser</span></div>
+          <p class="text-xs font-mono text-slate-400 mt-3">Live backend&nbsp; <b class="text-white">hermes@104.248.37.168</b> &nbsp;·&nbsp; keys live on VPS only</p>
+          <div class="grid sm:grid-cols-3 gap-3 mt-3">
+            <div class="card p-3.5"><p class="text-xs font-bold text-white">⬢ Hermes VPS</p><p class="text-[10px] font-mono text-slate-500">SSH · KEY AUTH</p><p class="text-sm font-bold text-white mt-2"><span id="vpsBackModel">openai/gpt-5.6-luna</span> <span class="text-slate-500 font-normal text-xs">via openrouter</span></p></div>
+            <div class="card p-3.5"><p class="text-xs font-bold text-white">◍ OpenRouter</p><p class="text-[10px] font-mono text-slate-500">VPS .ENV</p><p class="text-sm font-bold text-emerald-300 mt-2">✓ <span class="text-slate-500 font-normal text-xs">deepseek · gpt · kimi · glm</span></p></div>
+            <div class="card p-3.5"><p class="text-xs font-bold text-white">✳ Google AI Studio</p><p class="text-[10px] font-mono text-slate-500">VPS .ENV</p><p class="text-sm font-bold text-emerald-300 mt-2">✓ <span class="text-slate-500 font-normal text-xs">gemini-flash-lite</span></p></div>
+          </div>
+        </div>
+
+        <div class="card p-4 mt-4">
+          <div class="flex justify-between text-[10px] font-mono text-slate-500"><span>ESTIMATED SPEND · runs.log ledger</span><button class="pillbtn" onclick="spinBtn(this,()=>loadCosts(true))">⟳ CALCULATE</button></div>
+          <div class="grid grid-cols-3 gap-4 mt-3">
+            <div><p class="text-[10px] font-mono text-slate-500">28D</p><p id="costTotal" class="text-2xl font-extrabold text-gold font-mono">…</p></div>
+            <div><p class="text-[10px] font-mono text-slate-500">7D</p><p id="costWeek" class="text-2xl font-extrabold text-white font-mono">…</p></div>
+            <div><p class="text-[10px] font-mono text-slate-500">TODAY</p><p id="costDay" class="text-2xl font-extrabold text-white font-mono">…</p></div>
+          </div>
+          <div id="costRows" class="mt-3 text-xs font-mono text-slate-400">Open Home to calculate — first run pulls VPS usage (slow once, then cached).</div>
+          <p id="costNote" class="text-[11px] text-slate-600 mt-2"></p>
+        </div>
+
+        <div class="card p-4 mt-4">
+          <div class="flex justify-between text-[10px] font-mono text-slate-500"><span id="syncLine">SYNC · runs.log</span><button class="pillbtn" onclick="spinBtn(this,loadStats)">⟳ REFRESH</button></div>
+          <div id="limits" class="mt-3 space-y-4 text-xs font-mono"></div>
+          <p class="text-[11px] text-slate-600 mt-3">Keys live on the VPS only — nothing secret in this browser.</p>
+        </div>
+
+        <div class="card mt-4 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-edge flex items-center gap-2 text-[10px] font-mono text-slate-400 overflow-x-auto whitespace-nowrap">
+            <span class="text-slate-600">BACKEND · LIVE VIA SSH</span>
+            <span class="ml-auto flex gap-2"><button class="pillbtn" onclick="spinBtn(this,checkVps)">⟳ CHECK VPS</button></span>
+          </div>
+          <div id="conns" class="px-4 py-2.5 flex gap-2 overflow-x-auto text-[11px] font-mono whitespace-nowrap border-b border-edge"></div>
+          <div class="grid sm:grid-cols-3 gap-3 p-4">
+            <div class="card p-3.5 cursor-pointer hover:border-gold/50 transition" onclick="show('chats')" title="Open Operator Chat"><p class="text-[10px] font-mono text-slate-500">ACTIVE MODEL ↗</p><p class="font-bold text-white mt-1">🟠 <span class="activeModelLbl">openai/gpt-5.6-luna</span> <span class="block text-[10px] font-mono font-normal text-slate-500 activeModelVia">VIA OPENROUTER · VPS</span></p><div class="flex gap-1 mt-2 text-[9px] font-mono"><span class="pillbtn on">VPS ●</span><span class="pillbtn">SSH →</span><span class="pillbtn">HERMES</span><span class="pillbtn">LIVE</span></div></div>
+            <div class="card p-3.5 cursor-pointer hover:border-gold/50 transition" onclick="show('memory')" title="Open Memory"><p class="text-[10px] font-mono text-slate-500">VPS SESSIONS ↗</p><p class="font-bold text-white mt-1 text-lg"><span id="dockSessions">…</span> <span class="text-[10px] font-mono font-normal text-slate-500">IN STORE</span></p><p class="text-[10px] font-mono text-slate-500 mt-1">hermes session store · live</p></div>
+            <div class="card p-3.5 cursor-pointer hover:border-gold/50 transition" onclick="show('activity')" title="Open Activity"><p class="text-[10px] font-mono text-slate-500">THIS WEEK</p><p class="font-bold text-gold text-lg"><span id="weekCount">…</span> <span class="text-[10px] font-mono font-normal text-slate-500 float-right">RUNS<br>LAST 7D</span></p><div class="flex items-end gap-1 h-8 mt-1" id="weekbars"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: SKILLS ===== -->
+      <section id="view-skills" class="view">
+        <h2 class="text-lg font-extrabold text-white">Skills <span class="text-slate-500 font-medium">· fire via <span class="font-mono text-sm">claude -p</span></span></h2>
+        <div id="skillsGrid" class="grid sm:grid-cols-2 gap-4 mt-4"></div>
+        <div class="card mt-4 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-edge text-[11px] font-mono text-slate-400">last run output</div>
+          <pre id="skillOut" class="p-4 text-xs font-mono text-slate-300 h-48 overflow-y-auto whitespace-pre-wrap">No runs yet.</pre>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: MEMORY (live VPS) ===== -->
+      <section id="view-memory" class="view">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-white">Memory <span class="text-xs font-mono text-slate-500">live from VPS · built-in + provider</span></h2>
+          <button class="pillbtn" onclick="spinBtn(this,()=>loadMemory(true))">⟳ REFRESH</button>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4 mt-4">
+          <div class="card p-4"><p class="text-[10px] font-mono text-slate-500">PROVIDER</p><p id="memProvider" class="text-lg font-extrabold text-white">…</p><p class="text-[10px] font-mono text-slate-500 mt-1">external plugin or built-in</p></div>
+          <div class="card p-4"><p class="text-[10px] font-mono text-slate-500">FILES</p><div id="memFiles" class="text-sm font-mono text-slate-300 mt-1">…</div></div>
+          <div class="card p-4"><p class="text-[10px] font-mono text-slate-500">VPS SESSIONS</p><p id="memSessions" class="text-2xl font-extrabold text-white">…</p><p class="text-[10px] font-mono text-slate-500 mt-1">in hermes session store</p></div>
+        </div>
+        <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">CATEGORIES · MEMORY.md</h3>
+        <div id="memSections" class="grid sm:grid-cols-2 gap-3"><div class="text-sm text-slate-600">loading…</div></div>
+        <div class="card mt-4 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-edge text-[11px] font-mono text-slate-400">MEMORY.md · full text</div>
+          <pre id="memFull" class="p-4 text-xs font-mono text-slate-300 max-h-80 overflow-y-auto whitespace-pre-wrap">loading…</pre>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: ACTIVITY ===== -->
+      <section id="view-activity" class="view">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-white">Activity <span class="text-xs font-mono text-slate-500">/api/logs · runs.log</span></h2>
+          <label class="text-xs font-mono text-slate-400 flex items-center gap-2"><input id="autoRefresh" type="checkbox" checked class="accent-yellow-500"> auto 3s</label>
+        </div>
+        <div class="grid grid-cols-3 gap-4 mt-4">
+          <div class="card p-4"><p class="text-[10px] font-mono text-slate-500">TOTAL</p><p id="statTotal" class="text-2xl font-extrabold text-white font-mono">0</p></div>
+          <div class="card p-4"><p class="text-[10px] font-mono text-slate-500">DONE</p><p id="statDone" class="text-2xl font-extrabold text-emerald-300 font-mono">0</p></div>
+          <div class="card p-4"><p class="text-[10px] font-mono text-slate-500">FAILED</p><p id="statFailed" class="text-2xl font-extrabold text-red-300 font-mono">0</p></div>
+        </div>
+        <div class="card mt-4 overflow-hidden">
+          <div class="px-4 py-2 border-b border-edge flex justify-between text-[11px] font-mono text-slate-500"><span>● ● ●&nbsp;&nbsp; live activity</span><span id="pollState">polling…</span></div>
+          <div id="terminal" class="p-4 h-80 overflow-y-auto font-mono text-xs leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: HERMES AGENT ===== -->
+      <section id="view-agent" class="view">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="card p-3.5"><p class="text-[10px] font-mono text-slate-500">AGENT</p><p class="font-mono font-bold text-white">hermes-vps</p><span id="agentOnline" class="text-[10px] font-mono px-1.5 py-0.5 rounded border border-edge text-slate-400">● …</span></div>
+          <div class="card p-3.5"><p class="text-[10px] font-mono text-slate-500">ACTIVE MODEL</p><p class="font-bold text-white text-sm">🟠 <span class="activeModelLbl">openai/gpt-5.6-luna</span></p><p class="text-[10px] font-mono text-slate-500 activeModelVia">VIA OPENROUTER · VPS</p></div>
+          <div class="card p-3.5"><p class="text-[10px] font-mono text-slate-500">RUNS TODAY</p><p class="font-bold text-white text-lg"><span id="agentToday">…</span></p><p class="text-[10px] font-mono text-slate-500">runs.log · live</p></div>
+          <div class="card p-3.5"><p class="text-gold font-extrabold text-lg font-mono"><span id="weekCount2">…</span> <span class="text-[10px] text-slate-500">THIS WEEK</span></p><div class="flex items-end gap-1 h-7" id="weekbars2"></div></div>
+        </div>
+        <div class="card mt-3 overflow-hidden">
+          <div class="archbg relative min-h-[420px] flex">
+            <div class="hidden sm:flex flex-col gap-1.5 p-3 border-r border-white/10 w-[52px]">
+              <div class="w-8 h-8 rounded bg-gold/20 border border-gold/40 grid place-items-center text-gold text-sm">✦</div>
+              <div id="raildots" class="space-y-1.5 mt-2"></div>
+            </div>
+            <div class="flex-1 grid place-items-center p-10 text-center">
+              <div><h2 class="font-mono font-extrabold tracking-wide text-gold text-2xl sm:text-3xl" style="text-shadow:0 2px 0 #000,0 0 30px #e8b73a55">HERMES-AGENT</h2>
+              <p class="text-[11px] font-mono text-cream/60 mt-2">› START A NEW CONVERSATION</p>
+              <button data-view="chats" class="navbtn goldbtn !w-auto mx-auto mt-4 px-5 py-2 text-xs rounded-lg">OPEN OPERATOR CHAT →</button></div>
+            </div>
+          </div>
+          <div class="p-3 border-t border-edge flex gap-2">
+            <input id="agentQuick" placeholder="Ask Hermes anything. (drop or paste an image)" class="flex-1 bg-black/40 border border-edge rounded-lg px-3.5 py-2.5 text-sm placeholder:text-slate-600 outline-none focus:border-gold/60"/>
+            <button onclick="quickAsk()" class="px-4 py-2 rounded-lg bg-white/10 border border-edge font-mono text-xs font-bold hover:bg-gold hover:text-black hover:border-gold transition">➤ SEND</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: OPERATOR CHAT ===== -->
+      <section id="view-chats" class="view">
+        <div class="grid lg:grid-cols-[210px_1fr] gap-4">
+          <div class="card p-3 h-fit">
+            <div class="flex justify-between items-center px-1 mb-2"><p class="text-[10px] tracking-[.2em] font-mono text-slate-500">CHATS</p><span class="text-slate-600 text-xs">❐</span></div>
+            <div id="chatList" class="space-y-1"></div>
+          </div>
+          <div class="card overflow-hidden">
+            <div class="flex items-center gap-2 px-3 py-2.5 border-b border-edge">
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 grid place-items-center text-xs">◍</div>
+              <div class="w-7 h-7 rounded-full border border-edge grid place-items-center text-slate-500 text-xs">∅</div>
+              <div class="relative">
+                <button id="modelBtn" class="pillbtn !text-[11px]">◍ <span id="curModel">openai/gpt-5.6-luna</span> ▾</button>
+                <div id="modelDrop" class="hidden absolute left-0 top-9 w-56 card !bg-[#0a1110f8] p-1.5 z-40 max-h-80 overflow-y-auto shadow-2xl"></div>
+              </div>
+              <span class="ml-auto"></span>
+              <button data-view="home" class="navbtn !w-auto pillbtn !text-[11px]">✎ ASK</button>
+              <button class="pillbtn" onclick="newChat()" title="New conversation">＋</button>
+            </div>
+            <div class="archbg px-4 sm:px-8 py-6 min-h-[380px]">
+              <div id="conv" class="max-w-2xl mx-auto space-y-4"></div>
+              <div class="max-w-2xl mx-auto mt-6">
+                <div class="flex items-center gap-2 bg-[#0b1211ee] border border-edge rounded-xl px-3 py-2.5">
+                  <input id="chatInput" placeholder="Message Hermes…" class="flex-1 bg-transparent outline-none text-sm placeholder:text-slate-600"/>
+                  <button id="sendBtn" onclick="sendChat()" class="w-8 h-8 rounded-full bg-gold text-black font-bold hover:brightness-110 disabled:opacity-40" title="Send">↑</button>
+                </div>
+                <div class="flex items-center gap-2 mt-2 text-[10px] font-mono text-slate-500"><span id="effPill" class="pillbtn">▮▮▮ high</span><span class="flex-1 h-1 rounded bg-gradient-to-r from-red-500 via-red-500 to-white/10"></span><span id="tokline">○ +994 tok · 500K ctx · 0% ⌄ · OPENAI/GPT-5.6-LUNA</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: CRON (read-only VPS) ===== -->
+      <section id="view-cron" class="view">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-white">Cron <span class="text-xs font-mono text-slate-500">read-only · live from VPS</span></h2>
+          <button class="pillbtn" onclick="spinBtn(this,()=>loadCron(true))">⟳ REFRESH</button>
+        </div>
+        <div id="cronSched" class="card p-4 mt-4 text-sm font-mono text-slate-400">loading…</div>
+        <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">SCHEDULED JOBS</h3>
+        <div id="cronJobs" class="grid gap-3"><div class="text-sm text-slate-600">loading…</div></div>
+        <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">RECENT RUNS</h3>
+        <div class="card overflow-hidden"><div id="cronRuns" class="p-4 font-mono text-xs leading-relaxed">loading…</div></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ SETTINGS MODAL (real /api/config) ============ -->
+<div id="settingsModal" class="hidden fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+  <div class="card !bg-[#0a1110] p-5 w-full max-w-md">
+    <div class="flex items-center justify-between"><h3 class="font-bold text-white">Settings</h3><button class="pillbtn" onclick="closeSettings()">✕</button></div>
+    <div id="settingsBody" class="mt-3 text-xs font-mono text-slate-400 space-y-2">loading…</div>
+    <div class="flex gap-2 mt-4">
+      <button class="pillbtn" onclick="checkVps()">⟳ CHECK VPS</button>
+      <button class="pillbtn" onclick="clearToken()">CLEAR SAVED TOKEN</button>
+      <button class="pillbtn ml-auto" onclick="closeSettings()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let curModel = 'openai/gpt-5.6-luna', curEffort = 'HIGH';
+// Real VPS models first (contain '/' → forwarded to `hermes chat -m` on the VPS).
+// Demo labels without '/' fall back to the VPS default model.
+// Overridden from /api/stats (single source of truth) when the backend answers.
+let MODELS = ['openai/gpt-5.6-luna','deepseek/deepseek-chat','deepseek/deepseek-reasoner','gemini-flash-lite-latest','fable-5','glm-5.2','opus-4.8','sonnet-5','gpt-5.6-sol','gpt-5.6-terra','gpt-5.6-lu','gpt-5.5','deepseek-v4-pro','grok-4.5','grok-4.3','gemini-3.5-flash','minimax-m3','qwen3.7-plus'];
+let VPS_PROVIDERS = {'openai/gpt-5.6-luna':'openrouter','deepseek/deepseek-chat':'openrouter','deepseek/deepseek-reasoner':'openrouter','gemini-flash-lite-latest':'gemini'};
+const EFFORTS = ['MINIMAL','LOW','MEDIUM','HIGH','XHIGH'];
+let SKILLS = [];
+let dashToken = localStorage.getItem('dash_token') || '';
+let authAsked = false;
+/* API wrapper: injects token, prompts once on 401 */
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({}, opts.headers || {});
+  if (dashToken) opts.headers['x-dash-token'] = dashToken;
+  let r = await fetch(path, opts);
+  if (r.status === 401 && !authAsked) {
+    authAsked = true;
+    const t = prompt('Dashboard token (DASH_TOKEN):');
+    if (t) { dashToken = t; localStorage.setItem('dash_token', dashToken); opts.headers['x-dash-token'] = dashToken; r = await fetch(path, opts); }
+  }
+  if (r.status === 401) throw new Error('Unauthorized — bad token. Clear localStorage key "dash_token" and retry.');
+  return r;
+}
+
+/* router */
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('view-'+v).classList.add('on');
+  document.querySelectorAll('#sidebar [data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));
+  $('sidebar').classList.remove('open'); if(v==='activity')fetchLogs(); if(v==='chats')$('chatInput').focus();
+  if(v==='memory')loadMemory(false); if(v==='cron')loadCron(false); if(v==='home')loadCosts(false);}
+$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
+
+/* home widgets — real runs from /api/stats + /api/logs, no mock numbers */
+$('limits').innerHTML='<div class="text-slate-600 text-xs font-mono">loading runs…</div>';
+const CONNS=['HERMES VPS · SSH','OPENROUTER ✓','GOOGLE AI STUDIO ✓'];
+$('conns').innerHTML=CONNS.map(c=>`<button onclick="connPing()" title="Click to ping the VPS" class="px-2.5 py-1 rounded border border-edge bg-white/[.02] hover:border-gold/50 transition">◫ ${c} <span class="text-emerald-400">●</span></button>`).join('')+`<span id="connMs" class="px-2.5 py-1 text-slate-500"></span>`;
+/* real charts from /api/stats buckets — no random decor */
+function spark(id,data,color){const el=$(id);if(!el)return;const n=data.length;if(!n)return;const w=200,h=36,max=Math.max(...data,1);
+ const pts=data.map((v,i)=>((i/((n-1)||1)*w).toFixed(1))+','+((h-3-(v/max)*(h-8)).toFixed(1)));
+ el.innerHTML=`<path d="M${pts.join(' L')}" fill="none" stroke="${color}" stroke-width="2"/>`;}
+function paintBars(id,data){const el=$(id);if(!el)return;const max=Math.max(...data,1);
+ el.innerHTML=data.map(v=>{const hh=6+Math.round(26*v/max);return `<div class="flex-1 rounded-sm ${v>0&&v>=max?'bg-gold':'bg-gold/50'}" style="height:${hh}px"></div>`;}).join('');}
+/* rail dots = real VPS sessions, clickable */
+function paintRail(chats){const el=$('raildots');if(!el)return;const list=(chats||[]).slice(0,22);
+ el.innerHTML=list.length?list.map(c=>`<div onclick="openSession('${escAttr(c.id)}')" title="${escAttr(c.title||c.id)} · ${escAttr(c.age||'')}" class="w-8 h-8 rounded border border-gold/30 bg-gold/10 grid place-items-center text-[9px] text-gold cursor-pointer hover:bg-gold/25">◍</div>`).join(''):'<div class="text-[9px] text-slate-600 font-mono">none</div>';}
+
+/* skills — loaded live from ISSA's own .claude/skills via /api/skills, direct CLI mode */
+function paintSkills(){$('skillsGrid').innerHTML=SKILLS.length?SKILLS.map((s,i)=>`<button onclick="runSkill(${i})" class="card p-5 text-left hover:border-gold/50 transition group"><p class="font-mono text-[11px] text-gold">/${escAttr(s.slug)}</p><h3 class="font-bold text-white mt-1 group-hover:text-gold">${escAttr(s.title)}</h3><p class="text-sm text-slate-400 mt-1">${escAttr(s.desc)}</p><span class="text-xs font-bold text-gold mt-3 inline-block">Run via CLI →</span></button>`).join(''):'<div class="text-sm text-slate-500">No skills found in configured SKILLS_DIR.</div>';}
+function escAttr(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadSkills(){try{const r=await api('/api/skills');const d=await r.json();SKILLS=d.skills||[];}catch{SKILLS=[];}paintSkills();}
+async function runSkill(i){const s=SKILLS[i];$('skillOut').textContent='⏳ running /'+s.slug+' …';
+  try{const r=await api('/api/run-agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({skill:s.slug,model:'claude-sonnet-5'})});
+  const d=await r.json();$('skillOut').textContent=(d.mocked?'[mock]\n':'')+(d.output||d.error||'(empty)');}catch(e){$('skillOut').textContent='Network error: '+e.message;}fetchLogs();}
+
+/* chats list — real VPS sessions via /api/chats */
+let pendingResume = null;
+let sending = false;
+async function loadChats(){try{const r=await api('/api/chats');const d=await r.json();
+  if(!d.ok)throw new Error(d.error||'vps');
+  $('chatList').innerHTML=(d.chats||[]).map(c=>{const t=c.title||('Chat '+String(c.id).slice(-6));const tag=c.workspace?`<span class="text-[9px] font-mono px-1 rounded border border-edge text-slate-500">▸ ${escAttr(c.workspace)}</span> `:'';
+    return `<div onclick="openSession('${escAttr(c.id)}')" class="px-2 py-1.5 rounded-lg hover:bg-white/5 cursor-pointer"><p class="text-xs text-slate-300 truncate">${tag}▤ ${escAttr(t)}</p><p class="text-[10px] font-mono text-slate-600 ml-5">${escAttr(c.age||'')}</p></div>`;}).join('')||'<div class="text-xs text-slate-600 px-2">No VPS sessions yet — start one below.</div>';
+  const ms=$('memSessions');if(ms)ms.textContent=(d.chats||[]).length;
+  const ds=$('dockSessions');if(ds)ds.textContent=(d.chats||[]).length;
+  paintRail(d.chats);}catch{$('chatList').innerHTML='<div class="text-xs text-slate-600 px-2">VPS offline — <button class="underline text-gold" onclick="newChat()">start a new chat</button>.</div>';}}
+async function openSession(id){show('chats');$('conv').innerHTML='<div class="assistantcard p-4 text-[13px] text-slate-400">Loading transcript…</div>';
+  try{const r=await api('/api/chats/'+encodeURIComponent(id));const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+    $('conv').innerHTML='';(d.messages||[]).forEach(m=>bubble(m.role==='user'?'user':'bot',m.text));
+    if(!(d.messages||[]).length)renderEmpty();
+    pendingResume=id;
+    $('chatInput').placeholder='Continuing '+id+' — message Hermes…';}catch(e){$('conv').innerHTML='';renderEmpty();bubble('bot','Could not load transcript: '+e.message);}}
+function newChat(){$('conv').innerHTML='';pendingResume=null;$('chatInput').placeholder='Message Hermes…';renderEmpty();show('chats');$('chatInput').focus();}
+function buildModelDrop(){const live=MODELS.filter(m=>m.includes('/')),demo=MODELS.filter(m=>!m.includes('/'));
+  const item=m=>{const p=VPS_PROVIDERS[m];return `<div class="modelitem" data-m="${m}"><span>${p?'●':'○'}</span> ${m}${p?` <span class="text-[9px] text-slate-500">via ${p}</span>`:''}</div>`;};
+  $('modelDrop').innerHTML=`<div class="px-2 pt-1"><p class="text-[10px] tracking-widest font-mono text-emerald-400/80 mb-1">VPS · LIVE</p></div>`+live.map(item).join('')+
+  `<div class="px-2 pt-2"><p class="text-[10px] tracking-widest font-mono text-slate-600 mb-1">NAMES · → VPS DEFAULT</p></div>`+demo.map(item).join('')+
+ `<div class="border-t border-edge mt-1 pt-2 px-2 pb-1"><p class="text-[10px] tracking-widest font-mono text-slate-500 mb-1.5">EFFORT</p><div class="flex gap-1 flex-wrap">${EFFORTS.map(e=>`<button class="pillbtn eff ${e===curEffort?'on':''}" data-e="${e}">${e}</button>`).join('')}</div></div>`;
+  $('modelDrop').querySelectorAll('.modelitem').forEach(x=>x.onclick=()=>{setModel(x.dataset.m);$('modelDrop').classList.add('hidden');});
+  $('modelDrop').querySelectorAll('.eff').forEach(x=>x.onclick=(ev)=>{ev.stopPropagation();curEffort=x.dataset.e;syncEffort();$('modelDrop').querySelectorAll('.eff').forEach(y=>y.classList.toggle('on',y===x));});}
+function syncEffort(){const p=$('effPill');if(p)p.textContent='▮▮▮ '+curEffort.toLowerCase()+' · '+( {MINIMAL:10,LOW:25,MEDIUM:60,HIGH:90,XHIGH:150}[curEffort]||90 )+' turns';}
+function setModel(m){curModel=m;const p=VPS_PROVIDERS[m]||'vps-default';
+  $('curModel').textContent=curModel;
+  $('tokline').textContent='○ live · '+p.toUpperCase()+' · '+curModel.toUpperCase();
+  document.querySelectorAll('.activeModelLbl').forEach(e=>e.textContent=curModel);
+  document.querySelectorAll('.activeModelVia').forEach(e=>e.textContent='VIA '+(VPS_PROVIDERS[m]||'VPS-DEFAULT').toUpperCase()+' · VPS');
+  const vb=$('vpsBackModel');if(vb)vb.textContent=curModel;}
+$('modelBtn').onclick=e=>{e.stopPropagation();$('modelDrop').classList.toggle('hidden');};
+document.addEventListener('click',e=>{if(!$('modelDrop').classList.contains('hidden')&&!$('modelDrop').contains(e.target))$('modelDrop').classList.add('hidden');});
+
+/* conversation — starts empty, yours only */
+function renderEmpty(){if($('conv').children.length)return;
+  $('conv').innerHTML=`<div id="emptyState" class="text-center py-14"><p class="font-mono text-gold text-sm tracking-widest">› NEW CONVERSATION</p><p class="text-xs text-slate-500 mt-2">No mock chats here — write below, it goes to your VPS live.</p><p class="text-[11px] font-mono text-slate-600 mt-1">or pick a real session from the left</p></div>`;}
+function bubble(who,text){const e=$('emptyState');if(e)e.remove();const w=document.createElement('div');
+  if(who==='user'){w.innerHTML=`<div class="flex justify-end"><div class="userbubble max-w-[85%] px-4 py-2.5 text-[13px] leading-relaxed">${esc(text)}</div></div><p class="text-right text-[10px] font-mono text-slate-500 mt-1">17:51</p>`;}
+  else{w.innerHTML=`<div class="assistantcard p-4 text-[13px] leading-relaxed text-slate-200 whitespace-pre-wrap">${linkify(esc(text))}</div>`;}
+  $('conv').appendChild(w);w.scrollIntoView({behavior:'smooth',block:'nearest'});return w;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function linkify(s){return s.replace(/(https?:\/\/[^\s]+)/g,'<a class="link" href="$1" target="_blank">$1</a>');}
+renderEmpty();
+
+async function sendChat(){const inp=$('chatInput');const msg=inp.value.trim();if(!msg||sending)return;inp.value='';
+  sending=true;const sb=$('sendBtn');if(sb)sb.disabled=true;
+  // VPS-first: only forward Hermes-native model ids (vendor/model), else VPS default
+  const vpsModel = curModel.includes('/') ? curModel : '';
+  const vpsProvider = VPS_PROVIDERS[curModel] || '';
+  const useResume = pendingResume; pendingResume=null; $('chatInput').placeholder='Message Hermes…';
+  bubble('user',msg);
+  const t0 = Date.now();
+  const tag=(vpsModel||'vps-default')+(useResume?' · ↩ '+useResume:'');
+  const t=bubble('bot','Contacting Hermes VPS (104.248.37.168)… · '+tag+' · 0s (VPS needs ~15–90s)');
+  const tick=setInterval(()=>{try{t.firstChild.textContent='Contacting Hermes VPS (104.248.37.168)… · '+tag+' · '+Math.round((Date.now()-t0)/1000)+'s (VPS needs ~15–90s)';}catch{}},1000);
+  try{const r=await api('/api/hermes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,model:vpsModel,provider:vpsProvider,resume:useResume||'',effort:curEffort})});
+    const d=await r.json();
+    clearInterval(tick);
+    if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+    t.firstChild.innerHTML=linkify(esc(d.output||'(empty)'));}catch(e){clearInterval(tick);t.firstChild.textContent='VPS error: '+e.message;}finally{sending=false;const sb2=$('sendBtn');if(sb2)sb2.disabled=false;}fetchLogs();loadChats();}
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+function quickAsk(){const v=$('agentQuick').value.trim();if(!v)return;show('chats');$('chatInput').value=v;sendChat();$('agentQuick').value='';}
+$('agentQuick').addEventListener('keydown',e=>{if(e.key==='Enter')quickAsk();});
+
+/* memory — live VPS via /api/memory */
+async function loadMemory(fresh){try{const r=await api('/api/memory'+(fresh?'?fresh=1':''));const d=await r.json();if(!d.ok)throw new Error(d.error||'vps');
+  $('memProvider').textContent=d.provider||'?';
+  $('memFiles').innerHTML=(d.files||[]).map(f=>`<div>${escAttr(f.path.split('/').pop())} · <b class="text-white">${f.size}</b> chars</div>`).join('')||'—';
+  $('memSections').innerHTML=(d.sections||[]).map(s=>`<div class="card p-3.5"><p class="font-mono text-[11px] text-gold">## ${escAttr(s.title)}</p><p class="text-sm text-slate-400 mt-1">${escAttr(s.preview)||'—'}</p><p class="text-[10px] font-mono text-slate-600 mt-2">${s.lines} lines · ${s.chars} chars</p></div>`).join('')||'<div class="text-sm text-slate-600">No ## sections in MEMORY.md yet.</div>';
+  $('memFull').textContent=(d.memory||'(empty)')+(d.user?'\n\n--- USER.md ---\n'+d.user:'');}catch(e){$('memSections').innerHTML='<div class="text-sm text-red-300">VPS error: '+esc(e.message)+'</div>';}}
+
+/* cron — read-only VPS via /api/cron */
+async function loadCron(fresh){try{const r=await api('/api/cron'+(fresh?'?fresh=1':''));const d=await r.json();if(!d.ok)throw new Error(d.error||'vps');
+  const s=d.scheduler||{};
+  $('cronSched').innerHTML=`<span class="${s.running?'text-emerald-300':'text-red-300'}">${s.running?'● SCHEDULER RUNNING':'● SCHEDULER DOWN'}</span><span class="text-slate-500"> · </span>${escAttr((s.summary||[]).join(' · '))}${d.cached?' <span class="text-slate-600">(cached)</span>':''}`;
+  $('cronJobs').innerHTML=(d.jobs||[]).map(j=>`<div class="card p-4"><div class="flex items-center gap-2"><p class="font-bold text-white text-sm">${escAttr(j.name||j.id)}</p><span class="text-[10px] font-mono px-1.5 py-0.5 rounded border ${j.state==='active'?'border-emerald-500/40 text-emerald-300':'border-edge text-slate-500'}">${escAttr(j.state)}</span><span class="ml-auto text-[10px] font-mono text-slate-500">${escAttr(j.schedule)}</span></div><p class="text-[11px] font-mono text-slate-500 mt-2">next <b class="text-slate-300">${escAttr(j.next||'?')}</b> · last <b class="text-slate-300">${escAttr(j.last||'?')}</b>${j.script?' · <span class="text-slate-600">'+escAttr(j.script)+'</span>':''}</p></div>`).join('')||'<div class="text-sm text-slate-600">No jobs.</div>';
+  $('cronRuns').innerHTML=(d.runs||[]).map(x=>`<div class="py-0.5 border-b border-white/5 break-all"><span class="text-slate-600">${escAttr(x.at||'')}</span> <span class="${x.status==='failed'?'text-red-300':'text-emerald-300'}">${escAttr(x.status)}</span> <span class="text-slate-400">job=${escAttr(x.job)}</span> <span class="text-slate-600">${escAttr(x.id||'').slice(0,8)}</span></div>`).join('')||'<div class="text-slate-600">No runs yet.</div>';}catch(e){$('cronSched').textContent='VPS error: '+e.message;}}
+
+/* spend ledger via /api/costs */
+let costLoaded=false;
+function fmtUSD(v){return '$'+(v<1?v.toFixed(4):v.toFixed(2));}
+async function loadCosts(force){if(costLoaded&&!force)return;costLoaded=true;
+  $('costRows').textContent='Calculating — pulling VPS usage (slow on first run)…';
+  try{const r=await api('/api/costs');const d=await r.json();if(!d.ok)throw new Error(d.error||'ledger');
+  $('costTotal').textContent=fmtUSD(d.total);$('costWeek').textContent=fmtUSD(d.week);$('costDay').textContent=fmtUSD(d.day);
+  $('costRows').innerHTML=`<div class="grid grid-cols-[1fr_auto_auto_auto] gap-x-3 gap-y-1"><div class="text-slate-600">MODEL</div><div class="text-slate-600 text-right">CHATS</div><div class="text-slate-600 text-right">TOKENS</div><div class="text-slate-600 text-right">USD</div>`+(d.perModel||[]).map(m=>`<div class="text-slate-300 truncate">${escAttr(m.model)}${m.estimated?' <span class="text-slate-600">~est</span>':''}</div><div class="text-right text-white">${m.chats}</div><div class="text-right">${(m.tokIn+m.tokOut).toLocaleString()}</div><div class="text-right text-gold">${m.cost>0?fmtUSD(m.cost):'—'}</div>`).join('')+`</div>`;
+  $('costNote').textContent=(d.note||'')+` · ${d.chats} chats in ledger.`;}catch(e){costLoaded=false;$('costRows').textContent='Ledger error: '+e.message;}}
+let lastPingMs=null,lastPingAt='';
+async function checkVps(){const t0=performance.now();try{const r=await api('/api/hermes/status');const d=await r.json();
+  lastPingMs=Math.round(performance.now()-t0);lastPingAt=new Date().toLocaleTimeString();
+  $('vpsPillTxt').innerHTML=d.online?'Hermes&nbsp;&nbsp;ONLINE':'Hermes&nbsp;&nbsp;OFFLINE';
+  const ao=$('agentOnline');if(ao){ao.textContent=d.online?'● ONLINE':'● OFFLINE';ao.className='text-[10px] font-mono px-1.5 py-0.5 rounded border '+(d.online?'border-emerald-500/40 text-emerald-300':'border-red-500/40 text-red-300');}
+  vpsFails=0;
+ }catch{lastPingMs=null;vpsFails++;lastVpsFail=Date.now();$('vpsPillTxt').innerHTML='Hermes&nbsp;&nbsp;?';}paintConn();}
+async function connPing(){await checkVps();loadStats();}
+function paintConn(){const e=$('connMs');if(e)e.textContent=lastPingMs==null?'ping failed':`ping ${lastPingMs}ms · verified ${lastPingAt}`;}
+let vpsFails=0,lastVpsFail=0;
+async function checkVpsTick(){if(vpsFails>0){const wait=Math.min(300000,90000*Math.pow(2,vpsFails));if(Date.now()-lastVpsFail<wait)return;}await checkVps();}
+setInterval(checkVpsTick,90000);
+/* chat list refreshes itself every 60s (server-cached, cheap) — no reload needed */
+setInterval(()=>{if(!sending)loadChats();},60000);
+
+/* logs */
+function paint(line){const d=document.createElement('div');d.className='py-0.5 border-b border-white/5 break-all';
+  let c='text-slate-300';if(/status=failed/.test(line))c='text-red-300';else if(/status=done/.test(line))c=/mock/.test(line)?'text-sky-300':'text-emerald-300';else if(/status=running/.test(line))c='text-amber-300';
+  const m=line.match(/^\[(.*?)\]/);d.innerHTML=`<span class="text-slate-600">${m?esc(m[0]):''}</span> <span class="${c}">${esc(line.replace(/^\[.*?\]\s*/,''))}</span>`;$('terminal').appendChild(d);}
+async function fetchLogs(){try{const r=await api('/api/logs');const d=await r.json();if(!d.ok)return;
+  if($('terminal')){$('terminal').innerHTML='';const lines=(d.logs||'').split('\n').filter(Boolean);
+    if(!lines.length)$('terminal').innerHTML='<div class="text-slate-600">// no runs yet.</div>';
+    lines.slice(-80).forEach(paint);$('terminal').scrollTop=1e6;
+    $('statTotal').textContent=lines.length;$('statDone').textContent=lines.filter(l=>/status=done/.test(l)).length;$('statFailed').textContent=lines.filter(l=>/status=failed/.test(l)).length;
+    $('pollState').textContent='updated '+new Date().toLocaleTimeString();}}catch{}}
+setInterval(()=>{if($('autoRefresh')&&$('autoRefresh').checked)fetchLogs();},3000);
+
+/* home stats — real numbers from /api/stats */
+let statsRange=28;
+function setRange(n){statsRange=n;document.querySelectorAll('#rangeBtns .pillbtn').forEach(b=>{const on=+b.dataset.range===n;['on','!bg-white','!text-black','!border-white'].forEach(c=>b.classList.toggle(c,on));});loadStats();}
+async function spinBtn(btn,fn){const o=btn.innerHTML;btn.disabled=true;btn.innerHTML='⟳ …';try{await fn();}finally{btn.disabled=false;btn.innerHTML=o;}}
+async function loadStats(){try{const r=await api('/api/stats?range='+statsRange);const d=await r.json();if(!d.ok)return;
+  if(d.vpsModels&&d.vpsModels.length){VPS_PROVIDERS={};d.vpsModels.forEach(v=>VPS_PROVIDERS[v.id]=v.provider);
+    MODELS=[...d.vpsModels.map(v=>v.id),...MODELS.filter(m=>!m.includes('/'))];
+    if(!MODELS.includes(curModel))curModel=MODELS[0];
+    buildModelDrop();setModel(curModel);}
+  $('greet').textContent=d.greeting||'Hello, ISSA.';
+  $('sessCount').textContent=d.vpsChats+' VPS chats · '+d.total+' runs · last '+d.range+'d';
+  $('statVps').textContent=d.vpsChats;$('statDoneH').textContent=d.done;$('statAct').textContent=d.total;
+  spark('spark1',(d.bucketsVps||[]).slice(-d.range),'#f97316');
+  spark('spark2',(d.bucketsDone||[]).slice(-d.range),'#34d399');
+  spark('spark3',(d.bucketsAll||[]).slice(-d.range),'#a78bfa');
+  paintBars('weekbars',(d.bucketsAll||[]).slice(-9));paintBars('weekbars2',(d.bucketsAll||[]).slice(-9));
+  $('weekCount').textContent=d.weekTotal;$('weekCount2').textContent=d.weekTotal;
+  $('agentToday').textContent=(d.bucketsAll||[]).slice(-1)[0]||0;
+  const rate=d.total?Math.round(100*d.done/d.total):100;
+  $('scorePill').textContent='● DONE '+d.done+' / '+d.total+' · '+rate+'%';
+  const row=(l,v,p)=>`<div><div class="flex justify-between text-slate-400"><span>● ${l} &nbsp;<b class="text-white">${v}</b></span><span>${p}%</span></div><div class="bar mt-1.5"><i style="width:${p}%;background:linear-gradient(90deg,#4ade80,#e8b73a)"></i></div></div>`;
+  $('limits').innerHTML=row('RUNS DONE',d.done+' / '+d.total,rate)+row('VPS CHATS',d.vpsChats,d.total?Math.round(100*d.vpsChats/d.total):0)+row('FAILED',d.failed,d.total?Math.round(100*d.failed/d.total):0);}catch{}}
+setInterval(loadStats,30000);
+
+/* settings modal — real /api/config */
+async function openSettings(){$('settingsModal').classList.remove('hidden');$('settingsBody').textContent='loading…';
+ try{const c=await api('/api/config').then(r=>r.json());const s=await api('/api/stats?range=1').then(r=>r.json());
+ $('settingsBody').innerHTML=`<div>backend <b class="text-white">${esc(c.host||'?')}</b> · user <b class="text-white">${esc(c.user||'?')}</b></div><div>bind <b class="text-white">${esc(c.bind||'?')}</b> · token auth <b class="text-white">${c.authRequired?'ON':'OFF'}</b></div><div>runs today <b class="text-white">${s.total}</b> · VPS chats <b class="text-white">${s.vpsChats}</b></div><div class="text-slate-600">token: ${dashToken?'saved in this browser':'not set'}</div>`;}catch(e){$('settingsBody').textContent='Failed: '+e.message;}}
+function closeSettings(){$('settingsModal').classList.add('hidden');}
+function clearToken(){localStorage.removeItem('dash_token');dashToken='';openSettings();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings();});
+
+loadChats();buildModelDrop();loadSkills();fetchLogs();checkVps();loadStats();setModel(curModel);syncEffort();
+</script>
+</body>
+</html>

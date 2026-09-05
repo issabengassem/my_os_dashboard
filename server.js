@@ -1,0 +1,762 @@
+const express = require('express');
+const path = require('path');
+const os = require('os');
+const fs = require('fs');
+const { exec, execFile } = require('child_process');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const LOG_FILE = path.join(__dirname, 'runs.log');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+// ---- Hermes VPS config (no secrets in code — key path only, overridable via env) ----
+const HERMES = {
+  host: process.env.HERMES_HOST || '104.248.37.168',
+  user: process.env.HERMES_USER || 'hermes',
+  key: process.env.HERMES_KEY || path.join(os.homedir(), '.ssh', 'hermes_ed25519'),
+};
+
+function sshBase() {
+  // BatchMode: never prompt for password; key auth only
+  return `ssh -i "${HERMES.key}" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new ${HERMES.user}@${HERMES.host}`;
+}
+// POSIX single-quote escaping for the remote command argument
+function shQuote(s) {
+  return `'${String(s).replace(/'/g, `'\\''`)}'`;
+}
+// Run a command on the VPS via SSH without going through cmd.exe quoting.
+// Uses execFile argv (no shell) so POSIX single-quotes survive intact on
+// Windows, where exec(cmd) would mangle them and the remote side sees
+// "hermes serve --status " as one binary name -> command not found.
+function sshExec(remote, opts, cb) {
+  if (typeof opts === 'function') { cb = opts; opts = {}; }
+  const args = [
+    '-i', HERMES.key,
+    '-o', 'BatchMode=yes',
+    '-o', `ConnectTimeout=${opts.connectTimeout || 15}`,
+    '-o', 'StrictHostKeyChecking=accept-new',
+    `${HERMES.user}@${HERMES.host}`,
+    remote,
+  ];
+  return execFile('ssh', args, { timeout: opts.timeout || 25000, maxBuffer: opts.maxBuffer || 512 * 1024 }, cb);
+}
+
+// ---- local exposure (P0): localhost-only by default, optional token ----
+const BIND_HOST = process.env.BIND_HOST || '127.0.0.1';
+const DASH_TOKEN = process.env.DASH_TOKEN || '';
+// One VPS chat at a time — parallel sends would stack SSH sessions + bills.
+let hermesBusySince = 0;
+
+// ---- middleware ----
+app.use(express.json());
+app.use(express.static(PUBLIC_DIR));
+
+// Token gate for all API routes (static HTML has no secrets, stays open).
+// Set DASH_TOKEN env to require header `x-dash-token` on every /api call.
+app.use('/api', (req, res, next) => {
+  if (req.path === '/config') return next();
+  if (DASH_TOKEN && req.headers['x-dash-token'] !== DASH_TOKEN) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized — missing or bad x-dash-token.' });
+  }
+  next();
+});
+
+// Public client config (no secrets): does the UI need a token?
+app.get('/api/config', (req, res) => {
+  res.json({ ok: true, authRequired: !!DASH_TOKEN, bind: BIND_HOST, host: HERMES.host, user: HERMES.user });
+});
+
+// Ensure log file exists
+if (!fs.existsSync(LOG_FILE)) {
+  fs.writeFileSync(LOG_FILE, '', 'utf8');
+}
+
+// Allow only safe skill / model tokens to prevent shell injection.
+// Skills: letters, numbers, dash, underscore. Models: same + dot.
+const SAFE_TOKEN = /^[a-zA-Z0-9._-]+$/;
+
+function sanitizeSkill(raw) {
+  if (typeof raw !== 'string') return null;
+  const s = raw.trim().replace(/^\//, '');
+  if (!s || s.length > 80 || !SAFE_TOKEN.test(s)) return null;
+  return s;
+}
+
+function sanitizeModel(raw) {
+  if (raw == null || raw === '') return 'claude-sonnet-5';
+  if (typeof raw !== 'string') return null;
+  const m = raw.trim();
+  if (!m || m.length > 60 || !SAFE_TOKEN.test(m)) return null;
+  return m;
+}
+
+function appendLog({ skill, model, status, detail }) {
+  const ts = new Date().toISOString();
+  const cleanDetail = String(detail || '')
+    .replace(/\r/g, ' ')
+    .replace(/\n/g, ' | ')
+    .slice(0, 500);
+  const line = `[${ts}] skill=${skill} model=${model} status=${status}${cleanDetail ? ' :: ' + cleanDetail : ''}\n`;
+  // Rotate at ~1MB (keep one backup), then append async — never block the loop.
+  try {
+    let size = 0;
+    try { size = fs.statSync(LOG_FILE).size; } catch { /* missing file */ }
+    if (size > 1000000) { try { fs.renameSync(LOG_FILE, LOG_FILE + '.1'); } catch { /* keep writing */ } }
+  } catch { /* logging must never crash a request */ }
+  fs.appendFile(LOG_FILE, line, 'utf8', () => {});
+  return line;
+}
+
+// ---- Hermes OS data (Hermes-only, no OpenClaw) ----
+
+const MODELS = [  'openai/gpt-5.6-luna', 'deepseek/deepseek-chat', 'deepseek/deepseek-reasoner',
+  'gemini-flash-lite-latest', 'fable-5', 'glm-5.2', 'opus-4.8', 'sonnet-5',
+  'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-lu', 'gpt-5.5',
+  'deepseek-v4-pro', 'grok-4.5', 'grok-4.3',
+  'gemini-3.5-flash', 'minimax-m3', 'qwen3.7-plus'
+];
+// Single source of truth for real VPS models (frontend mirrors via /api/stats).
+const VPS_PROVIDERS = {
+  'openai/gpt-5.6-luna': 'openrouter',
+  'deepseek/deepseek-chat': 'openrouter',
+  'deepseek/deepseek-reasoner': 'openrouter',
+  'gemini-flash-lite-latest': 'gemini',
+};
+const EFFORTS = ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH', 'XHIGH'];
+// Effort → real VPS knob: max tool-calling iterations per turn.
+const EFFORT_TURNS = { MINIMAL: 10, LOW: 25, MEDIUM: 60, HIGH: 90, XHIGH: 150 };
+
+// Real VPS session list (cached 60s to avoid an SSH call on every click)
+let chatsCache = { at: 0, data: [] };
+function parseSessionsList(raw) {
+  const out = [];
+  for (const line of String(raw || '').split('\n')) {
+    if (!line.trim()) continue;
+    if (/Last Active/.test(line) || /^[─\-\s]+$/.test(line)) continue;
+    const parts = line.trim().split(/\s{2,}/);
+    if (parts.length < 4) continue;
+    const id = parts[parts.length - 1].trim();
+    const age = parts[parts.length - 2].trim();
+    const workspace = parts[parts.length - 3].trim();
+    const title = parts.slice(0, parts.length - 3).join(' ').trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) continue;
+    out.push({ id, title: title === '—' || !title ? '' : title, age, workspace: workspace === '—' ? '' : workspace });
+  }
+  return out.slice(0, 30);
+}
+
+// Parse `hermes sessions export --format md` into [{role, at, text}]
+function parseSessionMd(md) {
+  const msgs = [];
+  const re = /^### (User|Assistant) — (.*?)$/gm;
+  let m;
+  const heads = [];
+  while ((m = re.exec(md))) heads.push({ role: m[1] === 'User' ? 'user' : 'bot', at: m[2].trim(), idx: m.index, end: m.index + m[0].length });
+  for (let i = 0; i < heads.length && msgs.length < 100; i++) {
+    let body = md.slice(heads[i].end, i + 1 < heads.length ? heads[i + 1].idx : md.length);
+    body = body.replace(/^## Export verification[\s\S]*$/m, '').trim();
+    if (body) msgs.push({ role: heads[i].role, at: heads[i].at, text: body.slice(0, 4000) });
+  }
+  return msgs;
+}
+
+const CONNECTIONS = [
+  'API', 'OpenAI Codex', 'Telegram', 'Notion', 'Gmail',
+  'Google Drive', 'Google Calendar', 'Obsidian',
+  'Supabase', 'Granola', 'Higgsfield', 'Stitch'
+];
+
+// Real skills directory (ISSA's own Claude skills)
+const SKILLS_DIR = process.env.SKILLS_DIR || 'C:\\Users\\INSPIRON 5410\\.claude\\skills';
+
+function loadRealSkills() {
+  try {
+    if (!fs.existsSync(SKILLS_DIR)) return [];
+    return fs.readdirSync(SKILLS_DIR, { withFileTypes: true })
+      .filter(d => {
+        if (d.isDirectory()) return true;
+        // symlinked skill folders (e.g. higgsfield-websites) — resolve target
+        if (d.isSymbolicLink()) {
+          try { return fs.statSync(path.join(SKILLS_DIR, d.name)).isDirectory(); }
+          catch { return false; }
+        }
+        return false;
+      })
+      .map(d => {
+        const md = path.join(SKILLS_DIR, d.name, 'SKILL.md');
+        let desc = '';
+        if (fs.existsSync(md)) {
+          const head = fs.readFileSync(md, 'utf8').slice(0, 1200);
+          const m = head.match(/description:\s*[|>]?\s*([\s\S]*?)(?:\n\w[\w-]*:\s|\n---)/);
+          desc = (m ? m[1] : '').replace(/\s+/g, ' ').trim().slice(0, 220);
+        }
+        return { slug: d.name, title: d.name, desc: desc || 'Local Claude skill.' };
+      });
+  } catch { return []; }
+}
+
+function hermesMockAnswer(message, model, effort) {
+  const q = (message || '').slice(0, 140);
+  return [
+    `HERMES · ${model} · effort ${effort}`,
+    ``,
+    `Got it — "${q}". Ranked low → high signal (live public counts):`,
+    ``,
+    `1. ~61K likes · 21.3M views · Jul 24 — Claude Opus 5 is OUT NOW. "close to Fable 5 at half the price."`,
+    `   https://x.com/claudeai/status/2080699495453528290`,
+    `2. ~39K likes · 13.8M views · Jul 19 — Kimi Moonshot capacity pause (outside 5-day window, still worth knowing).`,
+    `   https://x.com/Kimi_Moonshot/status/2078855608565207130`,
+    `3. Opus 5 tops AA Index (−61), ahead of GPT-5.6 Sol / Kimi K3 (57) / Opus 4.8.`,
+    `   https://x.com/claudeai/status/2080699497064083942`,
+    ``,
+    `Want a pure Kimi-only ladder, or a Reddit version next?`,
+    ``,
+    `[mock — connect the real Hermes agent / claude CLI for live results]`
+  ].join('\n');
+}
+
+// ---- routes ----
+
+// Health / status for the header badge
+app.get('/api/status', (req, res) => {
+  res.json({ ok: true, status: 'ready', agent: 'hermes', time: new Date().toISOString() });
+});
+
+// Dashboard stats — real numbers from runs.log, greeting by time of day.
+// ?range=1|7|28 filters totals; always returns 28 daily buckets for charts.
+app.get('/api/stats', (req, res) => {
+  const rq = parseInt(req.query.range, 10);
+  const range = [1, 7, 28].includes(rq) ? rq : 28;
+  const h = new Date().getHours();
+  const daypart = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  let lines = [];
+  try {
+    const content = fs.existsSync(LOG_FILE) ? fs.readFileSync(LOG_FILE, 'utf8') : '';
+    lines = content.split('\n').filter(Boolean).map(l => {
+      const m = l.match(/^\[(.*?)\]/);
+      let ts = 0;
+      if (m) { const t = Date.parse(m[1]); if (!isNaN(t)) ts = t; }
+      return { l, ts };
+    });
+  } catch { /* keep empty */ }
+  const now = Date.now();
+  const cutoff = now - range * 86400000;
+  const inRange = lines.filter(x => x.ts >= cutoff);
+  const cnt = (re) => inRange.filter(x => re.test(x.l)).length;
+  const total = inRange.length;
+  const done = cnt(/status=done/);
+  const failed = cnt(/status=failed/);
+  const vpsChats = inRange.filter(x => /skill=hermes-vps/.test(x.l) && /status=done/.test(x.l)).length;
+  // 28 daily buckets (oldest → today) for sparklines / week bars.
+  const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+  const t0 = dayStart.getTime();
+  const bucketsAll = [], bucketsDone = [], bucketsVps = [];
+  for (let i = 27; i >= 0; i--) {
+    const d0 = t0 - i * 86400000, d1 = d0 + 86400000;
+    const day = lines.filter(x => x.ts >= d0 && x.ts < d1);
+    bucketsAll.push(day.length);
+    bucketsDone.push(day.filter(x => /status=done/.test(x.l)).length);
+    bucketsVps.push(day.filter(x => /skill=hermes-vps/.test(x.l) && /status=done/.test(x.l)).length);
+  }
+  const weekTotal = bucketsAll.slice(-7).reduce((a, b) => a + b, 0);
+  res.json({
+    ok: true,
+    range,
+    greeting: `${daypart}, ISSA.`,
+    subtitle: 'Today at a glance.',
+    cwd: 'C:\\Bureau\\MORE\\projects\\opencode\\claude_code_os',
+    total, done, failed, vpsChats, weekTotal,
+    bucketsAll, bucketsDone, bucketsVps,
+    models: MODELS,
+    efforts: EFFORTS,
+    vpsModels: Object.entries(VPS_PROVIDERS).map(([id, provider]) => ({ id, provider })),
+  });
+});
+
+// Real chat list from the VPS session store
+app.get('/api/chats', (req, res) => {
+  if (Date.now() - chatsCache.at < 60000 && chatsCache.data.length) {
+    return res.json({ ok: true, chats: chatsCache.data, cached: true });
+  }
+  sshExec('hermes sessions list --limit 20 2>&1', { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+    if (error && !String(stdout || '').trim()) {
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    }
+    const out = String(stdout || stderr || '');
+    chatsCache = { at: Date.now(), data: parseSessionsList(out) };
+    res.json({ ok: true, chats: chatsCache.data });
+  });
+});
+
+// Real transcript of one VPS session (exported as markdown, parsed to messages)
+const transcriptCache = new Map(); // id -> {at, messages}, 5-min TTL
+app.get('/api/chats/:id', (req, res) => {
+  const id = req.params.id;
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad session id.' });
+  const hit = transcriptCache.get(id);
+  if (hit && Date.now() - hit.at < 300000) {
+    return res.json({ ok: true, id, messages: hit.messages, cached: true });
+  }
+  const tmp = `/tmp/hermes-exp-${id}`;
+  const remote = `rm -rf ${tmp} && mkdir -p ${tmp} && hermes sessions export --session-id ${id} --format md ${tmp} >/dev/null 2>&1; cat ${tmp}/${id}-session.md 2>&1`;
+  sshExec(remote, { timeout: 60000, maxBuffer: 2 * 1024 * 1024 }, (error, stdout, stderr) => {
+    if (error && !String(stdout || '').trim()) {
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    }
+    const out = String(stdout || stderr || '');
+    if (!/## Messages/.test(out)) {
+      return res.status(404).json({ ok: false, error: 'No transcript for this session.' });
+    }
+    const messages = parseSessionMd(out);
+    transcriptCache.set(id, { at: Date.now(), messages });
+    res.json({ ok: true, id, messages });
+  });
+});
+
+// ---- P2: real memory, cron, costs (all read-only, SSH to VPS) ----
+
+// Live Hermes memory: provider status + built-in MEMORY.md / USER.md
+let memoryCache = { at: 0, data: null };
+app.get('/api/memory', (req, res) => {
+  if (req.query.fresh !== '1' && memoryCache.data && Date.now() - memoryCache.at < 300000) {
+    return res.json(Object.assign({ ok: true, cached: true }, memoryCache.data));
+  }
+  const remote = 'hermes memory status 2>&1; echo ---MEMFILES---; wc -c ~/.hermes/memories/MEMORY.md ~/.hermes/memories/USER.md 2>&1; echo ---MEMORYMD---; head -c 6000 ~/.hermes/memories/MEMORY.md 2>&1; echo; echo ---USERMD---; head -c 2000 ~/.hermes/memories/USER.md 2>&1';
+  sshExec(remote, { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+    // Transport failure = empty stdout (remote never ran); stderr holds the ssh error.
+    if (error && !String(stdout || '').trim()) {
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    }
+    const out = String(stdout || stderr || '');
+    const sec = (name) => {
+      const m = out.split('---' + name + '---')[1];
+      return (m || '').split(/---[A-Z]+---/)[0].trim();
+    };
+    const parseFiles = (blob) => (blob || '').split('\n').filter(Boolean).map(l => {
+      const m = l.trim().match(/^(\d+)\s+(.+)$/);
+      if (!m || m[2] === 'total') return null;
+      return { size: +m[1], path: m[2] };
+    }).filter(Boolean);
+    const parseSections = (md) => {
+      const secs = [];
+      const re = /^##\s+(.+)$/gm;
+      let m; const heads = [];
+      while ((m = re.exec(md || ''))) heads.push({ title: m[1].trim(), idx: m.index, end: m.index + m[0].length });
+      if (heads.length) {
+        for (let i = 0; i < heads.length; i++) {
+          const body = (md || '').slice(heads[i].end, i + 1 < heads.length ? heads[i + 1].idx : md.length).trim();
+          const lines = body.split('\n').filter(x => x.trim());
+          secs.push({ title: heads[i].title, lines: lines.length, chars: body.length, preview: lines.slice(0, 3).join('\n').slice(0, 300) });
+        }
+        return secs;
+      }
+      // No ## headers: fall back to paragraph blocks as individual facts.
+      // (Hermes separates built-in memory facts with a lone § / U+2019 line.)
+      return (md || '').split(/\n[\u00a7\u2019]\s*\n|\n\s*\n/).map(b => b.replace(/^[\u00a7\u2019]\s*/, '').trim()).filter(Boolean).slice(0, 12).map(b => {
+        const lines = b.split('\n').filter(x => x.trim());
+        return { title: b.replace(/\s+/g, ' ').slice(0, 70), lines: lines.length, chars: b.length, preview: b.slice(0, 300) };
+      });
+    };
+    const memMd = sec('MEMORYMD');
+    const data = {
+      provider: /Provider:\s*\(none/s.test(out) ? 'built-in only' : ((out.match(/Provider:\s*(.+)/) || [])[1] || 'built-in').trim(),
+      files: parseFiles(sec('MEMFILES')),
+      sections: parseSections(memMd),
+      memoryChars: memMd.length,
+      memory: memMd.slice(0, 4000),
+      user: sec('USERMD').slice(0, 2000),
+    };
+    memoryCache = { at: Date.now(), data };
+    res.json(Object.assign({ ok: true }, data));
+  });
+});
+
+// Read-only cron overview: scheduler status + jobs + recent runs
+let cronCache = { at: 0, data: null };
+function parseCronList(raw) {
+  const jobs = [];
+  const blocks = String(raw || '').split(/\n\s*\n/);
+  for (const b of blocks) {
+    const idm = b.match(/^\s*([0-9a-f]{8,})\s*\[(active|paused)\]/m);
+    if (!idm) continue;
+    const g = (re) => ((b.match(re) || [])[1] || '').trim();
+    jobs.push({
+      id: idm[1], state: idm[2],
+      name: g(/Name:\s*(.+)/), schedule: g(/Schedule:\s*(.+)/),
+      next: g(/Next run:\s*(.+)/), last: g(/Last run:\s*(.+)/),
+      deliver: g(/Deliver:\s*(.+)/), script: g(/Script:\s*(.+)/),
+    });
+  }
+  return jobs;
+}
+function parseCronRuns(raw) {
+  return String(raw || '').split('\n').filter(Boolean).slice(0, 15).map(l => {
+    const m = l.match(/^(\S+)\s+(completed|failed|running)\s+job=(\S+)\s+source=(\S+)\s+(\S+)/);
+    const failDetail = /failed/.test(l) ? l.split('\n').slice(1, 4).join(' | ').slice(0, 200) : '';
+    return m ? { id: m[1], status: m[2], job: m[3], source: m[4], at: m[5], detail: failDetail } : null;
+  }).filter(Boolean);
+}
+app.get('/api/cron', (req, res) => {
+  if (req.query.fresh !== '1' && cronCache.data && Date.now() - cronCache.at < 120000) {
+    return res.json(Object.assign({ ok: true, cached: true }, cronCache.data));
+  }
+  const remote = 'echo ---STATUS---; hermes cron status 2>&1; echo ---LIST---; hermes cron list 2>&1; echo ---RUNS---; hermes cron runs 2>&1 | head -n 40';
+  sshExec(remote, { timeout: 40000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+    if (error && !String(stdout || '').trim()) {
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    }
+    const out = String(stdout || stderr || '');
+    const sec = (name) => ((out.split('---' + name + '---')[1] || '').split(/---[A-Z]+---/)[0] || '').trim();
+    const statusBlob = sec('STATUS');
+    const data = {
+      scheduler: {
+        running: /running/i.test(statusBlob),
+        summary: statusBlob.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 5),
+      },
+      jobs: parseCronList(sec('LIST')),
+      runs: parseCronRuns(sec('RUNS')),
+    };
+    cronCache = { at: Date.now(), data };
+    res.json(Object.assign({ ok: true }, data));
+  });
+});
+
+// Spend ledger: runs.log counts + real per-session token usage from the VPS.
+// Token prices come from OpenRouter's PUBLIC models API (no key needed).
+// Anything unpriced or without reported usage is flagged estimated.
+const https = require('https');
+let priceCache = { at: 0, map: {} };
+function fetchPrices() {
+  return new Promise((resolve) => {
+    if (Date.now() - priceCache.at < 86400000 && Object.keys(priceCache.map).length) return resolve(priceCache.map);
+    const req = https.get('https://openrouter.ai/api/v1/models', { timeout: 15000 }, (r) => {
+      let body = '';
+      r.on('data', (c) => { body += c; if (body.length > 4 * 1024 * 1024) req.destroy(); });
+      r.on('end', () => {
+        try {
+          const map = {};
+          for (const m of JSON.parse(body).data || []) {
+            if (m.id && m.pricing) map[String(m.id).toLowerCase()] = { in: +m.pricing.prompt || 0, out: +m.pricing.completion || 0 };
+          }
+          if (Object.keys(map).length) priceCache = { at: Date.now(), map };
+        } catch { /* keep old cache */ }
+        resolve(priceCache.map);
+      });
+    });
+    req.on('error', () => resolve(priceCache.map));
+    req.on('timeout', () => { req.destroy(); resolve(priceCache.map); });
+  });
+}
+function matchPrice(map, modelTag) {
+  const needle = String(modelTag || '').split('/').pop().toLowerCase();
+  if (!needle || needle === 'vps-default') return null;
+  for (const [id, p] of Object.entries(map)) {
+    if (id === needle || id.endsWith('/' + needle) || id.split('/').pop() === needle) return { id, ...p };
+  }
+  return null;
+}
+let usageCache = { at: 0, bySid: {} }; // sid -> {in, out, cost} | null (unknown)
+// One SSH call: export the whole store as JSONL, parse per-session usage in
+// a VPS-side python (avoids shell word-splitting on JSON spaces).
+const USAGE_PY = `import sys,json
+IN={"input_tokens","prompt_tokens"};OUT={"output_tokens","completion_tokens"};COST={"actual_cost_usd","estimated_cost_usd"}
+def walk(o,dep,f):
+ if dep>4:return
+ if isinstance(o,dict):
+  for k,v in o.items():
+   if isinstance(v,(int,float)):
+    lk=k.lower()
+    if lk in IN and f[0] is None:f[0]=v
+    elif lk in OUT and f[1] is None:f[1]=v
+    elif lk in COST and f[2] is None:f[2]=v
+   else:walk(v,dep+1,f)
+ elif isinstance(o,list):
+  [walk(v,dep+1,f) for v in o]
+for line in sys.stdin:
+ line=line.strip()
+ if not line.startswith("{"):continue
+ try:d=json.loads(line)
+ except:continue
+ f=[None,None,None];walk(d,0,f)
+ if f[0] is not None or f[1] is not None:print("U",d.get("id"),f[0] or 0,f[1] or 0,(f[2] if f[2] is not None else "x"))`;
+function fetchUsage() {
+  return new Promise((resolve) => {
+    const remote = `hermes sessions export --format jsonl - 2>/dev/null | python3 -c '${USAGE_PY}'`;
+    sshExec(remote, { timeout: 120000, maxBuffer: 4 * 1024 * 1024 }, (error, stdout) => {
+      for (const line of String(stdout || '').split('\n')) {
+        const m = line.match(/^U (\S+) (\S+) (\S+) (\S+)\s*$/);
+        if (!m) continue;
+        usageCache.bySid[m[1]] = { in: +m[2] || 0, out: +m[3] || 0, cost: m[4] === 'x' ? null : +m[4] };
+      }
+      usageCache.at = Date.now();
+      resolve(usageCache.bySid);
+    });
+  });
+}
+const ASSUMED_TOKENS = { in: 3000, out: 1000 }; // per chat, when VPS reports no usage
+app.get('/api/costs', async (req, res) => {
+  try {
+    const content = fs.existsSync(LOG_FILE) ? fs.readFileSync(LOG_FILE, 'utf8') : '';
+    const runs = content.split('\n').filter(Boolean).map(l => {
+      const tm = l.match(/^\[(.*?)\]/);
+      const mm = l.match(/skill=hermes-vps\s+model=(\S+)\s+status=(\S+)/);
+      const sm = l.match(/sid=([A-Za-z0-9_-]+)/);
+      return { ts: tm ? Date.parse(tm[1]) || 0 : 0, model: mm ? mm[1] : null, status: mm ? mm[2] : null, sid: sm ? sm[1] : null };
+    }).filter(r => r.model && r.status === 'done' && !/^status$/.test(r.model) && r.model !== 'busy');
+    const now = Date.now(), d = 86400000;
+    const [usage, prices] = await Promise.all([fetchUsage(), fetchPrices()]);
+    const per = {};
+    const bump = (key, r, tokIn, tokOut, cost, estimated) => {
+      per[key] = per[key] || { model: key, chats: 0, tokIn: 0, tokOut: 0, cost: 0, estimated: false };
+      per[key].chats++;
+      per[key].tokIn += tokIn; per[key].tokOut += tokOut; per[key].cost += cost;
+      if (estimated) per[key].estimated = true;
+    };
+    const priceFor = (model) => matchPrice(prices, model);
+    const costOf = (model, ti, to, uc) => {
+      if (typeof uc === 'number') return { cost: uc, priced: true };
+      const p = priceFor(model);
+      return p ? { cost: ti * p.in + to * p.out, priced: true } : { cost: 0, priced: false };
+    };
+    let day = 0, week = 0, total = 0, realTokens = 0, estChats = 0, vpsCosted = 0;
+    for (const r of runs) {
+      const u = (r.sid && usage[r.sid]) || null;
+      const ti = u ? u.in : ASSUMED_TOKENS.in;
+      const to = u ? u.out : ASSUMED_TOKENS.out;
+      if (u) realTokens++; else estChats++;
+      const { cost, priced } = costOf(r.model, ti, to, u ? u.cost : null);
+      if (u && typeof u.cost === 'number') vpsCosted++;
+      bump(r.model, r, ti, to, cost, !u || !priced);
+      if (priced) {
+        total += cost;
+        if (r.ts >= now - d) day += cost;
+        if (r.ts >= now - 7 * d) week += cost;
+      }
+    }
+    const perModel = Object.values(per).sort((a, b) => b.chats - a.chats);
+    res.json({
+      ok: true, currency: 'USD', day, week, total,
+      chats: runs.length, realTokens, estChats, vpsCosted,
+      assumedPerChat: ASSUMED_TOKENS,
+      perModel,
+      note: `${vpsCosted} chat(s) at VPS-reported cost · ${realTokens - vpsCosted} with real tokens × OpenRouter prices · ${estChats} estimated at ~${ASSUMED_TOKENS.in + ASSUMED_TOKENS.out} tokens/chat.`,
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'Ledger failed: ' + String(err.message || err).slice(0, 200) });
+  }
+});
+
+// Real skills from ISSA's own .claude/skills folder
+app.get('/api/skills', (req, res) => {
+  const skills = loadRealSkills();
+  res.json({ ok: true, dir: SKILLS_DIR, count: skills.length, skills });
+});
+
+// Hermes chat — runs headless CLI, falls back to styled mock
+app.post('/api/chat', (req, res) => {
+  const message = typeof req.body?.message === 'string' ? req.body.message.slice(0, 2000) : '';
+  const model = sanitizeModel(req.body?.model) || 'grok-4.5';
+  const effortRaw = typeof req.body?.effort === 'string' ? req.body.effort.toUpperCase() : 'HIGH';
+  const effort = EFFORTS.includes(effortRaw) ? effortRaw : 'HIGH';
+  if (!message.trim()) return res.status(400).json({ ok: false, error: 'Empty message.' });
+
+  const skill = 'hermes-chat';
+  appendLog({ skill, model, status: 'running', detail: `effort=${effort} msg: ${message.slice(0, 200)}` });
+
+  const escaped = message.replace(/"/g, '\\"');
+  const cmd = `claude -p "${escaped}" --model ${model}`;
+  exec(cmd, { timeout: 120000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
+    const notFound = error && (error.code === 'ENOENT' ||
+      /not recognized|not found|command not found|ENOENT/i.test(String((error.message || '') + ' ' + (stderr || ''))));
+    if (notFound) {
+      const out = hermesMockAnswer(message, model, effort);
+      appendLog({ skill, model, status: 'done (mock)', detail: out.slice(0, 300).replace(/\n/g, ' | ') });
+      return res.json({ ok: true, mocked: true, model, effort, output: out });
+    }
+    // Demo-friendly: unknown demo model names (grok-*, gpt-*-sol, fable-5…)
+    // are rejected by the real CLI — fall back to a styled Hermes answer
+    // instead of a hard 500 so the cockpit still looks like the screenshots.
+    const blob = String((stderr || '') + '\n' + (stdout || '') + '\n' + (error.message || ''));
+    if (error && /not a model|unrecognized_model|Unknown model/i.test(blob)) {
+      const out = hermesMockAnswer(message, model, effort) +
+        `\n\n(note: CLI doesn't recognize model "${model}" — showing Hermes-style mock)`;
+      appendLog({ skill, model, status: 'done (mock-model)', detail: out.slice(0, 300).replace(/\n/g, ' | ') });
+      return res.json({ ok: true, mocked: true, model, effort, output: out });
+    }
+    if (error) {
+      const errDetail = (stderr || error.message || 'Unknown error').slice(0, 1000);
+      appendLog({ skill, model, status: 'failed', detail: errDetail });
+      return res.status(500).json({ ok: false, model, effort, error: errDetail });
+    }
+    const out = (stdout || '').slice(0, 6000) || '(no output)';
+    appendLog({ skill, model, status: 'done', detail: out.slice(0, 300).replace(/\n/g, ' | ') });
+    return res.json({ ok: true, mocked: false, model, effort, output: out });
+  });
+});
+
+// ---- Hermes VPS (real agent over SSH: hermes chat -q) ----
+
+// VPS status — is the hermes serve backend up?
+// Circuit breaker: after 3 straight failures, answer from cache for 5 min
+// instead of hammering a struggling sshd (and spamming runs.log).
+let statusTrip = { fails: 0, until: 0 };
+app.get('/api/hermes/status', (req, res) => {
+  if (Date.now() < statusTrip.until) {
+    return res.json({ ok: false, online: false, cached: true, host: HERMES.host, user: HERMES.user, error: 'circuit-open: VPS failing, retrying shortly', raw: '' });
+  }
+  sshExec('hermes serve --status 2>&1', { timeout: 25000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+    const so = String(stdout || '');
+    if (error && !so.trim()) {
+      statusTrip.fails++;
+      if (statusTrip.fails >= 3) statusTrip.until = Date.now() + 300000;
+      appendLog({ skill: 'hermes-vps', model: 'status', status: 'failed', detail: String(stderr || error.message || error).slice(0, 200).replace(/\n/g, ' | ') });
+      return res.json({ ok: false, online: false, host: HERMES.host, user: HERMES.user, error: 'VPS unreachable', raw: '' });
+    }
+    const raw = String(stdout || stderr || '');
+    const online = /hermes.*process.*running|PID \d+/i.test(raw);
+    statusTrip.fails = online ? 0 : statusTrip.fails + 1;
+    if (statusTrip.fails >= 3) statusTrip.until = Date.now() + 300000;
+    appendLog({ skill: 'hermes-vps', model: 'status', status: online ? 'done' : 'failed', detail: raw.slice(0, 200).replace(/\n/g, ' | ') });
+    res.json({ ok: !error, online, host: HERMES.host, user: HERMES.user, raw: raw.slice(0, 2000) });
+  });
+});
+
+// Chat with the real Hermes agent on the VPS
+app.post('/api/hermes', (req, res) => {
+  const message = typeof req.body?.message === 'string' ? req.body.message.slice(0, 4000) : '';
+  // Hermes model format e.g. anthropic/claude-sonnet-4 — strict charset, else VPS default
+  const rawModel = typeof req.body?.model === 'string' ? req.body.model.trim().slice(0, 80) : '';
+  const model = /^[a-zA-Z0-9._\/:-]+$/.test(rawModel) ? rawModel : '';
+  const rawSkill = typeof req.body?.skill === 'string' ? req.body.skill.trim().slice(0, 80) : '';
+  const skill = /^[a-zA-Z0-9._-]+$/.test(rawSkill) ? rawSkill : '';
+  // Inference provider e.g. openrouter, gemini — strict charset, else VPS auto
+  const rawProvider = typeof req.body?.provider === 'string' ? req.body.provider.trim().slice(0, 40) : '';
+  const provider = /^[a-zA-Z0-9._-]+$/.test(rawProvider) ? rawProvider : '';
+  // Continue an existing VPS session (from the real chat list)
+  const rawResume = typeof req.body?.resume === 'string' ? req.body.resume.trim().slice(0, 60) : '';
+  const resume = /^[A-Za-z0-9_-]+$/.test(rawResume) ? rawResume : '';
+  // Effort is real: maps to --max-turns on the VPS.
+  const effortRaw = typeof req.body?.effort === 'string' ? req.body.effort.toUpperCase() : 'HIGH';
+  const effort = EFFORTS.includes(effortRaw) ? effortRaw : 'HIGH';
+  if (!message.trim()) return res.status(400).json({ ok: false, error: 'Empty message.' });
+
+  // P0: one VPS chat at a time — reject instead of stacking SSH sessions + bills.
+  if (hermesBusySince) {
+    const wait = Math.max(1, Math.round((300000 - (Date.now() - hermesBusySince)) / 1000));
+    res.set('Retry-After', String(wait));
+    appendLog({ skill: 'hermes-vps', model: 'busy', status: 'rejected', detail: message.slice(0, 120).replace(/\n/g, ' | ') });
+    return res.status(429).json({ ok: false, error: `VPS busy — another chat is running (~${wait}s left). Wait and retry.` });
+  }
+  hermesBusySince = Date.now();
+  const release = () => { hermesBusySince = 0; };
+
+  let remote = `hermes chat -q ${shQuote(message)} --cli -Q`;
+  if (model) remote += ` -m ${shQuote(model)}`;
+  if (provider) remote += ` --provider ${shQuote(provider)}`;
+  if (resume) remote += ` --resume ${resume}`;
+  remote += ` --max-turns ${EFFORT_TURNS[effort]}`;
+  if (skill) remote += ` -s ${shQuote(skill)}`;
+  remote += ' 2>&1';
+
+  const modelTag = (provider ? provider + '/' : '') + (model || 'vps-default');
+  appendLog({ skill: 'hermes-vps', model: modelTag, status: 'running', detail: `effort=${effort} msg: ${message.slice(0, 200).replace(/\n/g, ' | ')}` });
+
+  sshExec(remote, { timeout: 300000, maxBuffer: 2 * 1024 * 1024 }, (error, stdout, stderr) => {
+    release();
+    if (error && !String(stdout || '').trim()) {
+      const errDetail = (String(stderr || error.message || 'SSH failed')).slice(0, 1000);
+      appendLog({ skill: 'hermes-vps', model: modelTag, status: 'failed', detail: errDetail.replace(/\n/g, ' | ') });
+      return res.status(502).json({ ok: false, via: 'vps', error: 'VPS unreachable: ' + errDetail });
+    }
+    const out = String(stdout || stderr || '');
+    const sessionMatch = out.match(/session_id:\s+(\S+)/i) || out.match(/Session:\s+(\S+)/) || out.match(/--resume\s+(\S+)/);
+    const sid = sessionMatch ? sessionMatch[1] : null;
+    // Strip the session_id line + resume notice — kept in `session` field + logs, not shown in chat.
+    const clean = out.replace(/^session_id:.*$/gim, '').replace(/^.+[Rr]esumed session [A-Za-z0-9_-]+.*$/m, '').replace(/^\s*\n/, '').trim();
+    appendLog({ skill: 'hermes-vps', model: modelTag, status: 'done', detail: (sid ? `sid=${sid} :: ` : '') + clean.slice(0, 300).replace(/\n/g, ' | ') });
+    // Fresh data next time: new/continued session changed the store.
+    chatsCache.at = 0;
+    if (sid) transcriptCache.delete(sid);
+    // Auto-title brand-new sessions from the first message (fire-and-forget).
+    if (sid && !resume) {
+      const title = message.replace(/\s+/g, ' ').trim().slice(0, 60) || 'Chat';
+      sshExec(`hermes sessions rename ${sid} ${shQuote(title)} 2>&1`, { timeout: 20000 }, () => { chatsCache.at = 0; });
+    }
+    return res.json({ ok: true, via: 'vps', mocked: false, model: modelTag, session: sid, output: clean.slice(0, 8000) || '(empty)' });
+  });
+});
+
+// Read execution log
+app.get('/api/logs', (req, res) => {
+  try {
+    const content = fs.existsSync(LOG_FILE) ? fs.readFileSync(LOG_FILE, 'utf8') : '';
+    const lines = content.split('\n').filter(Boolean);
+    // Return last 200 lines to keep payload small
+    res.json({ ok: true, count: lines.length, logs: lines.slice(-200).join('\n') });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'Failed to read log file.' });
+  }
+});
+
+// Run an agent skill via headless CLI: claude -p "/<skill>" --model <model>
+app.post('/api/run-agent', (req, res) => {
+  const skill = sanitizeSkill(req.body && req.body.skill);
+  const model = sanitizeModel(req.body && req.body.model);
+  const promptOverride = typeof (req.body && req.body.prompt) === 'string'
+    ? String(req.body.prompt).slice(0, 2000)
+    : '';
+
+  if (!skill) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Invalid "skill". Use letters, numbers, dash, underscore only (e.g. "cleanup-workspace").'
+    });
+  }
+  if (!model) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Invalid "model". Use letters, numbers, dot, dash, underscore only.'
+    });
+  }
+
+  // Build prompt: /skill + optional user override
+  const basePrompt = `/${skill}${promptOverride ? ' ' + promptOverride : ''}`;
+  // Escape double quotes for the shell-wrapped command
+  const escapedPrompt = basePrompt.replace(/"/g, '\\"');
+  const cmd = `claude -p "${escapedPrompt}" --model ${model}`;
+
+  appendLog({ skill, model, status: 'running', detail: `cmd: ${cmd}` });
+
+  exec(cmd, { timeout: 120000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
+    // Graceful fallback: CLI not installed -> return mock output instead of hard failure
+    const notFound =
+      error &&
+      (error.code === 'ENOENT' ||
+        /not recognized|not found|command not found|ENOENT/i.test(String((error.message || '') + ' ' + (stderr || ''))));
+
+    if (notFound) {
+      const mockOutput = `[mock] Skill "/${skill}" executed with model "${model}". Install the Claude CLI for real runs.`;
+      appendLog({ skill, model, status: 'done (mock)', detail: mockOutput });
+      return res.json({ ok: true, mocked: true, skill, model, output: mockOutput });
+    }
+
+    if (error) {
+      const errDetail = (stderr || error.message || 'Unknown error').slice(0, 1000);
+      appendLog({ skill, model, status: 'failed', detail: errDetail });
+      return res.status(500).json({ ok: false, skill, model, error: errDetail, output: stdout || '' });
+    }
+
+    const out = (stdout || '').slice(0, 5000) || '(no output)';
+    appendLog({ skill, model, status: 'done', detail: out.slice(0, 300) });
+    return res.json({ ok: true, mocked: false, skill, model, output: out });
+  });
+});
+
+// SPA fallback
+app.get('*', (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
+
+app.listen(PORT, BIND_HOST, () => {
+  console.log(`Agentic OS Dashboard running at http://${BIND_HOST}:${PORT}${DASH_TOKEN ? ' (token auth on)' : ' (no token — localhost only)'}`);
+});

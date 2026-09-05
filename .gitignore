@@ -1,0 +1,22 @@
+# deps (lockfile IS tracked for reproducible installs)
+node_modules/
+
+# secrets — never commit keys or tokens
+.env
+.env.*
+*.pem
+*.key
+*id_rsa*
+*id_ed25519*
+*hermes_ed25519*
+
+# runtime logs (rotate locally, never commit)
+runs.log
+runs.log.1
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,14 @@
+{
+  "name": "agentic-os-dashboard",
+  "version": "1.0.0",
+  "description": "Agentic OS Dashboard — dark-mode control center to trigger local AI agent skills and track execution logs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["agents", "dashboard", "express", "claude"],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
