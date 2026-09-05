@@ -196,8 +196,22 @@ tailwind.config = { theme: { extend: {
         <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">CATEGORIES · MEMORY.md</h3>
         <div id="memSections" class="grid sm:grid-cols-2 gap-3"><div class="text-sm text-slate-600">loading…</div></div>
         <div class="card mt-4 overflow-hidden">
-          <div class="px-4 py-2.5 border-b border-edge text-[11px] font-mono text-slate-400">MEMORY.md · full text</div>
+          <div class="px-4 py-2.5 border-b border-edge flex items-center gap-2 text-[11px] font-mono text-slate-400">
+            <button id="memTabMem" class="pillbtn on" onclick="memFile('memory')">MEMORY.md</button>
+            <button id="memTabUser" class="pillbtn" onclick="memFile('user')">USER.md</button>
+            <span class="ml-auto"></span>
+            <button id="memEditBtn" class="pillbtn" onclick="memEdit()">✏️ EDIT</button>
+          </div>
           <pre id="memFull" class="p-4 text-xs font-mono text-slate-300 max-h-80 overflow-y-auto whitespace-pre-wrap">loading…</pre>
+          <div id="memEditor" class="hidden p-4">
+            <textarea id="memText" oninput="memCount()" class="w-full h-64 bg-black/40 border border-edge rounded-lg p-3 text-xs font-mono text-slate-200 outline-none focus:border-gold/60"></textarea>
+            <div class="flex items-center gap-2 mt-2">
+              <span id="memCount" class="text-[11px] font-mono text-slate-500"></span>
+              <span class="ml-auto"></span>
+              <button class="pillbtn" onclick="memCancel()">✕ CANCEL</button>
+              <button id="memSaveBtn" class="pillbtn !text-gold !border-gold/50" onclick="memSave()">💾 SAVE CHANGES</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -445,12 +459,28 @@ $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 function quickAsk(){const v=$('agentQuick').value.trim();if(!v)return;show('chats');$('chatInput').value=v;sendChat();$('agentQuick').value='';}
 $('agentQuick').addEventListener('keydown',e=>{if(e.key==='Enter')quickAsk();});
 
+/* toast */
+function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-lg border border-gold/50 bg-[#0a1110] text-gold text-sm font-mono shadow-2xl';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000);}
+
+/* memory editor */
+let memCache={memory:'',user:''},memSel='memory';
+function memFile(w){memSel=w;$('memTabMem').classList.toggle('on',w==='memory');$('memTabUser').classList.toggle('on',w==='user');if(!$('memEditor').classList.contains('hidden'))memCancel();paintMemText();}
+function paintMemText(){$('memFull').textContent=memCache[memSel]||'(empty)';}
+function memEdit(){$('memFull').classList.add('hidden');$('memEditor').classList.remove('hidden');$('memEditBtn').classList.add('hidden');$('memText').value=memCache[memSel]||'';memCount();$('memText').focus();}
+function memCancel(){$('memEditor').classList.add('hidden');$('memFull').classList.remove('hidden');$('memEditBtn').classList.remove('hidden');}
+function memCount(){const v=$('memText').value;$('memCount').textContent=v.length+' chars · '+v.split('\n').length+' lines · '+new TextEncoder().encode(v).length+' bytes (cap 102400)';}
+async function memSave(){const v=$('memText').value;const btn=$('memSaveBtn');btn.disabled=true;btn.textContent='Saving…';
+ try{const r=await api('/api/memory/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:memSel==='memory'?'MEMORY.md':'USER.md',content:v})});
+ const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+ memCancel();toast('✓ Saved & backed up ('+d.file+' → '+d.backup.path+', '+d.size+'B)');loadMemory(true);}catch(e){toast('✕ Save failed: '+e.message);}finally{btn.disabled=false;btn.innerHTML='💾 SAVE CHANGES';}}
+
 /* memory — live VPS via /api/memory */
 async function loadMemory(fresh){try{const r=await api('/api/memory'+(fresh?'?fresh=1':''));const d=await r.json();if(!d.ok)throw new Error(d.error||'vps');
   $('memProvider').textContent=d.provider||'?';
   $('memFiles').innerHTML=(d.files||[]).map(f=>`<div>${escAttr(f.path.split('/').pop())} · <b class="text-white">${f.size}</b> chars</div>`).join('')||'—';
   $('memSections').innerHTML=(d.sections||[]).map(s=>`<div class="card p-3.5"><p class="font-mono text-[11px] text-gold">## ${escAttr(s.title)}</p><p class="text-sm text-slate-400 mt-1">${escAttr(s.preview)||'—'}</p><p class="text-[10px] font-mono text-slate-600 mt-2">${s.lines} lines · ${s.chars} chars</p></div>`).join('')||'<div class="text-sm text-slate-600">No ## sections in MEMORY.md yet.</div>';
-  $('memFull').textContent=(d.memory||'(empty)')+(d.user?'\n\n--- USER.md ---\n'+d.user:'');}catch(e){$('memSections').innerHTML='<div class="text-sm text-red-300">VPS error: '+esc(e.message)+'</div>';}}
+  memCache={memory:d.memory||'',user:d.user||''};
+  if($('memEditor').classList.contains('hidden'))paintMemText();}catch(e){$('memSections').innerHTML='<div class="text-sm text-red-300">VPS error: '+esc(e.message)+'</div>';}}
 
 /* cron — read-only VPS via /api/cron */
 async function loadCron(fresh){try{const r=await api('/api/cron'+(fresh?'?fresh=1':''));const d=await r.json();if(!d.ok)throw new Error(d.error||'vps');

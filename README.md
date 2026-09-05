@@ -35,7 +35,10 @@ Scheduled Task instead, but requires an elevated shell.
 | POST | `/api/hermes` | chat: `{message, model, provider, resume, skill, effort}` → `hermes chat -q --cli -Q` over SSH |
 | GET | `/api/hermes/status` | `hermes serve --status` via SSH (circuit-broken) |
 | GET | `/api/memory[?fresh=1]` | provider + `MEMORY.md`/`USER.md` + categories (5-min cache) |
+| POST | `/api/memory/update` | safe edit: `{file: "MEMORY.md"\|"USER.md", content}` ≤100KB, VPS `.bak` backup |
 | GET | `/api/cron[?fresh=1]` | scheduler status + jobs + runs, read-only (2-min cache) |
+| POST | `/api/cron/trigger` | manual dispatch `{jobName}`: detached run, 409 cooldown, `manual_cron` log |
+| GET | `/api/cron/log/:jobId` | last 200 lines of a manual run log + running state |
 | GET | `/api/costs` | ledger: runs.log counts + per-session VPS token/cost + OpenRouter public prices |
 | GET | `/api/skills` | local `~/.claude/skills` |
 | POST | `/api/run-agent` | local `claude -p "/skill"` run (mock fallback) |

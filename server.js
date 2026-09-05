@@ -48,7 +48,7 @@ const DASH_TOKEN = process.env.DASH_TOKEN || '';
 let hermesBusySince = 0;
 
 // ---- middleware ----
-app.use(express.json());
+app.use(express.json({ limit: '200kb' }));
 app.use(express.static(PUBLIC_DIR));
 
 // Token gate for all API routes (static HTML has no secrets, stays open).
@@ -551,6 +551,62 @@ app.get('/api/costs', async (req, res) => {
   } catch (err) {
     res.status(500).json({ ok: false, error: 'Ledger failed: ' + String(err.message || err).slice(0, 200) });
   }
+});
+
+// Memory editor: chunked base64 write (Windows argv cap ~32KB rules out
+// single-shot heredocs). Each chunk is base64-alphabet validated.
+function writeRemoteFile(remotePath, content, cb) {
+  const b64 = Buffer.from(content, 'utf8').toString('base64');
+  const chunks = b64.match(/.{1,16000}/g) || [];
+  if (chunks.some(c => /[^A-Za-z0-9+/=]/.test(c))) return cb(new Error('encoding error'));
+  const tmp = remotePath + '.dashnew';
+  const steps = chunks.map((c, i) => `printf '%s' '${c}' ${i === 0 ? '>' : '>>'}${tmp}.b64`);
+  steps.push(`base64 -d ${tmp}.b64 > ${tmp} && mv -f ${tmp} ${remotePath} && rm -f ${tmp}.b64 && wc -c ${remotePath}`);
+  (function next(i) {
+    if (i >= steps.length) return cb(null);
+    sshExec(steps[i], { timeout: 30000 }, (error, stdout, stderr) => {
+      if (error && !String(stdout || '').trim()) return cb(new Error(String(stderr || error.message || error).slice(0, 200)));
+      next(i + 1);
+    });
+  })(0);
+}
+
+// Safe memory edit: strict file whitelist, VPS-side .bak backup, 100KB cap,
+// cache invalidation, runs.log audit. Only these two paths are ever touched.
+const MEMORY_FILES = {
+  'MEMORY.md': '~/.hermes/memories/MEMORY.md',
+  'USER.md': '~/.hermes/memories/USER.md',
+};
+app.post('/api/memory/update', (req, res) => {
+  const file = req.body?.file;
+  const content = req.body?.content;
+  if (file !== 'MEMORY.md' && file !== 'USER.md') {
+    return res.status(400).json({ ok: false, error: 'file must be "MEMORY.md" or "USER.md".' });
+  }
+  if (typeof content !== 'string') return res.status(400).json({ ok: false, error: 'content must be a string.' });
+  if (Buffer.byteLength(content, 'utf8') > 102400) {
+    return res.status(413).json({ ok: false, error: 'content exceeds 100KB.' });
+  }
+  const remotePath = MEMORY_FILES[file];
+  // 1. atomic backup first
+  sshExec(`cp -f ${remotePath} ${remotePath}.bak && wc -c ${remotePath}.bak`, { timeout: 30000 }, (berr, bout, berr2) => {
+    const bso = String(bout || '');
+    if (berr && !bso.trim()) {
+      appendLog({ skill: 'memory_update', model: file, status: 'failed', detail: 'backup: ' + String(berr2 || berr.message || berr).slice(0, 200).replace(/\n/g, ' | ') });
+      return res.status(502).json({ ok: false, error: 'VPS unreachable during backup.' });
+    }
+    const bakSize = (bso.match(/(\d+)/) || [])[1] || '?';
+    // 2. chunked write + move into place
+    writeRemoteFile(remotePath, content, (werr) => {
+      if (werr) {
+        appendLog({ skill: 'memory_update', model: file, status: 'failed', detail: 'write: ' + String(werr.message || werr).slice(0, 200) });
+        return res.status(502).json({ ok: false, error: 'Write failed: ' + String(werr.message || werr).slice(0, 200) });
+      }
+      memoryCache = { at: 0, data: null };
+      appendLog({ skill: 'memory_update', model: file, status: 'done', detail: `backup ${bakSize}B, wrote ${Buffer.byteLength(content, 'utf8')}B` });
+      res.json({ ok: true, file, backup: { path: file + '.bak', size: +bakSize || 0 }, size: Buffer.byteLength(content, 'utf8') });
+    });
+  });
 });
 
 // Real skills from ISSA's own .claude/skills folder
