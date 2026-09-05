@@ -396,29 +396,36 @@ function parseCronRuns(raw) {
     return m ? { id: m[1], status: m[2], job: m[3], source: m[4], at: m[5], detail: failDetail } : null;
   }).filter(Boolean);
 }
-app.get('/api/cron', (req, res) => {
-  if (req.query.fresh !== '1' && cronCache.data && Date.now() - cronCache.at < 120000) {
-    return res.json(Object.assign({ ok: true, cached: true }, cronCache.data));
-  }
-  const remote = 'echo ---STATUS---; hermes cron status 2>&1; echo ---LIST---; hermes cron list 2>&1; echo ---RUNS---; hermes cron runs 2>&1 | head -n 40';
-  sshExec(remote, { timeout: 40000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
-    if (error && !String(stdout || '').trim()) {
-      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+function fetchCronData(force) {
+  return new Promise((resolve, reject) => {
+    if (!force && cronCache.data && Date.now() - cronCache.at < 120000) {
+      return resolve(Object.assign({ cached: true }, cronCache.data));
     }
-    const out = String(stdout || stderr || '');
-    const sec = (name) => ((out.split('---' + name + '---')[1] || '').split(/---[A-Z]+---/)[0] || '').trim();
-    const statusBlob = sec('STATUS');
-    const data = {
-      scheduler: {
-        running: /running/i.test(statusBlob),
-        summary: statusBlob.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 5),
-      },
-      jobs: parseCronList(sec('LIST')),
-      runs: parseCronRuns(sec('RUNS')),
-    };
-    cronCache = { at: Date.now(), data };
-    res.json(Object.assign({ ok: true }, data));
+    const remote = 'echo ---STATUS---; hermes cron status 2>&1; echo ---LIST---; hermes cron list 2>&1; echo ---RUNS---; hermes cron runs 2>&1 | head -n 40';
+    sshExec(remote, { timeout: 40000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+      if (error && !String(stdout || '').trim()) {
+        return reject(new Error('VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200)));
+      }
+      const out = String(stdout || stderr || '');
+      const sec = (name) => ((out.split('---' + name + '---')[1] || '').split(/---[A-Z]+---/)[0] || '').trim();
+      const statusBlob = sec('STATUS');
+      const data = {
+        scheduler: {
+          running: /running/i.test(statusBlob),
+          summary: statusBlob.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 5),
+        },
+        jobs: parseCronList(sec('LIST')),
+        runs: parseCronRuns(sec('RUNS')),
+      };
+      cronCache = { at: Date.now(), data };
+      resolve(data);
+    });
   });
+}
+app.get('/api/cron', (req, res) => {
+  fetchCronData(req.query.fresh === '1')
+    .then(d => res.json(Object.assign({ ok: true }, d)))
+    .catch(e => res.status(502).json({ ok: false, error: e.message }));
 });
 
 // Spend ledger: runs.log counts + real per-session token usage from the VPS.
@@ -618,6 +625,56 @@ app.get('/api/hermes/status', (req, res) => {
     if (statusTrip.fails >= 3) statusTrip.until = Date.now() + 300000;
     appendLog({ skill: 'hermes-vps', model: 'status', status: online ? 'done' : 'failed', detail: raw.slice(0, 200).replace(/\n/g, ' | ') });
     res.json({ ok: !error, online, host: HERMES.host, user: HERMES.user, raw: raw.slice(0, 2000) });
+  });
+});
+
+// Manual cron dispatch: run a job on demand (detached, fire-and-forget).
+// Name or id accepted — resolved against the LIVE job list, so only known
+// ids ever reach SSH (injection-proof). 10-min cooldown per job + in-flight
+// guard returns 409 on duplicates. Circuit-breaker aware (503 when tripped).
+const cronInFlight = new Set();
+const cronCool = new Map();
+const CRON_COOLDOWN_MS = 600000;
+app.post('/api/cron/trigger', async (req, res) => {
+  const raw = typeof req.body?.jobName === 'string' ? req.body.jobName.trim().slice(0, 80) : '';
+  if (!raw) return res.status(400).json({ ok: false, error: 'Missing "jobName".' });
+  if (Date.now() < statusTrip.until) {
+    return res.status(503).json({ ok: false, error: 'VPS failing — circuit open, try again shortly.' });
+  }
+  let jobs;
+  try {
+    jobs = (await fetchCronData(false)).jobs || [];
+  } catch (e) {
+    return res.status(502).json({ ok: false, error: e.message });
+  }
+  const job = jobs.find(j => j.name === raw || j.id === raw);
+  if (!job || !/^[A-Za-z0-9_-]+$/.test(job.id)) {
+    return res.status(404).json({ ok: false, error: 'Unknown job. Pick one from the Cron list.' });
+  }
+  if (cronInFlight.has(job.id)) {
+    return res.status(409).json({ ok: false, error: `"${job.name}" is already launching — wait.` });
+  }
+  const last = cronCool.get(job.id) || 0;
+  if (Date.now() - last < CRON_COOLDOWN_MS) {
+    const wait = Math.ceil((CRON_COOLDOWN_MS - (Date.now() - last)) / 1000);
+    res.set('Retry-After', String(wait));
+    return res.status(409).json({ ok: false, error: `"${job.name}" was triggered recently — cooldown ${wait}s to avoid a duplicate run.` });
+  }
+  cronInFlight.add(job.id);
+  appendLog({ skill: 'manual_cron', model: job.id, status: 'running', detail: job.name });
+  const log = `/tmp/cron-manual-${job.id}.log`;
+  sshExec(`nohup hermes cron run ${job.id} >${log} 2>&1 & echo "PID:$!"`, { timeout: 30000 }, (error, stdout, stderr) => {
+    cronInFlight.delete(job.id);
+    const so = String(stdout || '');
+    if (error && !so.trim()) {
+      appendLog({ skill: 'manual_cron', model: job.id, status: 'failed', detail: String(stderr || error.message || error).slice(0, 200).replace(/\n/g, ' | ') });
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    }
+    const pid = (so.match(/PID:(\d+)/) || [])[1] || null;
+    cronCool.set(job.id, Date.now());
+    cronCache.at = 0;
+    appendLog({ skill: 'manual_cron', model: job.id, status: 'done', detail: `${job.name} pid=${pid} log=${log}` });
+    res.json({ ok: true, job: { id: job.id, name: job.name }, pid, log });
   });
 });
 
