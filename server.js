@@ -184,34 +184,70 @@ const CONNECTIONS = [
   'Supabase', 'Granola', 'Higgsfield', 'Stitch'
 ];
 
-// Real skills directory (ISSA's own Claude skills)
-const SKILLS_DIR = process.env.SKILLS_DIR || 'C:\\Users\\INSPIRON 5410\\.claude\\skills';
+// Skill discovery: project-local ./skills first, then ISSA's own
+// ~/.claude/skills. Both accept a folder with SKILL.md OR a loose .md
+// file (slug = filename). SKILLS_DIR env overrides both outright.
+const SKILLS_DIRS = process.env.SKILLS_DIR ? [process.env.SKILLS_DIR] : [
+  path.join(__dirname, 'skills'),
+  path.join(os.homedir(), '.claude', 'skills'),
+];
+
+function readSkillDesc(mdPath) {
+  try {
+    if (!fs.existsSync(mdPath)) return '';
+    const head = fs.readFileSync(mdPath, 'utf8').slice(0, 1200);
+    const fm = head.match(/description:\s*[|>]?\s*([\s\S]*?)(?:\n\w[\w-]*:\s|\n---)/);
+    if (fm && fm[1].trim()) return fm[1].replace(/\s+/g, ' ').trim().slice(0, 220);
+    // No frontmatter: first meaningful lines.
+    const lines = head.split('\n').map(x => x.replace(/^#+\s*/, '').replace(/^>\s*/, '').trim())
+      .filter(x => x && !/^---$/.test(x));
+    return lines.slice(0, 3).join(' ').slice(0, 220);
+  } catch { return ''; }
+}
 
 function loadRealSkills() {
-  try {
-    if (!fs.existsSync(SKILLS_DIR)) return [];
-    return fs.readdirSync(SKILLS_DIR, { withFileTypes: true })
-      .filter(d => {
-        if (d.isDirectory()) return true;
-        // symlinked skill folders (e.g. higgsfield-websites) — resolve target
-        if (d.isSymbolicLink()) {
-          try { return fs.statSync(path.join(SKILLS_DIR, d.name)).isDirectory(); }
-          catch { return false; }
-        }
-        return false;
-      })
-      .map(d => {
-        const md = path.join(SKILLS_DIR, d.name, 'SKILL.md');
-        let desc = '';
-        if (fs.existsSync(md)) {
-          const head = fs.readFileSync(md, 'utf8').slice(0, 1200);
-          const m = head.match(/description:\s*[|>]?\s*([\s\S]*?)(?:\n\w[\w-]*:\s|\n---)/);
-          desc = (m ? m[1] : '').replace(/\s+/g, ' ').trim().slice(0, 220);
-        }
-        return { slug: d.name, title: d.name, desc: desc || 'Local Claude skill.' };
+  const seen = new Map(); // slug-lower -> skill (earlier dirs win)
+  for (let di = 0; di < SKILLS_DIRS.length; di++) {
+    const base = SKILLS_DIRS[di];
+    let entries = [];
+    try {
+      if (!fs.existsSync(base)) continue;
+      entries = fs.readdirSync(base, { withFileTypes: true });
+    } catch { continue; }
+    for (const d of entries) {
+      const full = path.join(base, d.name);
+      let slug = null, md = null, isDir = false;
+      if (d.isDirectory()) { slug = d.name; md = path.join(full, 'SKILL.md'); isDir = true; }
+      else if (d.isSymbolicLink()) {
+        try { if (!fs.statSync(full).isDirectory()) continue; }
+        catch { continue; }
+        slug = d.name; md = path.join(full, 'SKILL.md'); isDir = true;
+      }
+      else if (/\.md$/i.test(d.name) && !/^(skill|readme)\.md$/i.test(d.name)) {
+        slug = d.name.replace(/\.md$/i, ''); md = full;
+      }
+      else continue;
+      if (!/^[A-Za-z0-9_-]+$/.test(slug) || seen.has(slug.toLowerCase())) continue;
+      const localBase = path.join(__dirname, 'skills');
+      seen.set(slug.toLowerCase(), {
+        slug, title: slug,
+        desc: readSkillDesc(md) || 'Local Claude skill.',
+        source: (!process.env.SKILLS_DIR && base === localBase) ? 'local' : 'claude',
+        dir: isDir,
       });
-  } catch { return []; }
+    }
+  }
+  return {
+    skills: [...seen.values()],
+    dirs: SKILLS_DIRS.filter(b => { try { return fs.existsSync(b); } catch { return false; } }),
+  };
 }
+
+// Skills index (was missing — UI called it and got the SPA fallback).
+app.get('/api/skills', (req, res) => {
+  const { skills, dirs } = loadRealSkills();
+  res.json({ ok: true, dirs, count: skills.length, skills });
+});
 
 function hermesMockAnswer(message, model, effort) {
   const q = (message || '').slice(0, 140);
@@ -763,6 +799,34 @@ app.post('/api/n8n/trigger/:id', async (req, res) => {
     if (out.status >= 400) return fail(502, `Webhook answered HTTP ${out.status}: ${out.body.slice(0, 200)}`);
     appendLog({ skill: 'n8n_manual_trigger', model: id, status: 'done', detail: `${wf.name || id} via /webhook/${hookPath} :: HTTP ${out.status}` });
     res.json({ ok: true, workflow: { id: String(wf.id), name: wf.name }, webhook: '/webhook/' + hookPath, status: out.status, response: out.body });
+  } catch (e) {
+    fail(e.status >= 400 && e.status < 500 ? e.status : 502, e.message);
+  }
+});
+
+// 4) POST /api/n8n/toggle/:id — flip active state via n8n's
+// /activate /deactivate endpoints. Body {active:boolean} optional:
+// omitted = invert current state. Invalidates the workflow cache.
+app.post('/api/n8n/toggle/:id', async (req, res) => {
+  if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
+  const id = req.params.id;
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad workflow id.' });
+  const fail = (code, msg) => {
+    appendLog({ skill: 'n8n_toggle', model: id, status: 'failed', detail: String(msg).slice(0, 200) });
+    return res.status(code).json({ ok: false, error: msg });
+  };
+  try {
+    let want = req.body && typeof req.body.active === 'boolean' ? req.body.active : null;
+    if (want === null) {
+      const cur = await n8nReq('GET', '/api/v1/workflows/' + encodeURIComponent(id));
+      if (!cur || cur.id == null) return fail(404, 'Unknown workflow id.');
+      want = !cur.active;
+    }
+    const out = await n8nReq('POST', `/api/v1/workflows/${encodeURIComponent(id)}/${want ? 'activate' : 'deactivate'}`);
+    const wf = (out && (out.data || out)) || {};
+    n8nWorkflowCache = { at: 0, data: null };
+    appendLog({ skill: 'n8n_toggle', model: id, status: 'done', detail: `${wf.name || id} → ${want ? 'active' : 'inactive'}` });
+    res.json({ ok: true, workflow: { id: String(wf.id ?? id), name: wf.name || null, active: typeof wf.active === 'boolean' ? wf.active : want } });
   } catch (e) {
     fail(e.status >= 400 && e.status < 500 ? e.status : 502, e.message);
   }

@@ -40,12 +40,13 @@ Scheduled Task instead, but requires an elevated shell.
 | POST | `/api/cron/trigger` | manual dispatch `{jobName}`: detached run, 409 cooldown, `manual_cron` log |
 | GET | `/api/cron/log/:jobId` | last 200 lines of a manual run log + running state |
 | GET | `/api/costs` | ledger: runs.log counts + per-session VPS token/cost + OpenRouter public prices |
-| GET | `/api/skills` | local `~/.claude/skills` |
+| GET | `/api/skills` | merged skill index from `./skills` + `~/.claude/skills` |
 | POST | `/api/run-agent` | local `claude -p "/skill"` run (mock fallback) |
 | GET | `/api/logs` | last 200 `runs.log` lines |
 | GET | `/api/n8n/workflows[?fresh=1]` | n8n workflows: id, name, active, tags (60s cache) |
 | GET | `/api/n8n/executions[?fresh=1&limit=15]` | recent n8n executions + status (60s cache) |
 | POST | `/api/n8n/trigger/:id` | invoke workflow's active production webhook `{payload?}`; `n8n_manual_trigger` log |
+| POST | `/api/n8n/toggle/:id` | activate/deactivate workflow `{active?}` (omit = flip); invalidates cache, `n8n_toggle` log |
 
 ## Environment variables
 
@@ -56,7 +57,7 @@ Scheduled Task instead, but requires an elevated shell.
 | `DASH_TOKEN` | _(empty)_ | when set, every `/api/*` needs header `x-dash-token` (UI prompts once, stores in `localStorage`) |
 | `HERMES_HOST` / `HERMES_USER` / `HERMES_KEY` | `104.248.37.168` / `hermes` / `~/.ssh/hermes_ed25519` | VPS SSH target |
 | `N8N_BASE_URL` / `N8N_API_KEY` | `https://n8n.reservecut.me` / _(empty)_ | n8n instance + API key (local `.env` wins, `process.env` fallback; `.env` is git-ignored) |
-| `SKILLS_DIR` | `~/.claude/skills` | local skills folder |
+| `SKILLS_DIR` | _(unset)_ | when set, replaces both skill folders outright; otherwise `./skills` + `~/.claude/skills` merge |
 
 ## SSH & failover
 

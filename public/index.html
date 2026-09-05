@@ -176,6 +176,7 @@ tailwind.config = { theme: { extend: {
       <!-- ===== VIEW: SKILLS ===== -->
       <section id="view-skills" class="view">
         <h2 class="text-lg font-extrabold text-white">Skills <span class="text-slate-500 font-medium">· fire via <span class="font-mono text-sm">claude -p</span></span></h2>
+        <p class="text-[11px] font-mono text-slate-500 mt-1">Drop a <b class="text-slate-300">.md</b> file or a folder with <b class="text-slate-300">SKILL.md</b> into <span id="skillsDirs" class="text-gold">…</span> — cards appear on next load. Run fires <span class="text-slate-300">claude -p "/slug"</span>.</p>
         <div id="skillsGrid" class="grid sm:grid-cols-2 gap-4 mt-4"></div>
         <div class="card mt-4 overflow-hidden">
           <div class="px-4 py-2.5 border-b border-edge text-[11px] font-mono text-slate-400">last run output</div>
@@ -432,9 +433,10 @@ function paintRail(chats){const el=$('raildots');if(!el)return;const list=(chats
  el.innerHTML=list.length?list.map(c=>`<div onclick="openSession('${escAttr(c.id)}')" title="${escAttr(c.title||c.id)} · ${escAttr(c.age||'')}" class="w-8 h-8 rounded border border-gold/30 bg-gold/10 grid place-items-center text-[9px] text-gold cursor-pointer hover:bg-gold/25">◍</div>`).join(''):'<div class="text-[9px] text-slate-600 font-mono">none</div>';}
 
 /* skills — loaded live from ISSA's own .claude/skills via /api/skills, direct CLI mode */
-function paintSkills(){$('skillsGrid').innerHTML=SKILLS.length?SKILLS.map((s,i)=>`<button onclick="runSkill(${i})" class="card p-5 text-left hover:border-gold/50 transition group"><p class="font-mono text-[11px] text-gold">/${escAttr(s.slug)}</p><h3 class="font-bold text-white mt-1 group-hover:text-gold">${escAttr(s.title)}</h3><p class="text-sm text-slate-400 mt-1">${escAttr(s.desc)}</p><span class="text-xs font-bold text-gold mt-3 inline-block">Run via CLI →</span></button>`).join(''):'<div class="text-sm text-slate-500">No skills found in configured SKILLS_DIR.</div>';}
+function paintSkills(){$('skillsGrid').innerHTML=SKILLS.length?SKILLS.map((s,i)=>`<button onclick="runSkill(${i})" class="card p-5 text-left hover:border-gold/50 transition group"><p class="font-mono text-[11px] text-gold">/${escAttr(s.slug)} <span class="text-slate-600">· ${escAttr(s.source||'local')}</span></p><h3 class="font-bold text-white mt-1 group-hover:text-gold">${escAttr(s.title)}</h3><p class="text-sm text-slate-400 mt-1">${escAttr(s.desc)}</p><span class="text-xs font-bold text-gold mt-3 inline-block">Run via CLI →</span></button>`).join(''):'<div class="text-sm text-slate-500">No skills found — drop a .md file or SKILL.md folder into ./skills.</div>';}
 function escAttr(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function loadSkills(){try{const r=await api('/api/skills');const d=await r.json();SKILLS=d.skills||[];}catch{SKILLS=[];}paintSkills();}
+async function loadSkills(){try{const r=await api('/api/skills');const d=await r.json();SKILLS=d.skills||[];
+  const sd=$('skillsDirs');if(sd)sd.textContent=(d.dirs||[]).join('  ·  ')||'(no folders)';}catch{SKILLS=[];}paintSkills();}
 async function runSkill(i){const s=SKILLS[i];$('skillOut').textContent='⏳ running /'+s.slug+' …';
   try{const r=await api('/api/run-agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({skill:s.slug,model:'claude-sonnet-5'})});
   const d=await r.json();$('skillOut').textContent=(d.mocked?'[mock]\n':'')+(d.output||d.error||'(empty)');}catch(e){$('skillOut').textContent='Network error: '+e.message;}fetchLogs();}
@@ -543,7 +545,7 @@ async function loadWorkflows(fresh){try{const r=await api('/api/n8n/workflows'+(
   $('wfTotal').textContent=total;$('wfActive').textContent=active;$('wfInactive').textContent=inactive;
   const errR=total?Math.round(100*inactive/total):0;$('wfErrorRate').textContent=errR+'%';
   // grid cards
-  $('wfGrid').innerHTML=wf.length?wf.map(w=>`<div class="card p-4 hover:border-gold/50 transition"><div class="flex items-start gap-3"><span class="w-8 h-8 rounded bg-[#0a1110] border border-edge flex items-center justify-center text-[10px] font-mono text-slate-400">${escAttr((w.name||'?').slice(0,2))}</span><div class="flex-1 min-w-0"><p class="font-bold text-white text-sm truncate">${escAttr(w.name)}</p><p class="text-[9px] font-mono text-slate-500 mt-1">${w.tags&&w.tags.length?w.tags.map(t=>`#${escAttr(t)}`).join(' '):'—'}</p><p class="mt-0.5">${w.active?'<span class="text-emerald-300 inline-block text-[10px] font-mono rounded bg-emerald-300/15 px-1.5 py-0.5">ACTIVE</span>':'<span class="text-slate-500 inline-block text-[10px] font-mono rounded bg-slate-600/30 px-1.5 py-0.5">INACTIVE</span>'}</p></div></div><p class="text-[10px] font-mono text-slate-500 mt-2">last run: <span data-wflastrun="${escAttr(w.id)}">—</span></p><div class="mt-2.5 grid grid-cols-2 gap-2"><button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="triggerWf('${escAttr(w.id)}','${escAttr(w.name)}',this)">▶ RUN</button><button class="pillbtn" onclick="openPayloadFor('${escAttr(w.id)}','${escAttr(w.name)}')">📄 PAYLOAD</button></div></div>`).join(''):'<div class="text-sm text-slate-600">No workflows found.</div>';
+  $('wfGrid').innerHTML=wf.length?wf.map(w=>`<div class="card p-4 hover:border-gold/50 transition"><div class="flex items-start gap-3"><span class="w-8 h-8 rounded bg-[#0a1110] border border-edge flex items-center justify-center text-[10px] font-mono text-slate-400">${escAttr((w.name||'?').slice(0,2))}</span><div class="flex-1 min-w-0"><p class="font-bold text-white text-sm truncate">${escAttr(w.name)}</p><p class="text-[9px] font-mono text-slate-500 mt-1">${w.tags&&w.tags.length?w.tags.map(t=>`#${escAttr(t)}`).join(' '):'—'}</p><p class="mt-0.5">${w.active?'<span class="text-emerald-300 inline-block text-[10px] font-mono rounded bg-emerald-300/15 px-1.5 py-0.5">ACTIVE</span>':'<span class="text-slate-500 inline-block text-[10px] font-mono rounded bg-slate-600/30 px-1.5 py-0.5">INACTIVE</span>'}</p></div></div><p class="text-[10px] font-mono text-slate-500 mt-2">last run: <span data-wflastrun="${escAttr(w.id)}">—</span></p><div class="mt-2.5 grid grid-cols-3 gap-2"><button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="triggerWf('${escAttr(w.id)}','${escAttr(w.name)}',this)">▶ RUN</button><button class="pillbtn ${w.active?'!text-red-300 !border-red-500/50':'!text-emerald-300 !border-emerald-500/50'} transition" title="${w.active?'Deactivate — production triggers stop':'Activate — production triggers go live'}" onclick="toggleWf('${escAttr(w.id)}','${escAttr(w.name)}',${w.active?'true':'false'},this)">${w.active?'⏻ OFF':'⏻ ON'}</button><button class="pillbtn" onclick="openPayloadFor('${escAttr(w.id)}','${escAttr(w.name)}')">📄 PAYLOAD</button></div></div>`).join(''):'<div class="text-sm text-slate-600">No workflows found.</div>';
   // last-run stamps per card (no modal popup — user opens it per card)
   loadN8nExecs();}catch(e){$('wfGrid').innerHTML='<div class="text-sm text-red-300">Error loading workflows: '+esc(e.message)+'</div>';}}
 
@@ -555,6 +557,13 @@ async function triggerWf(id,name,btn){if(!confirm('Trigger workflow "'+name+'" v
   try{const r=await api('/api/n8n/trigger/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
     const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
     flash('✓ Triggered · '+d.webhook,true);setTimeout(()=>loadWorkflows(true),8000);}catch(e){flash('✕ '+(e.message||'Failed').slice(0,60),false);}fetchLogs();}
+
+/* activate / deactivate toggle — badge flips on fresh reload */
+async function toggleWf(id,name,active,btn){if(!confirm((active?'Deactivate':'Activate')+' "'+name+'"? '+(active?'Production triggers stop.':'Production triggers go live.')))return;
+  const orig=btn.innerHTML;btn.disabled=true;btn.innerHTML='…';
+  try{const r=await api('/api/n8n/toggle/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({active})});
+    const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+    toast('✓ '+name+' → '+(d.workflow.active?'ACTIVE':'INACTIVE'));loadWorkflows(true);}catch(e){toast('✕ '+(e.message||'Failed').slice(0,80));btn.disabled=false;btn.innerHTML=orig;}fetchLogs();}
 
 /* executions cache + per-card last-run stamps */
 let n8nExecs=[];
