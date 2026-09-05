@@ -1120,6 +1120,87 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
-app.listen(PORT, BIND_HOST, () => {
+const server = app.listen(PORT, BIND_HOST, () => {
   console.log(`Agentic OS Dashboard running at http://${BIND_HOST}:${PORT}${DASH_TOKEN ? ' (token auth on)' : ' (no token — localhost only)'}`);
+});
+
+// ---- Web Terminal: WS /ws/terminal -> ssh2 PTY shell on the VPS ----
+const WebSocket = require('ws');
+const { Client: SSH2 } = require('ssh2');
+// Auth candidates: key file first, then the local ssh-agent
+// (the Hermes key is passphrase-encrypted; the CLI works via the agent).
+// ssh2 throws synchronously on a locked key — fall back to the agent then.
+function sshTerminalCandidates() {
+  const base = { host: HERMES.host, username: HERMES.user, readyTimeout: 20000, keepaliveInterval: 15000 };
+  const list = [];
+  try {
+    list.push(Object.assign({}, base, { privateKey: fs.readFileSync(HERMES.key, 'utf8') }));
+  } catch { /* unreadable key — agent only */ }
+  list.push(Object.assign({}, base, {
+    agent: process.env.SSH_AUTH_SOCK || '\\\\.\\pipe\\openssh-ssh-agent',
+  }));
+  return list;
+}
+const LOCAL_IPS = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+const wss = new WebSocket.Server({ server, path: '/ws/terminal' });
+wss.on('connection', (ws, req) => {
+  const remote = req.socket && req.socket.remoteAddress;
+  // 1. localhost-only (the HTTP server already binds 127.0.0.1; belt + suspenders)
+  if (!LOCAL_IPS.has(remote)) { try { ws.close(4403, 'local only'); } catch {} return; }
+  // 2. token check when enabled (?token= or x-dash-token header)
+  try {
+    const q = new URL(req.url, 'http://x').searchParams.get('token') || '';
+    if (DASH_TOKEN && q !== DASH_TOKEN && req.headers['x-dash-token'] !== DASH_TOKEN) {
+      ws.close(4401, 'bad token'); return;
+    }
+  } catch { try { ws.close(4401, 'bad token'); } catch {} return; }
+  let conn = null, stream = null, dead = false;
+  const kill = () => {
+    if (dead) return; dead = true;
+    try { stream && stream.close(); } catch {}
+    try { conn && conn.end(); } catch {}
+    try { ws.readyState === WebSocket.OPEN && ws.close(); } catch {}
+  };
+  // 3. open the VPS shell
+  try {
+    conn = new SSH2();
+    conn.on('error', (e) => { appendLog({ skill: 'web_terminal', model: `${HERMES.user}@${HERMES.host}`, status: 'failed', detail: `conn: ${String(e && e.message || e).slice(0, 160)}` }); try { ws.send('\r\n\x1b[31m[ssh error — VPS unreachable]\x1b[0m\r\n'); } catch {} kill(); });
+    conn.on('ready', () => {
+      conn.shell({ term: 'xterm-256color', cols: 100, rows: 30 }, (err, s) => {
+        if (err || !s) { try { ws.send('\r\n\x1b[31m[shell failed]\x1b[0m\r\n'); } catch {} kill(); return; }
+        stream = s;
+        let pm; while ((pm = pending.shift()) !== undefined) deliver(pm);
+        appendLog({ skill: 'web_terminal', model: `${HERMES.user}@${HERMES.host}`, status: 'running', detail: `pty open from ${remote}` });
+        stream.on('data', (d) => { try { ws.readyState === WebSocket.OPEN && ws.send(d); } catch {} });
+        stream.stderr && stream.stderr.on('data', (d) => { try { ws.readyState === WebSocket.OPEN && ws.send(d); } catch {} });
+        stream.on('close', () => { appendLog({ skill: 'web_terminal', model: `${HERMES.user}@${HERMES.host}`, status: 'done', detail: 'pty closed' }); kill(); });
+      });
+    });
+    const cands = sshTerminalCandidates();
+    try { conn.connect(cands[0]); }
+    catch (e) {
+      if (cands[1] && /privateKey|passphrase|parse/i.test(String(e && e.message || e))) conn.connect(cands[1]);
+      else throw e;
+    }
+  } catch (e) { appendLog({ skill: 'web_terminal', model: `${HERMES.user}@${HERMES.host}`, status: 'failed', detail: `setup: ${String(e && e.message || e).slice(0, 160)}` }); kill(); return; }
+  // 4. keystrokes in, resize through (buffer until the pty is ready)
+  const pending = [];
+  const deliver = (m) => {
+    if (m && m.t === 'resize') {
+      const c = Math.min(Math.max(+m.cols || 80, 20), 300), r = Math.min(Math.max(+m.rows || 24, 5), 100);
+      try { stream.setWindow(r, c, 0, 0); } catch {}
+    } else if (typeof m === 'string') {
+      try { stream.write(m.slice(0, 65536)); } catch {}
+    } else if (m && typeof m.d === 'string') {
+      try { stream.write(m.d.slice(0, 65536)); } catch {}
+    }
+  };
+  ws.on('message', (msg) => {
+    let m = null;
+    try { m = JSON.parse(String(msg)); } catch { m = String(msg); }
+    if (!stream) { if (pending.length < 200) pending.push(m); return; }
+    deliver(m);
+  });
+  ws.on('close', kill);
+  ws.on('error', kill);
 });

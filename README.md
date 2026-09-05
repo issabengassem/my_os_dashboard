@@ -47,6 +47,7 @@ Scheduled Task instead, but requires an elevated shell.
 | GET | `/api/n8n/executions[?fresh=1&limit=15]` | recent n8n executions + status (60s cache) |
 | POST | `/api/n8n/trigger/:id` | invoke workflow's active production webhook `{payload?}`; `n8n_manual_trigger` log |
 | POST | `/api/n8n/toggle/:id` | activate/deactivate workflow `{active?}` (omit = flip); invalidates cache, `n8n_toggle` log |
+| WS | `/ws/terminal` | live VPS pty shell (localhost-only, `?token=` when `DASH_TOKEN` set; `web_terminal` log) |
 
 ## Environment variables
 

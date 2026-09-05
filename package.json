@@ -6,9 +6,16 @@
   "scripts": {
     "start": "node server.js"
   },
-  "keywords": ["agents", "dashboard", "express", "claude"],
+  "keywords": [
+    "agents",
+    "dashboard",
+    "express",
+    "claude"
+  ],
   "license": "MIT",
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "ssh2": "^1.17.0",
+    "ws": "^8.21.3"
   }
 }
