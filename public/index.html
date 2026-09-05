@@ -64,6 +64,7 @@ tailwind.config = { theme: { extend: {
       <button class="navbtn" data-view="activity"><span>∿</span> Activity</button>
       <button class="navbtn" data-view="chats"><span>◫</span> Operator Chat</button>
       <button class="navbtn" data-view="cron"><span>◷</span> Cron</button>
+      <button class="navbtn" data-view="workflows"><span>📦</span> Workflows</button>
     </nav>
     <p class="px-5 mt-5 mb-2 text-[10px] tracking-[.25em] text-slate-600 font-mono">AGENTS</p>
     <div class="px-3 space-y-2">
@@ -301,8 +302,53 @@ tailwind.config = { theme: { extend: {
         <div id="cronSched" class="card p-4 mt-4 text-sm font-mono text-slate-400">loading…</div>
         <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">SCHEDULED JOBS</h3>
         <div id="cronJobs" class="grid gap-3"><div class="text-sm text-slate-600">loading…</div></div>
-        <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">RECENT RUNS</h3>
-        <div class="card overflow-hidden"><div id="cronRuns" class="p-4 font-mono text-xs leading-relaxed">loading…</div></div>
+<h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">RECENT RUNS</h3>
+        <div class="card overflow-hidden"><div id="cronRuns" class="p-4 font-mono text-xs leading-relaxed">loading.</div></div>
+      </section>
+
+      <!-- ===== VIEW: WORKFLOWS (n8n Automation Hub) ===== -->
+      <section id="view-workflows" class="view">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-white">Workflows <span class="text-xs font-mono text-slate-500">from n8n instance</span></h2>
+          <button class="pillbtn" onclick="spinBtn(this,()=>loadWorkflows(true))">⟳ REFRESH</button>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mt-4">
+          <div class="statcard bg-gradient-to-br from-[#0a241c] to-[#07110d]">
+            <p class="text-[10px] font-mono tracking-widest text-emerald-300/70">Active</p>
+            <p id="wfActive" class="text-3xl font-extrabold text-emerald-300 mt-1">0</p>
+            <p class="text-[11px] text-slate-500">active workflows</p>
+          </div>
+          <div class="statcard bg-gradient-to-br from-[#1a1530] to-[#0c0a18]">
+            <p class="text-[10px] font-mono tracking-widest text-gold/70">Inactive</p>
+            <p id="wfInactive" class="text-3xl font-extrabold text-gold mt-1">0</p>
+            <p class="text-[11px] text-slate-500">inactive workflows</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-4 mt-4">
+          <div class="statcard bg-gradient-to-br from-[#0a241c] to-[#07110d]">
+            <p class="text-[10px] font-mono tracking-widest text-emerald-300/70">Total</p>
+            <p id="wfTotal" class="text-3xl font-extrabold text-white mt-1">0</p>
+            <p class="text-[11px] text-slate-500">workflows</p>
+          </div>
+          <div class="statcard bg-gradient-to-br from-[#1a1530] to-[#0c0a18]">
+            <p class="text-[10px] font-mono tracking-widest text-violet-300/70">Error Rate</p>
+            <p id="wfErrorRate" class="text-3xl font-extrabold text-red-300 mt-1">0%</p>
+            <p class="text-[11px] text-slate-500">last executions</p>
+          </div>
+        </div>
+        <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">WORKFLOW CARDS</h3>
+        <div id="wfGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-2"><div class="text-sm text-slate-600">loading…</div></div>
+        <div id="wfPayloadModal" class="hidden fixed inset-0 z-50 bg-black/70 grid place-items-center p-4">
+          <div class="card !bg-[#0a1110] p-6 w-full max-w-2xl">
+            <div class="flex items-center gap-2 flex-wrap mb-4">
+              <h3 id="payloadTitle" class="font-bold text-white">Last Payload</h3>
+              <button class="pillbtn" onclick="closePayloadModal()">✕ Close</button>
+            </div>
+            <div class="overflow-x-auto">
+              <pre id="payloadPre" class="p-4 text-xs font-mono text-slate-300 h-64 overflow-y-auto whitespace-pre-wrap">No payload yet.</pre>
+            </div>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -368,7 +414,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('view-'+v).classList.add('on');
   document.querySelectorAll('#sidebar [data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));
   $('sidebar').classList.remove('open'); if(v==='activity')fetchLogs(); if(v==='chats')$('chatInput').focus();
-  if(v==='memory')loadMemory(false); if(v==='cron')loadCron(false); if(v==='home')loadCosts(false);}
+  if(v==='memory')loadMemory(false); if(v==='cron')loadCron(false); if(v==='workflows')loadWorkflows(false); if(v==='home')loadCosts(false);}
 $('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
 
 /* home widgets — real runs from /api/stats + /api/logs, no mock numbers */
@@ -489,7 +535,43 @@ async function loadCron(fresh){try{const r=await api('/api/cron'+(fresh?'?fresh=
   $('cronJobs').innerHTML=(d.jobs||[]).map(j=>`<div class="card p-4"><div class="flex items-center gap-2"><p class="font-bold text-white text-sm">${escAttr(j.name||j.id)}</p><span class="text-[10px] font-mono px-1.5 py-0.5 rounded border ${j.state==='active'?'border-emerald-500/40 text-emerald-300':'border-edge text-slate-500'}">${escAttr(j.state)}</span><span class="ml-auto text-[10px] font-mono text-slate-500">${escAttr(j.schedule)}</span></div><p class="text-[11px] font-mono text-slate-500 mt-2">next <b class="text-slate-300">${escAttr(j.next||'?')}</b> · last <b class="text-slate-300">${escAttr(j.last||'?')}</b>${j.script?' · <span class="text-slate-600">'+escAttr(j.script)+'</span>':''}</p><div class="mt-2.5 flex gap-2"><button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="triggerCron('${escAttr(j.id)}','${escAttr(j.name||j.id)}',this)">▶ RUN NOW</button><button class="pillbtn" onclick="openLogModal('${escAttr(j.id)}','${escAttr(j.name||j.id)}')">📄 VIEW LOG</button></div></div>`).join('')||'<div class="text-sm text-slate-600">No jobs.</div>';
   $('cronRuns').innerHTML=(d.runs||[]).map(x=>`<div class="py-0.5 border-b border-white/5 break-all"><span class="text-slate-600">${escAttr(x.at||'')}</span> <span class="${x.status==='failed'?'text-red-300':'text-emerald-300'}">${escAttr(x.status)}</span> <span class="text-slate-400">job=${escAttr(x.job)}</span> <span class="text-slate-600">${escAttr(x.id||'').slice(0,8)}</span></div>`).join('')||'<div class="text-slate-600">No runs yet.</div>';}catch(e){$('cronSched').textContent='VPS error: '+e.message;}}
 
-/* manual cron dispatch */
+/* n8n workflows */
+async function loadWorkflows(fresh){try{const r=await api('/api/n8n/workflows'+(fresh?'?fresh=1':''));const d=await r.json();if(!d.ok)throw new Error(d.error||'n8n');
+  const wf=d.workflows||[];
+  // status counts
+  const total=wf.length, active=wf.filter(w=>w.active).length, inactive=total-active;
+  $('wfTotal').textContent=total;$('wfActive').textContent=active;$('wfInactive').textContent=inactive;
+  const errR=total?Math.round(100*inactive/total):0;$('wfErrorRate').textContent=errR+'%';
+  // grid cards
+  $('wfGrid').innerHTML=wf.length?wf.map(w=>`<div class="card p-4 hover:border-gold/50 transition"><div class="flex items-start gap-3"><span class="w-8 h-8 rounded bg-[#0a1110] border border-edge flex items-center justify-center text-[10px] font-mono text-slate-400">${escAttr((w.name||'?').slice(0,2))}</span><div class="flex-1 min-w-0"><p class="font-bold text-white text-sm truncate">${escAttr(w.name)}</p><p class="text-[9px] font-mono text-slate-500 mt-1">${w.tags&&w.tags.length?w.tags.map(t=>`#${escAttr(t)}`).join(' '):'—'}</p><p class="mt-0.5">${w.active?'<span class="text-emerald-300 inline-block text-[10px] font-mono rounded bg-emerald-300/15 px-1.5 py-0.5">ACTIVE</span>':'<span class="text-slate-500 inline-block text-[10px] font-mono rounded bg-slate-600/30 px-1.5 py-0.5">INACTIVE</span>'}</p></div></div><p class="text-[10px] font-mono text-slate-500 mt-2">last run: <span data-wflastrun="${escAttr(w.id)}">—</span></p><div class="mt-2.5 grid grid-cols-2 gap-2"><button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="triggerWf('${escAttr(w.id)}','${escAttr(w.name)}',this)">▶ RUN</button><button class="pillbtn" onclick="openPayloadFor('${escAttr(w.id)}','${escAttr(w.name)}')">📄 PAYLOAD</button></div></div>`).join(''):'<div class="text-sm text-slate-600">No workflows found.</div>';
+  // last-run stamps per card (no modal popup — user opens it per card)
+  loadN8nExecs();}catch(e){$('wfGrid').innerHTML='<div class="text-sm text-red-300">Error loading workflows: '+esc(e.message)+'</div>';}}
+
+/* manual n8n workflow trigger (button passed explicitly — no jQuery here) */
+async function triggerWf(id,name,btn){if(!confirm('Trigger workflow "'+name+'" via its production webhook?'))return;
+  const orig=btn.innerHTML;btn.disabled=true;btn.innerHTML='Running…';
+  const flash=(txt,ok)=>{btn.innerHTML=txt;btn.classList.toggle('!text-emerald-300',ok);btn.classList.toggle('!text-red-300',!ok);
+    setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false;btn.classList.remove('!text-emerald-300','!text-red-300');},8000);};
+  try{const r=await api('/api/n8n/trigger/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+    const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+    flash('✓ Triggered · '+d.webhook,true);setTimeout(()=>loadWorkflows(true),8000);}catch(e){flash('✕ '+(e.message||'Failed').slice(0,60),false);}fetchLogs();}
+
+/* executions cache + per-card last-run stamps */
+let n8nExecs=[];
+async function loadN8nExecs(){try{const r=await api('/api/n8n/executions');const d=await r.json();if(!d.ok)return;n8nExecs=d.executions||[];
+  const latest={};n8nExecs.forEach(x=>{const k=String(x.workflowId||'');if(k&&!latest[k])latest[k]=x;});
+  document.querySelectorAll('[data-wflastrun]').forEach(el=>{const x=latest[el.dataset.wflastrun];
+    if(x)el.innerHTML=`<span class="${x.status==='error'?'text-red-300':'text-emerald-300'}">${escAttr(x.status||'?')}</span> · ${escAttr((x.startedAt||'?').slice(0,19).replace('T',' '))}`;});}catch{}}
+  
+/* view last payload modal */
+function openPayloadModal(payloadText,workflowName){const t=$('payloadTitle');if(t)t.textContent='Last Run · '+(workflowName||'Workflow');$('payloadPre').textContent=payloadText||'(empty)';$('wfPayloadModal').classList.remove('hidden');}
+function closePayloadModal(){$('wfPayloadModal').classList.add('hidden');}
+
+/* per-card last-payload modal (from executions cache) */
+function openPayloadFor(id,name){const xs=n8nExecs.filter(x=>String(x.workflowId)===String(id));
+  if(!xs.length){openPayloadModal('No executions recorded for "'+name+'" yet.',name);return;}
+  const x=xs[0];
+  openPayloadModal('exec '+x.id+' · '+(x.status||'?')+' · started '+(x.startedAt||'?')+(x.stoppedAt?'\nstopped '+x.stoppedAt:'')+(x.error?'\n\nERROR:\n'+x.error:'\n\n'+JSON.stringify(x,null,2).slice(0,4000)),name);}
 async function triggerCron(id,name,btn){if(!confirm('Run "'+name+'" now on the VPS?'))return;
   const orig=btn.innerHTML;btn.disabled=true;btn.innerHTML='Running…';
   const flash=(txt,ok)=>{btn.innerHTML=txt;btn.classList.toggle('!text-emerald-300',ok);btn.classList.toggle('!text-red-300',!ok);

@@ -43,6 +43,9 @@ Scheduled Task instead, but requires an elevated shell.
 | GET | `/api/skills` | local `~/.claude/skills` |
 | POST | `/api/run-agent` | local `claude -p "/skill"` run (mock fallback) |
 | GET | `/api/logs` | last 200 `runs.log` lines |
+| GET | `/api/n8n/workflows[?fresh=1]` | n8n workflows: id, name, active, tags (60s cache) |
+| GET | `/api/n8n/executions[?fresh=1&limit=15]` | recent n8n executions + status (60s cache) |
+| POST | `/api/n8n/trigger/:id` | invoke workflow's active production webhook `{payload?}`; `n8n_manual_trigger` log |
 
 ## Environment variables
 
@@ -52,6 +55,7 @@ Scheduled Task instead, but requires an elevated shell.
 | `BIND_HOST` | `127.0.0.1` | never expose to LAN without a token |
 | `DASH_TOKEN` | _(empty)_ | when set, every `/api/*` needs header `x-dash-token` (UI prompts once, stores in `localStorage`) |
 | `HERMES_HOST` / `HERMES_USER` / `HERMES_KEY` | `104.248.37.168` / `hermes` / `~/.ssh/hermes_ed25519` | VPS SSH target |
+| `N8N_BASE_URL` / `N8N_API_KEY` | `https://n8n.reservecut.me` / _(empty)_ | n8n instance + API key (local `.env` wins, `process.env` fallback; `.env` is git-ignored) |
 | `SKILLS_DIR` | `~/.claude/skills` | local skills folder |
 
 ## SSH & failover

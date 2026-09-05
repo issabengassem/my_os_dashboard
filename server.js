@@ -4,6 +4,24 @@ const os = require('os');
 const fs = require('fs');
 const { exec, execFile } = require('child_process');
 
+// Zero-dependency .env loader: a local .env file wins when present,
+// process.env is the fallback when it isn't. Never logs values.
+(function loadDotEnv() {
+  try {
+    const p = path.join(__dirname, '.env');
+    if (!fs.existsSync(p)) return;
+    for (const line of fs.readFileSync(p, 'utf8').split('\n')) {
+      if (/^\s*(#|$)/.test(line)) continue;
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+      if (!m) continue;
+      let v = m[2];
+      const q = v.match(/^(['"])(.*)\1$/s);
+      if (q) v = q[2];
+      process.env[m[1]] = v;
+    }
+  } catch { /* fall back to process.env */ }
+})();
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 const LOG_FILE = path.join(__dirname, 'runs.log');
@@ -609,10 +627,145 @@ app.post('/api/memory/update', (req, res) => {
   });
 });
 
-// Real skills from ISSA's own .claude/skills folder
-app.get('/api/skills', (req, res) => {
-  const skills = loadRealSkills();
-  res.json({ ok: true, dir: SKILLS_DIR, count: skills.length, skills });
+// n8n Automation Hub — dynamic workflow & execution monitoring
+// Config: N8N_BASE_URL, N8N_API_KEY from env. n8n wraps list responses
+// in a { data: [...] } envelope; tags arrive as {id,name} objects.
+const N8N_BASE_URL = (process.env.N8N_BASE_URL || 'https://n8n.reservecut.me').replace(/\/+$/, '');
+const N8N_API_KEY = process.env.N8N_API_KEY || '';
+
+// Single helper for n8n public-API calls (key header nested correctly).
+function n8nReq(method, apiPath, body) {
+  return new Promise((resolve, reject) => {
+    const data = body ? JSON.stringify(body) : null;
+    const url = new URL(N8N_BASE_URL + apiPath);
+    const req = https.request(url, {
+      method,
+      headers: Object.assign({ 'X-N8N-API-KEY': N8N_API_KEY, 'Accept': 'application/json' },
+        data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}),
+      timeout: 25000,
+    }, (r) => {
+      let raw = '';
+      r.on('data', (c) => { raw += c; if (raw.length > 2 * 1024 * 1024) req.destroy(); });
+      r.on('end', () => {
+        let json = null;
+        try { json = raw ? JSON.parse(raw) : null; }
+        catch { return reject(new Error('n8n returned non-JSON.')); }
+        if (r.statusCode >= 400) {
+          const msg = (json && (json.message || json.error)) || raw.slice(0, 200) || ('HTTP ' + r.statusCode);
+          const err = new Error('n8n: ' + msg);
+          err.status = r.statusCode;
+          return reject(err);
+        }
+        resolve(json);
+      });
+    });
+    req.on('error', (e) => reject(new Error('n8n unreachable: ' + e.message)));
+    req.on('timeout', () => req.destroy(new Error('n8n timeout')));
+    if (data) req.write(data);
+    req.end();
+  });
+}
+// POST to a production webhook URL (no API key — webhook auth if configured).
+function n8nWebhookPost(hookUrl, payload) {
+  return new Promise((resolve, reject) => {
+    const data = JSON.stringify(payload || {});
+    const req = https.request(hookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data), 'Accept': 'application/json' },
+      timeout: 30000,
+    }, (r) => {
+      let raw = '';
+      r.on('data', (c) => { raw += c; if (raw.length > 512 * 1024) req.destroy(); });
+      r.on('end', () => resolve({ status: r.statusCode, body: raw.slice(0, 6000) || '(empty)' }));
+    });
+    req.on('error', (e) => reject(new Error('webhook unreachable: ' + e.message)));
+    req.on('timeout', () => req.destroy(new Error('webhook timeout')));
+    req.write(data);
+    req.end();
+  });
+}
+const n8nList = (json) => (Array.isArray(json) ? json : (json && Array.isArray(json.data) ? json.data : []));
+const n8nTags = (tags) => (Array.isArray(tags) ? tags : [])
+  .map((t) => (typeof t === 'string' ? t : (t && t.name))).filter(Boolean);
+
+// In-memory caches (60s freshness)
+let n8nWorkflowCache = { at: 0, data: null };
+let n8nExecCache = { at: 0, data: null };
+
+// 1) GET /api/n8n/workflows
+app.get('/api/n8n/workflows', async (req, res) => {
+  if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
+  try {
+    if (req.query.fresh !== '1' && n8nWorkflowCache.data && Date.now() - n8nWorkflowCache.at < 60000) {
+      return res.json(Object.assign({ ok: true, cached: true }, n8nWorkflowCache.data));
+    }
+    // Normalize: id, name, active, tags, updatedAt
+    const workflows = n8nList(await n8nReq('GET', '/api/v1/workflows')).map(w => ({
+      id: String(w.id ?? ''),
+      name: w.name || 'Unnamed',
+      active: !!w.active,
+      tags: n8nTags(w.tags),
+      updatedAt: w.updatedAt || w.updated || null,
+    })).filter(w => w.id);
+    n8nWorkflowCache = { at: Date.now(), data: { workflows } };
+    res.json({ ok: true, workflows });
+  } catch (e) {
+    res.status(502).json({ ok: false, error: String(e.message || e).slice(0, 300) });
+  }
+});
+
+// 2) GET /api/n8n/executions
+app.get('/api/n8n/executions', async (req, res) => {
+  if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
+  try {
+    if (req.query.fresh !== '1' && n8nExecCache.data && Date.now() - n8nExecCache.at < 60000) {
+      return res.json(Object.assign({ ok: true, cached: true }, n8nExecCache.data));
+    }
+    const ql = parseInt(req.query.limit, 10);
+    const limit = Number.isFinite(ql) ? Math.min(Math.max(ql, 1), 100) : 15;
+    // Normalize: execution ID, workflow ID/name, status, startedAt, stoppedAt
+    const executions = n8nList(await n8nReq('GET', '/api/v1/executions?limit=' + limit)).map(ex => ({
+      id: ex.id ?? null,
+      workflowId: ex.workflowId != null ? String(ex.workflowId) : null,
+      workflowName: typeof ex.workflowName === 'string' ? ex.workflowName : (ex.workflowId != null ? 'Workflow ' + ex.workflowId : null),
+      status: ex.status || (ex.finished === false ? 'running' : 'unknown'),
+      startedAt: ex.startedAt || null,
+      stoppedAt: ex.stoppedAt || null,
+      error: ex.error || null,
+    }));
+    n8nExecCache = { at: Date.now(), data: { executions } };
+    res.json({ ok: true, executions });
+  } catch (e) {
+    res.status(502).json({ ok: false, error: String(e.message || e).slice(0, 300) });
+  }
+});
+
+// 3) POST /api/n8n/trigger/:id — n8n's public API has no /execute, so this
+// invokes the workflow's ACTIVE production webhook (/webhook/<path>).
+// Clear errors when the workflow is inactive or has no webhook trigger.
+app.post('/api/n8n/trigger/:id', async (req, res) => {
+  if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
+  const id = req.params.id;
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad workflow id.' });
+  const payload = (req.body && typeof req.body.payload === 'object' && req.body.payload) || {};
+  const fail = (code, msg) => {
+    appendLog({ skill: 'n8n_manual_trigger', model: id, status: 'failed', detail: String(msg).slice(0, 200) });
+    return res.status(code).json({ ok: false, error: msg });
+  };
+  try {
+    const wf = await n8nReq('GET', '/api/v1/workflows/' + encodeURIComponent(id));
+    if (!wf || wf.id == null) return fail(404, 'Unknown workflow id.');
+    if (!wf.active) return fail(409, `"${wf.name || id}" is inactive — activate it in n8n first.`);
+    const hooks = ((wf.nodes || []).filter(n => /webhook$/i.test(String(n.type || '')) && n.parameters && n.parameters.path));
+    if (!hooks.length) return fail(422, `"${wf.name || id}" has no Webhook trigger — add a Webhook node or run it inside n8n.`);
+    const hookPath = String(hooks[0].parameters.path).replace(/^\/+/, '');
+    const out = await n8nWebhookPost(new URL(N8N_BASE_URL + '/webhook/' + hookPath), payload);
+    if (out.status >= 400) return fail(502, `Webhook answered HTTP ${out.status}: ${out.body.slice(0, 200)}`);
+    appendLog({ skill: 'n8n_manual_trigger', model: id, status: 'done', detail: `${wf.name || id} via /webhook/${hookPath} :: HTTP ${out.status}` });
+    res.json({ ok: true, workflow: { id: String(wf.id), name: wf.name }, webhook: '/webhook/' + hookPath, status: out.status, response: out.body });
+  } catch (e) {
+    fail(e.status >= 400 && e.status < 500 ? e.status : 502, e.message);
+  }
 });
 
 // Hermes chat — runs headless CLI, falls back to styled mock
