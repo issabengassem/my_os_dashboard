@@ -23,3 +23,5 @@ server.pid
 Thumbs.db
 .vscode/
 .idea/
+testsprite_tests/tmp/
+testsprite_tests/tmp/config.json

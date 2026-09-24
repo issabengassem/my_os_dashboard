@@ -1,0 +1,858 @@
+[
+  {
+    "id": "TC001",
+    "title": "Run a skill with custom arguments",
+    "description": "A user can enter prompt arguments for a skill, run it, and see the execution output appear.",
+    "category": "Skills Catalog & Headless Execution",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Skills section"
+      },
+      {
+        "type": "action",
+        "description": "Enter custom prompt arguments for the selected skill"
+      },
+      {
+        "type": "action",
+        "description": "Run the selected skill"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify execution output is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify live run logs are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "View dashboard summary and switch reporting range",
+    "description": "A user can open the dashboard, review summary metrics, change the reporting range, and see the updated statistics.",
+    "category": "Dashboard Home Overview & Statistics",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify dashboard summary metrics are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Select the today reporting range"
+      },
+      {
+        "type": "action",
+        "description": "Refresh the statistics"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard statistics are updated for the selected range"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Start a new operator chat and receive a reply",
+    "description": "A user can open operator chat, start a fresh thread, send a prompt, and see the assistant response.",
+    "category": "Operator Chat Interface",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Operator Chat section"
+      },
+      {
+        "type": "action",
+        "description": "Start a new chat thread"
+      },
+      {
+        "type": "action",
+        "description": "Enter a prompt in the message field"
+      },
+      {
+        "type": "action",
+        "description": "Send the message"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the assistant response is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new chat thread contains the conversation"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Open a terminal session and run a command",
+    "description": "This verifies that a user can open the interactive terminal, enter a command, execute it, and view the shell output.",
+    "category": "Interactive Web Terminal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Terminal section"
+      },
+      {
+        "type": "action",
+        "description": "Type a command into the terminal prompt"
+      },
+      {
+        "type": "action",
+        "description": "Execute the command"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify shell output is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Check VPS status from the dashboard",
+    "description": "A user can check the remote VPS status from the dashboard and see a status result or banner.",
+    "category": "Dashboard Home Overview & Statistics",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Check VPS status"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a VPS status indicator or banner is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Use a quick maintenance command from the terminal",
+    "description": "This verifies that a user can use a terminal shortcut command and review the resulting output without manual shell entry.",
+    "category": "Interactive Web Terminal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Terminal section"
+      },
+      {
+        "type": "action",
+        "description": "Use a quick maintenance command shortcut"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify command output is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Review scheduled cron jobs and trigger one manually",
+    "description": "A user can inspect scheduled cron jobs, trigger a run, and view the resulting execution log.",
+    "category": "VPS Scheduled Cron Jobs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Cron section"
+      },
+      {
+        "type": "action",
+        "description": "Review the scheduled jobs list"
+      },
+      {
+        "type": "action",
+        "description": "Trigger a scheduled job"
+      },
+      {
+        "type": "action",
+        "description": "Open the run log for the triggered job"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the job run log is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify execution output for the triggered run is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Continue an existing operator chat session",
+    "description": "A user can select a prior chat session, send a message, and see the updated conversation.",
+    "category": "Operator Chat Interface",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Operator Chat section"
+      },
+      {
+        "type": "action",
+        "description": "Select a previous chat session"
+      },
+      {
+        "type": "action",
+        "description": "Enter a prompt in the message field"
+      },
+      {
+        "type": "action",
+        "description": "Send the message"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the assistant response is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected session shows the new message"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "View and edit MEMORY.md content",
+    "description": "A user can open Memory, switch to the memory file, edit its markdown content, and save the changes successfully.",
+    "category": "Memory & Context Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Memory section"
+      },
+      {
+        "type": "action",
+        "description": "Switch to MEMORY.md"
+      },
+      {
+        "type": "action",
+        "description": "Enter edit mode"
+      },
+      {
+        "type": "action",
+        "description": "Modify the markdown content"
+      },
+      {
+        "type": "action",
+        "description": "Save the changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated memory content is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the saved state is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "Open memory and edit a markdown document",
+    "description": "A user can open memory, edit a memory document, save changes, and see the updated content state.",
+    "category": "Memory Editor",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Memory section"
+      },
+      {
+        "type": "action",
+        "description": "Open the MEMORY.md document"
+      },
+      {
+        "type": "action",
+        "description": "Edit the markdown content"
+      },
+      {
+        "type": "action",
+        "description": "Save the document"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the saved memory content is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the document shows an updated saved state"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Review live activity counters and logs",
+    "description": "A user can open the activity view, inspect execution counts, and review recent log entries.",
+    "category": "Live Activity & Execution Logs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Activity section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify execution counters are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify recent log entries are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Clear and reconnect the terminal session",
+    "description": "This verifies that a user can clear the terminal display, reconnect the session, and continue using the terminal afterward.",
+    "category": "Interactive Web Terminal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Terminal section"
+      },
+      {
+        "type": "action",
+        "description": "Clear the terminal display"
+      },
+      {
+        "type": "action",
+        "description": "Reconnect the session"
+      },
+      {
+        "type": "action",
+        "description": "Type a command into the terminal prompt"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the terminal accepts new commands after reconnecting"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "Switch to USER.md and save edits",
+    "description": "A user can change from MEMORY.md to USER.md, edit the file, and save the revised content.",
+    "category": "Memory & Context Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Memory section"
+      },
+      {
+        "type": "action",
+        "description": "Switch to USER.md"
+      },
+      {
+        "type": "action",
+        "description": "Enter edit mode"
+      },
+      {
+        "type": "action",
+        "description": "Modify the markdown content"
+      },
+      {
+        "type": "action",
+        "description": "Save the changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated user memory content is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Enable auto-refresh for activity logs",
+    "description": "A user can turn on automatic log refreshing while viewing live activity.",
+    "category": "Live Activity & Execution Logs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Activity section"
+      },
+      {
+        "type": "action",
+        "description": "Turn on auto-refresh for activity logs"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify auto-refresh remains enabled"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify live log entries are still displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Run a skill without extra arguments",
+    "description": "A user can run a discovered skill with no additional prompt arguments and still see a completed output view.",
+    "category": "Skills Catalog & Headless Execution",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Skills section"
+      },
+      {
+        "type": "action",
+        "description": "Run the selected skill"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify execution output is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "Check cron scheduler status and refresh run logs",
+    "description": "A user can review scheduler health and inspect a job log while auto-refresh is enabled.",
+    "category": "VPS Scheduled Cron Jobs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Cron section"
+      },
+      {
+        "type": "action",
+        "description": "Review the scheduler status"
+      },
+      {
+        "type": "action",
+        "description": "Open the run log for a job"
+      },
+      {
+        "type": "action",
+        "description": "Turn on log auto-refresh"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the log view is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify auto-refresh is enabled for the log view"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "View workflow summary and trigger a manual run",
+    "description": "This verifies that a user can open the workflow monitor, inspect workflow status at a glance, manually trigger a workflow, and see the resulting payload details.",
+    "category": "n8n Automation Hub",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Workflows section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify workflow status counts are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Trigger a workflow manually"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the webhook payload result is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC018",
+    "title": "Toggle a workflow activation state",
+    "description": "This verifies that a user can open the workflow monitor, change a workflow between active and inactive states, and see the updated state reflected in the list.",
+    "category": "n8n Automation Hub",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Workflows section"
+      },
+      {
+        "type": "action",
+        "description": "Change a workflow activation state"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the workflow state changes in the list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC019",
+    "title": "Browse skills and review details",
+    "description": "A user can open the skills catalog and inspect the available skills list with its details.",
+    "category": "Skills Catalog & Headless Execution",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Skills section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the skills catalog is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify discovered skills are listed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC020",
+    "title": "Switch model and reasoning effort in chat",
+    "description": "A user can change chat model settings and send a message with the updated configuration.",
+    "category": "Operator Chat Interface",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Operator Chat section"
+      },
+      {
+        "type": "action",
+        "description": "Open the model selector"
+      },
+      {
+        "type": "action",
+        "description": "Choose a different model"
+      },
+      {
+        "type": "action",
+        "description": "Change the reasoning effort level"
+      },
+      {
+        "type": "action",
+        "description": "Enter a prompt in the message field"
+      },
+      {
+        "type": "action",
+        "description": "Send the message"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the assistant response is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the conversation reflects the updated chat configuration"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC021",
+    "title": "Review workflow execution metrics and error rates",
+    "description": "This verifies that a user can inspect workflow monitoring metrics and review execution health information from the workflows area.",
+    "category": "n8n Automation Hub",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Workflows section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify workflow execution metrics are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify workflow error rates are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC022",
+    "title": "Calculate spend from execution history",
+    "description": "A user can calculate ledger spend from the dashboard and see the cost summary appear.",
+    "category": "Dashboard Home Overview & Statistics",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Calculate spend from the execution ledger"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a spend summary is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC023",
+    "title": "Inspect activity logs after toggling auto-refresh off",
+    "description": "A user can stop automatic refreshing and continue manually reviewing the current activity stream.",
+    "category": "Live Activity & Execution Logs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Activity section"
+      },
+      {
+        "type": "action",
+        "description": "Turn on auto-refresh for activity logs"
+      },
+      {
+        "type": "action",
+        "description": "Turn off auto-refresh for activity logs"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify auto-refresh is disabled"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify recent log entries are still displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC024",
+    "title": "Open a dashboard navigation card",
+    "description": "A user can move from the dashboard into a linked area using the navigation cards.",
+    "category": "Dashboard Home Overview & Statistics",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the navigation card for activity"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the activity section is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC025",
+    "title": "View settings and configuration details",
+    "description": "This verifies that a user can open Settings, review the host and port configuration details, and close the panel.",
+    "category": "Application Settings & Auth Token",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Settings panel"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify host and port configuration details are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the token requirement details are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC026",
+    "title": "View activity and navigate back to the dashboard home",
+    "description": "A user can move between activity and home views to compare live logs with dashboard summaries.",
+    "category": "Live Activity & Execution Logs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Activity section"
+      },
+      {
+        "type": "action",
+        "description": "Click the Home section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify dashboard summary metrics are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the home overview is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC027",
+    "title": "Cancel memory edits without saving",
+    "description": "A user can make changes in memory and discard them before they are saved.",
+    "category": "Memory Editor",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Memory section"
+      },
+      {
+        "type": "action",
+        "description": "Open the USER.md document"
+      },
+      {
+        "type": "action",
+        "description": "Edit the markdown content"
+      },
+      {
+        "type": "action",
+        "description": "Cancel the edits"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the original memory content is still displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify no unsaved changes remain"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC028",
+    "title": "Clear the saved token from settings",
+    "description": "This verifies that a user can open Settings, clear the locally saved token, and see the token state updated in the panel.",
+    "category": "Application Settings & Auth Token",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the Settings panel"
+      },
+      {
+        "type": "action",
+        "description": "Clear the saved token"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the token is no longer shown as saved"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the settings panel remains usable after clearing"
+      }
+    ],
+    "priority": "Low"
+  }
+]

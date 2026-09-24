@@ -1,0 +1,125 @@
+{
+  "id": "issa-ai",
+  "name": "ISSA+AI",
+  "tagline": "Kernel / Agent Systems",
+  "status": "Local editor",
+  "version": 16,
+  "updatedAt": "2026-09-20T23:00:00Z",
+  "copy": {
+    "hero": {
+      "line1": "Less watching",
+      "line2": "More building.",
+      "line3": "With AI",
+      "cta": "START HERE →",
+      "subtext": "Autonomous engineering agents and hyper-performant AI workflows built for scale."
+    },
+    "about": {
+      "headline": "Beyond Prompts. Real Execution.",
+      "body": "We craft autonomous agent architectures, local intelligence nodes, and custom digital experiences that bridge human vision and frontier AI capability.",
+      "founder": "Issa Bengassem — Founder & Agentic Architect"
+    },
+    "work": {
+      "item1_title": "Kernel / Agent Systems",
+      "item1_badge": "Claude",
+      "item1_desc": "Self-directing cognitive loops and long-horizon execution runtime with local memory.",
+      "item2_title": "Signal / AI Voice",
+      "item2_badge": "Live API",
+      "item2_desc": "Sub-150ms latency bidirectional conversational intelligence streams.",
+      "item3_title": "Form / Product Design",
+      "item3_badge": "Figma & Cursor",
+      "item3_desc": "Design-to-code pipelines orchestrated seamlessly with autonomous agent swarms."
+    },
+    "method": {
+      "step1": "01 Discovery & System Blueprinting",
+      "step2": "02 Model Fine-tuning & Tool Binding",
+      "step3": "03 Local Runtime Deployment",
+      "step4": "04 Continuous Feedback & Memory Hardening"
+    },
+    "footer": {
+      "headline": "Ready to engineer the future?",
+      "email": "issabengassem@gmail.com",
+      "copyright": "© 2026 ISSA+AI. All rights reserved."
+    }
+  },
+  "design": {
+    "theme": "midnight",
+    "colors": {
+      "bg": "#050708",
+      "surface": "#0c1112",
+      "card": "#101618",
+      "border": "#1e2a29",
+      "accent": "#f5c93f",
+      "accentGlow": "#e8b73a33",
+      "text": "#ffffff",
+      "muted": "#94a3b8"
+    },
+    "typography": {
+      "headingFont": "Syne",
+      "bodyFont": "Inter",
+      "headingTransform": "uppercase",
+      "letterSpacing": "-0.02em"
+    },
+    "uiSniping": {
+      "borderRadius": "16px",
+      "glassmorphism": true,
+      "blurAmount": "16px",
+      "glowIntensity": "high",
+      "buttonStyle": "pill"
+    }
+  },
+  "graphics": [
+    {
+      "id": "hero-orb",
+      "title": "Iridescent 3D Core",
+      "type": "IMAGE",
+      "dimensions": "1200 x 1200",
+      "tags": ["Motion", "Hero", "3D"],
+      "url": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80"
+    },
+    {
+      "id": "issa-bengassem",
+      "title": "Issa Bengassem",
+      "type": "IMAGE",
+      "dimensions": "1254 x 1254",
+      "tags": ["Founder", "Photo"],
+      "url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "cursor-frame",
+      "title": "Cursor - Frame",
+      "type": "VIDEO",
+      "dimensions": "900 x 900 • 5s",
+      "tags": ["Motion", "Poster"],
+      "url": "https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-screens-with-code-31910-large.mp4",
+      "poster": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "claude-sculpture",
+      "title": "Claude - Chrome Fluid",
+      "type": "IMAGE",
+      "dimensions": "1000 x 1000",
+      "tags": ["Signal", "Chrome"],
+      "url": "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1000&q=80"
+    },
+    {
+      "id": "figma-device",
+      "title": "Form - Robotic Camera",
+      "type": "IMAGE",
+      "dimensions": "1000 x 1000",
+      "tags": ["Hardware", "Product"],
+      "url": "https://images.unsplash.com/photo-1589254065878-42c9da997008?auto=format&fit=crop&w=1000&q=80"
+    }
+  ],
+  "seo": {
+    "title": "ISSA+AI — Autonomous Agent Systems & Engineering",
+    "description": "Autonomous engineering agents and hyper-performant AI workflows built for scale. Stop watching, start building with autonomous systems.",
+    "ogImage": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
+    "keywords": "AI, Autonomous Agents, Claude, Cursor, Agentic OS, Machine Learning, Web Development",
+    "canonical": "https://issa-ai.studio"
+  },
+  "versions": [
+    { "version": 16, "savedAt": "2026-09-20T23:00:00Z", "note": "Updated branding to ISSA+AI and verified email" },
+    { "version": 15, "savedAt": "2026-09-20T22:34:52Z", "note": "Tested saving via Website OS" },
+    { "version": 14, "savedAt": "2026-09-20T22:00:00Z", "note": "Updated hero copy and typography scale" }
+  ]
+}

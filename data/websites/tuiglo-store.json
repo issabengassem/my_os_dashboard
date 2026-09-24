@@ -1,0 +1,124 @@
+{
+  "id": "tuiglo-store",
+  "name": "Tuiglo Store",
+  "tagline": "خفيفة كل يوم، أصيلة من الدار البيضاء · Casablanca, Morocco",
+  "liveUrl": "https://tuiglo.netlify.app/",
+  "localPath": "C:\\Bureau\\My Business\\02-WEBSITE\\tuiglo-store",
+  "status": "Production Live · Netlify",
+  "version": 1,
+  "updatedAt": "2026-09-20T23:00:00Z",
+  "copy": {
+    "hero": {
+      "line1": "خفيفة كل يوم",
+      "line2": "أصيلة من الدار البيضاء",
+      "line3": "حقائب عصرية للحياة اليومية",
+      "cta": "تسوق المجموعة ←",
+      "subtext": "حقائب ظهر حضرية وحقائب غداء وحقائب كروس بادي مصممة بعناية وتفاصيل متينة لأسلوب حياة عملي وأنيق في المغرب."
+    },
+    "about": {
+      "headline": "بساطة التصميم وأصالة الدار البيضاء",
+      "body": "تويغلو (Tuiglo) علامة مغربية متخصصة في الحقائب الحضرية المصممة لتدوم. نركز على الخفة، والراحة، والأناقة العملية التي ترافقك في العمل والجامعة والسفر.",
+      "founder": "عيسى بن قاسم — مؤسس تويغلو · Issa Bengassem"
+    },
+    "work": {
+      "item1_title": "حقائب الظهر الحضرية",
+      "item1_badge": "Backpacks",
+      "item1_desc": "مقاومة للماء، خفيفة الوزن، مع حيز مخصص للحاسوب وجيوب تنظيم ذكية للعمل والجامعة.",
+      "item2_title": "حقائب الغداء العازلة",
+      "item2_badge": "Lunch Boxes",
+      "item2_desc": "عزل حراري متعدد الطبقات للحفاظ على وجباتك طازجة وصحية طوال اليوم.",
+      "item3_title": "حقائب كروس بادي المدمجة",
+      "item3_badge": "Cross Body",
+      "item3_desc": "خفيفة ومريحة، مصممة لحرية الحركة والتنقل السلس والآمن في المدينة."
+    },
+    "method": {
+      "step1": "01 تصميم مغربي أصيل وعصري",
+      "step2": "02 خامات مختارة بعناية ومقاومة للماء",
+      "step3": "03 شحن سريع لجميع مدن المغرب",
+      "step4": "04 الدفع عند الاستلام وضمان الجودة"
+    },
+    "footer": {
+      "headline": "اكتشف تشكيلة تويغلو الآن",
+      "email": "issabengassem@gmail.com",
+      "copyright": "© 2026 Tuiglo Store (تويغلو). جميع الحقوق محفوظة · الدار البيضاء، المغرب"
+    }
+  },
+  "design": {
+    "theme": "tuiglo",
+    "colors": {
+      "bg": "#0b0e10",
+      "surface": "#121618",
+      "card": "#171c1e",
+      "border": "#242d2f",
+      "accent": "#e27d42",
+      "accentGlow": "rgba(226, 125, 66, 0.25)",
+      "text": "#ffffff",
+      "muted": "#9ba5a8"
+    },
+    "typography": {
+      "headingFont": "Outfit",
+      "bodyFont": "Inter",
+      "headingTransform": "none",
+      "letterSpacing": "0"
+    },
+    "uiSniping": {
+      "borderRadius": "16px",
+      "glassmorphism": true,
+      "blurAmount": "16px",
+      "glowIntensity": "high",
+      "buttonStyle": "pill"
+    }
+  },
+  "graphics": [
+    {
+      "id": "hero-orb",
+      "title": "Tuiglo Casablanca Motion",
+      "type": "IMAGE",
+      "dimensions": "1200 x 1200",
+      "tags": ["Casablanca", "Hero", "Lifestyle"],
+      "url": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1200&q=80"
+    },
+    {
+      "id": "issa-bengassem",
+      "title": "Issa Bengassem (Founder)",
+      "type": "IMAGE",
+      "dimensions": "1254 x 1254",
+      "tags": ["Founder", "Casablanca"],
+      "url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "claude-sculpture",
+      "title": "Urban Backpack Casablanca",
+      "type": "IMAGE",
+      "dimensions": "1000 x 1000",
+      "tags": ["Backpack", "Waterproof"],
+      "url": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1000&q=80"
+    },
+    {
+      "id": "figma-device",
+      "title": "Insulated Lunch Box",
+      "type": "IMAGE",
+      "dimensions": "1000 x 1000",
+      "tags": ["LunchBox", "Thermal"],
+      "url": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1000&q=80"
+    },
+    {
+      "id": "cursor-frame",
+      "title": "City Crossbody Bag",
+      "type": "IMAGE",
+      "dimensions": "1000 x 1000",
+      "tags": ["Crossbody", "Compact"],
+      "url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1000&q=80"
+    }
+  ],
+  "seo": {
+    "title": "Tuiglo Store — حقائب مغربية عصرية من الدار البيضاء",
+    "description": "تسوق أفضل حقائب الظهر وحقائب الغداء وحقائب الكروس بادي في المغرب. جودة عالية، تصميم أصيل، وتوصيل سريع لجميع المدن.",
+    "ogImage": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1200&q=80",
+    "keywords": "Tuiglo, تويغلو, حقائب ظهر, المغرب, الدار البيضاء, Casablanca, backpacks, ecommerce",
+    "canonical": "https://tuiglo.netlify.app/"
+  },
+  "versions": [
+    { "version": 1, "savedAt": "2026-09-20T23:00:00Z", "note": "Initial Tuiglo Store registration from C:\\Bureau\\My Business\\02-WEBSITE\\tuiglo-store" }
+  ]
+}
