@@ -15,12 +15,7 @@ async def run_test():
         # Launch a Chromium browser in headless mode with custom arguments
         browser = await pw.chromium.launch(
             headless=True,
-            args=[
-                "--window-size=1280,720",
-                "--disable-dev-shm-usage",
-                "--ipc=host",
-                "--single-process"
-            ],
+            args=["--window-size=1280,720"],
         )
 
         # Create a new browser context (like an incognito window)
@@ -34,7 +29,7 @@ async def run_test():
 
         # Interact with the page elements to simulate user flow
         # -> navigate
-        await page.goto("http://localhost:3000/")
+        await page.goto("http://localhost:3000/", wait_until="domcontentloaded")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:

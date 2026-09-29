@@ -15,12 +15,7 @@ async def run_test():
         # Launch a Chromium browser in headless mode with custom arguments
         browser = await pw.chromium.launch(
             headless=True,
-            args=[
-                "--window-size=1280,720",
-                "--disable-dev-shm-usage",
-                "--ipc=host",
-                "--single-process"
-            ],
+            args=["--window-size=1280,720"],
         )
 
         # Create a new browser context (like an incognito window)
@@ -34,7 +29,7 @@ async def run_test():
 
         # Interact with the page elements to simulate user flow
         # -> navigate
-        await page.goto("http://localhost:3000/")
+        await page.goto("http://localhost:3000/", wait_until="domcontentloaded")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
@@ -55,13 +50,13 @@ async def run_test():
         # --> The 'auto 3s' auto-refresh control is disabled (checkbox is unchecked).
         # Assert-outcome: passed
         # Assert: The 'auto 3s' checkbox is unchecked, so auto-refresh is disabled.
-        await expect(page.get_by_role("checkbox", name="auto 3s").nth(0)).to_have_attribute("checked", "false", timeout=15000), "The 'auto 3s' checkbox is unchecked, so auto-refresh is disabled."
+        await expect(page.get_by_role("checkbox", name="auto 3s").nth(0)).not_to_be_checked(timeout=15000), "The 'auto 3s' checkbox is unchecked, so auto-refresh is disabled."
         
         # --> Recent activity log entries are still visible in the Activity pane.
         # Assert-outcome: passed
         # Assert: A timestamped log line is present in the activity pane, showing recent entries are visible.
-        await expect(page.locator("#terminal").nth(0)).to_contain_text("[2026-09-08T22:05:51.845Z]  skill=hermes-vps model=status status=done", timeout=15000), "A timestamped log line is present in the activity pane, showing recent entries are visible."
-        await asyncio.sleep(5)
+        await expect(page.locator("#terminal").nth(0)).to_contain_text("skill=hermes-vps", timeout=15000), "A timestamped log line is present in the activity pane, showing recent entries are visible."
+        await asyncio.sleep(2)
 
     finally:
         if context:

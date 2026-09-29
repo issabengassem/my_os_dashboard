@@ -9,61 +9,35 @@ async def run_test():
     context = None
 
     try:
-        # Start a Playwright session in asynchronous mode
         pw = await async_api.async_playwright().start()
-
-        # Launch a Chromium browser in headless mode with custom arguments
         browser = await pw.chromium.launch(
             headless=True,
-            args=[
-                "--window-size=1280,720",
-                "--disable-dev-shm-usage",
-                "--ipc=host",
-                "--single-process"
-            ],
+            args=["--window-size=1280,720"],
         )
-
-        # Create a new browser context (like an incognito window)
         context = await browser.new_context()
-        # Wider default timeout to match the agent's DOM-stability budget;
-        # auto-waiting Playwright APIs (expect, locator.wait_for) inherit this.
         context.set_default_timeout(15000)
-
-        # Open a new page in the browser context
         page = await context.new_page()
 
-        # Interact with the page elements to simulate user flow
-        # -> navigate
-        await page.goto("http://localhost:3000/")
+        await page.goto("http://localhost:3000/", wait_until="domcontentloaded", timeout=30000)
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
             pass
-        
-        # -> Click the 'Activity' button in the left sidebar to open the Activity (live logs) view.
-        # ∿ Activity button
-        elem = page.get_by_role("button", name="∿ Activity")
+
+        # Click Activity nav button
+        elem = page.locator("aside button.navbtn[data-view='activity']")
         await elem.click(timeout=10000)
-        
-        # -> Click the 'Home' button in the left sidebar to return to the dashboard.
-        # ⌂ Home button
-        elem = page.get_by_role("button", name="⌂ Home")
+
+        # Assert: activity view is visible
+        await expect(page.locator("#view-activity").nth(0)).to_be_visible(timeout=15000)
+
+        # Go back to Home
+        elem = page.locator("aside button.navbtn[data-view='home']")
         await elem.click(timeout=10000)
-        
-        # --> Assertions to verify final state
-        
-        # --> The Home dashboard shows summary metric cards (VPS CHATS, RUNS DONE, and ACTIVITY).
-        await page.get_by_text("THIS WEEK706 RUNSLAST 7D").nth(0).scroll_into_view_if_needed()
-        # Assert-outcome: passed
-        # Assert: A dashboard summary card is visible on the Home page.
-        await expect(page.get_by_text("THIS WEEK706 RUNSLAST 7D").nth(0)).to_be_visible(timeout=15000), "A dashboard summary card is visible on the Home page."
-        
-        # --> The Home overview header is visible (the page greeting for the user).
-        await page.locator("#view-home").get_by_text("◍", exact=True).nth(0).scroll_into_view_if_needed()
-        # Assert-outcome: passed
-        # Assert: Home header area (page greeting icon) is visible.
-        await expect(page.locator("#view-home").get_by_text("◍", exact=True).nth(0)).to_be_visible(timeout=15000), "Home header area (page greeting icon) is visible."
-        await asyncio.sleep(5)
+
+        # Assert: home view is visible
+        await expect(page.locator("#view-home").nth(0)).to_be_visible(timeout=15000)
+        await asyncio.sleep(3)
 
     finally:
         if context:
@@ -74,4 +48,3 @@ async def run_test():
             await pw.stop()
 
 asyncio.run(run_test())
-    

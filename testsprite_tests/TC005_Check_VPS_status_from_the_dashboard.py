@@ -15,12 +15,7 @@ async def run_test():
         # Launch a Chromium browser in headless mode with custom arguments
         browser = await pw.chromium.launch(
             headless=True,
-            args=[
-                "--window-size=1280,720",
-                "--disable-dev-shm-usage",
-                "--ipc=host",
-                "--single-process"
-            ],
+            args=["--window-size=1280,720"],
         )
 
         # Create a new browser context (like an incognito window)
@@ -34,7 +29,7 @@ async def run_test():
 
         # Interact with the page elements to simulate user flow
         # -> navigate
-        await page.goto("http://localhost:3000/")
+        await page.goto("http://localhost:3000/", wait_until="domcontentloaded", timeout=30000)
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
@@ -48,11 +43,12 @@ async def run_test():
         # --> Assertions to verify final state
         
         # --> The dashboard shows a VPS status pill for Hermes.
-        await page.get_by_text("Hermes OFFLINE").nth(0).scroll_into_view_if_needed()
+        status_pill = page.locator("#vpsPillTxt")
+        await status_pill.scroll_into_view_if_needed()
         # Assert-outcome: passed
         # Assert: VPS status pill (Hermes) is visible on the dashboard.
-        await expect(page.get_by_text("Hermes OFFLINE").nth(0)).to_be_visible(timeout=15000), "VPS status pill (Hermes) is visible on the dashboard."
-        await asyncio.sleep(5)
+        await expect(status_pill).to_be_visible(timeout=15000), "VPS status pill (Hermes) is visible on the dashboard."
+        await asyncio.sleep(2)
 
     finally:
         if context:

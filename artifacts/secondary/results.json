@@ -1,0 +1,9 @@
+{
+  "writes_mocked": [
+    "memory/update",
+    "cron/trigger",
+    "n8n/trigger/fixture-flow",
+    "n8n/toggle/fixture-flow"
+  ],
+  "page_errors": []
+}

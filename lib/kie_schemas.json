@@ -1,0 +1,5905 @@
+{
+  "bytedance/seedance-1.5-pro": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "duration"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 20000
+      },
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9"
+        ],
+        "default": "1:1"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "type": "number"
+      },
+      "fixed_lens": {
+        "type": "boolean",
+        "default": false
+      },
+      "generate_audio": {
+        "type": "boolean",
+        "default": false
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "bytedance/seedance-2-5": {
+    "required": [],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 30000
+      },
+      "first_frame_url": {
+        "type": "string"
+      },
+      "last_frame_url": {
+        "type": "string"
+      },
+      "reference_image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "reference_video_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "reference_audio_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "return_last_frame": {
+        "type": "boolean",
+        "default": false
+      },
+      "generate_audio": {
+        "type": "boolean",
+        "default": true
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "default": "adaptive"
+      },
+      "duration": {
+        "type": "integer",
+        "default": 5
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "mp4",
+          "mov"
+        ],
+        "default": "mp4"
+      },
+      "web_search": {
+        "type": "boolean"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "bytedance/seedance-2-fast": {
+    "required": [],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 20000
+      },
+      "first_frame_url": {
+        "type": "string"
+      },
+      "last_frame_url": {
+        "type": "string"
+      },
+      "reference_image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "reference_video_urls ": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "reference_audio_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "return_last_frame": {
+        "type": "boolean",
+        "default": false
+      },
+      "generate_audio": {
+        "type": "boolean",
+        "default": true
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "type": "integer",
+        "default": 5
+      },
+      "web_search": {
+        "type": "boolean"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "bytedance/seedance-2-mini": {
+    "required": [],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 20000
+      },
+      "first_frame_url": {
+        "type": "string"
+      },
+      "last_frame_url": {
+        "type": "string"
+      },
+      "reference_image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "reference_video_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "reference_audio_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "generate_audio": {
+        "type": "boolean",
+        "default": true
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "type": "integer",
+        "default": 5
+      },
+      "web_search": {
+        "type": "boolean"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "bytedance/seedance-2": {
+    "required": [],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 20000
+      },
+      "first_frame_url": {
+        "type": "string"
+      },
+      "last_frame_url": {
+        "type": "string"
+      },
+      "reference_image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "reference_video_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "reference_audio_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "return_last_frame": {
+        "type": "boolean",
+        "default": false
+      },
+      "generate_audio": {
+        "type": "boolean",
+        "default": true
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "type": "integer",
+        "default": 5
+      },
+      "web_search": {
+        "type": "boolean"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "bytedance/v1-lite-text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "9:21"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      },
+      "camera_fixed": {
+        "type": "boolean"
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "enable_safety_checker": {
+        "type": "boolean"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "bytedance/v1-pro-text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      },
+      "camera_fixed": {
+        "type": "boolean"
+      },
+      "seed": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 2147483647,
+        "default": -1
+      },
+      "enable_safety_checker": {
+        "type": "boolean"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "elevenlabs/text-to-dialogue-v3": {
+    "required": [
+      "dialogue"
+    ],
+    "properties": {
+      "dialogue": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "text",
+            "voice"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "The dialogue text content. All text fields in the dialogue array combined must not exceed 5000 characters.",
+              "examples": [
+                "I have a pen, I have an apple, ah, Apple pen~"
+              ]
+            },
+            "voice": {
+              "type": "string",
+              "description": "The voice to use for speech generation. Can be a preset voice name (e.g. Rachel, Adam) or a voice ID. You can preview a voice by opening https://static.aiquickdraw.com/elevenlabs/voice/<voice_id>.mp3 in your browser (replace <voice_id> with the actual voice ID). For example: https://static.aiquickdraw.com/elevenlabs/voice/N2lVS1w4EtoT3dr4eOWO.mp3\n\nAvailable voices:\n\nEkK5I93UQWFDigLMpZcX - James - Husky, Engaging and Bold\nZ3R5wn05IrDiVCyEkUrK - Arabella - Mysterious and Emotive\nNNl6r8mD7vthiJatiJt1 - Bradford - Expressive and Articulate\nYOq2y2Up4RgXP2HyXjE5 - Xavier - Dominating, Metallic Announcer\nB8gJV1IhpuegLxdpXFOE - Kuon - Cheerful, Clear and Steady\n2zRM7PkgwBPiau2jvVXc - Monika Sogam - Deep and Natural\n1SM7GgM6IMuvQlz2BwM3 - Mark - Casual, Relaxed and Light\n5l5f8iK3YPeGga21rQIX - Adeline - Feminine and Conversational\nscOwDtmlUjD3prqpp97I - Sam - Support Agent\nNOpBlnGInO9m6vDvFkFC - Spuds Oxley - Wise and Approachable\nBZgkqPqms7Kj9ulSkVzn - Eve - Authentic, Energetic and Happy\nwo6udizrrtpIxWGp2qJk - Northern Terry\ngU0LNdkMOQCOrPrwtbee - British Football Announcer\nDGzg6RaUqxGRTHSBjfgF - Brock - Commanding and Loud Sergeant\nx70vRnQBMBu4FAYhjJbO - Nathan - Virtual Radio Host\nSm1seazb4gs7RSlUVw7c - Anika - Animated, Friendly and Engaging\nP1bg08DkjqiVEzOn76yG - Viraj - Rich and Soft\nqDuRKMlYmrm8trt5QyBn - Taksh - Calm, Serious and Smooth\nqXpMhyvQqiRxWQs4qSSB - Horatius - Energetic Character Voice\nTX3LPaxmHKxFdv7VOQHJ - Liam - Energetic, Social Media Creator\nN2lVS1w4EtoT3dr4eOWO - Callum - Husky Trickster\nFGY2WhTYpPnrIDTdsKH5 - Laura - Enthusiast, Quirky Attitude\nkPzsL2i3teMYv0FxEYQ6 - Brittney - Social Media Voice - Fun, Youthful & Informative\nUgBBYS2sOqTuMpoF3BR0 - Mark - Natural Conversations\nhpp4J3VqNfWAUOO0d1Us - Bella - Professional, Bright, Warm\nnPczCjzI2devNBz1zQrb - Brian - Deep, Resonant and Comforting\nuYXf8XasLslADfZ2MB4u - Hope - Bubbly, Gossipy and Girly\ngs0tAILXbY5DNrJrsM6F - Jeff - Classy, Resonating and Strong\nDTKMou8ccj1ZaWGBiotd - Jamahal - Young, Vibrant, and Natural\nvBKc2FfBKJfcZNyEt1n6 - Finn - Youthful, Eager and Energetic\nDYkrAHD8iwork3YSUBbs - Tom - Conversations & Books\n56AoDkrOh6qfVPDXZ7Pt - Cassidy - Crisp, Direct and Clear\neR40ATw9ArzDf9h3v7t7 - Addison 2.0 - Australian Audiobook & Podcast\ng6xIsTj2HwM6VR4iXFCw - Jessica Anne Bogart - Chatty and Friendly\nlcMyyd2HUfFzxdCaC4Ta - Lucy - Fresh & Casual\n6aDn1KB0hjpdcocrUkmq - Tiffany - Natural and Welcoming\nSq93GQT4X1lKDXsQcixO - Felix - Warm, Positive & Contemporary RP\nflHkNRp1BlvT73UL6gyz - Jessica Anne Bogart - Eloquent Villain\n9yzdeviXkFddZ4Oz8Mok - Lutz - Chuckling, Giggly and Cheerful\npPdl9cQBQq4p6mRkZy2Z - Emma - Adorable and Upbeat\nzYcjlYFOd3taleS0gkk3 - Edward - Loud, Confident and Cocky\nnzeAacJi50IvxcyDnMXa - Marshal - Friendly, Funny Professor\nruirxsoakN0GWmGNIo04 - John Morgan - Gritty, Rugged Cowboy\nTC0Zp7WVFzhA8zpTlRqV - Aria - Sultry Villain\nljo9gAlSqKOvF6D8sOsX - Viking Bjorn - Epic Medieval Raider\nPPzYpIqttlTYA83688JI - Pirate Marshal\n8JVbfL6oEdmuxKn5DK2C - Johnny Kid - Serious and Calm Narrator\niCrDUkL56s3C8sCRl7wb - Hope - Poetic, Romantic and Captivating\nwJqPPQ618aTW29mptyoc - Ana Rita - Smooth, Expressive and Bright\nEiNlNiXeDU1pqqOPrYMO - John Doe - Deep\n4YYIPFl9wE5c4L2eu2Gb - Burt Reynolds\u2122 - Deep, Smooth and Clear\n6F5Zhi321D3Oq7v1oNT4 - Hank - Deep and Engaging Narrator\nYXpFCvM1S3JbWEJhoskW - Wyatt - Wise Rustic Cowboy\nLG95yZDEHg6fCZdQjLqj - Phil - Explosive, Passionate Announcer\nCeNX9CMwmxDxUF5Q2Inm - Johnny Dynamite - Vintage Radio DJ\naD6riP1btT197c6dACmy - Rachel M - Pro British Radio Presenter\nmtrellq69YZsNwzUSyXh - Rex Thunder - Deep N Tough\ndHd5gvgSOzSfduK4CvEg - Ed - Late Night Announcer\neVItLK1UvXctxuaRV2Oq - Jean - Alluring and Playful Femme Fatale\nesy0r39YPLQjOczyOib8 - Britney - Calm and Calculative Villain\nTsns2HvNFKfGiNjllgqo - Sven - Emotional and Nice\n1U02n4nD6AdIZ9CjF053 - Viraj - Smooth and Gentle\nAeRdCCKzvd23BpJoofzx - Nathaniel - Engaging, British and Calm\nLruHrtVF6PSyGItzMNHS - Benjamin - Deep, Warm, Calming\n1wGbFxmAM3Fgw63G1zZJ - Allison - Calm, Soothing and Meditative\nhqfrgApggtO1785R4Fsn - Theodore HQ - Serene and Grounded\nMJ0RnG71ty4LH3dvNfSd - Leon - Soothing and Grounded",
+              "enum": [
+                "EkK5I93UQWFDigLMpZcX",
+                "Z3R5wn05IrDiVCyEkUrK",
+                "NNl6r8mD7vthiJatiJt1",
+                "YOq2y2Up4RgXP2HyXjE5",
+                "B8gJV1IhpuegLxdpXFOE",
+                "2zRM7PkgwBPiau2jvVXc",
+                "1SM7GgM6IMuvQlz2BwM3",
+                "5l5f8iK3YPeGga21rQIX",
+                "scOwDtmlUjD3prqpp97I",
+                "NOpBlnGInO9m6vDvFkFC",
+                "BZgkqPqms7Kj9ulSkVzn",
+                "wo6udizrrtpIxWGp2qJk",
+                "gU0LNdkMOQCOrPrwtbee",
+                "DGzg6RaUqxGRTHSBjfgF",
+                "x70vRnQBMBu4FAYhjJbO",
+                "Sm1seazb4gs7RSlUVw7c",
+                "P1bg08DkjqiVEzOn76yG",
+                "qDuRKMlYmrm8trt5QyBn",
+                "qXpMhyvQqiRxWQs4qSSB",
+                "TX3LPaxmHKxFdv7VOQHJ",
+                "N2lVS1w4EtoT3dr4eOWO",
+                "FGY2WhTYpPnrIDTdsKH5",
+                "kPzsL2i3teMYv0FxEYQ6",
+                "UgBBYS2sOqTuMpoF3BR0",
+                "hpp4J3VqNfWAUOO0d1Us",
+                "nPczCjzI2devNBz1zQrb",
+                "uYXf8XasLslADfZ2MB4u",
+                "gs0tAILXbY5DNrJrsM6F",
+                "DTKMou8ccj1ZaWGBiotd",
+                "vBKc2FfBKJfcZNyEt1n6",
+                "DYkrAHD8iwork3YSUBbs",
+                "56AoDkrOh6qfVPDXZ7Pt",
+                "eR40ATw9ArzDf9h3v7t7",
+                "g6xIsTj2HwM6VR4iXFCw",
+                "lcMyyd2HUfFzxdCaC4Ta",
+                "6aDn1KB0hjpdcocrUkmq",
+                "Sq93GQT4X1lKDXsQcixO",
+                "flHkNRp1BlvT73UL6gyz",
+                "9yzdeviXkFddZ4Oz8Mok",
+                "pPdl9cQBQq4p6mRkZy2Z",
+                "zYcjlYFOd3taleS0gkk3",
+                "nzeAacJi50IvxcyDnMXa",
+                "ruirxsoakN0GWmGNIo04",
+                "TC0Zp7WVFzhA8zpTlRqV",
+                "ljo9gAlSqKOvF6D8sOsX",
+                "PPzYpIqttlTYA83688JI",
+                "8JVbfL6oEdmuxKn5DK2C",
+                "iCrDUkL56s3C8sCRl7wb",
+                "wJqPPQ618aTW29mptyoc",
+                "EiNlNiXeDU1pqqOPrYMO",
+                "4YYIPFl9wE5c4L2eu2Gb",
+                "6F5Zhi321D3Oq7v1oNT4",
+                "YXpFCvM1S3JbWEJhoskW",
+                "LG95yZDEHg6fCZdQjLqj",
+                "CeNX9CMwmxDxUF5Q2Inm",
+                "aD6riP1btT197c6dACmy",
+                "mtrellq69YZsNwzUSyXh",
+                "dHd5gvgSOzSfduK4CvEg",
+                "eVItLK1UvXctxuaRV2Oq",
+                "esy0r39YPLQjOczyOib8",
+                "Tsns2HvNFKfGiNjllgqo",
+                "1U02n4nD6AdIZ9CjF053",
+                "AeRdCCKzvd23BpJoofzx",
+                "LruHrtVF6PSyGItzMNHS",
+                "1wGbFxmAM3Fgw63G1zZJ",
+                "hqfrgApggtO1785R4Fsn",
+                "MJ0RnG71ty4LH3dvNfSd"
+              ],
+              "default": "EkK5I93UQWFDigLMpZcX",
+              "x-apidog-enum": [
+                {
+                  "value": "EkK5I93UQWFDigLMpZcX",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Z3R5wn05IrDiVCyEkUrK",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "NNl6r8mD7vthiJatiJt1",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "YOq2y2Up4RgXP2HyXjE5",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "B8gJV1IhpuegLxdpXFOE",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "2zRM7PkgwBPiau2jvVXc",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "1SM7GgM6IMuvQlz2BwM3",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "5l5f8iK3YPeGga21rQIX",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "scOwDtmlUjD3prqpp97I",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "NOpBlnGInO9m6vDvFkFC",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "BZgkqPqms7Kj9ulSkVzn",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "wo6udizrrtpIxWGp2qJk",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "gU0LNdkMOQCOrPrwtbee",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "DGzg6RaUqxGRTHSBjfgF",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "x70vRnQBMBu4FAYhjJbO",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sm1seazb4gs7RSlUVw7c",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "P1bg08DkjqiVEzOn76yG",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "qDuRKMlYmrm8trt5QyBn",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "qXpMhyvQqiRxWQs4qSSB",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "TX3LPaxmHKxFdv7VOQHJ",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "N2lVS1w4EtoT3dr4eOWO",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "FGY2WhTYpPnrIDTdsKH5",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "kPzsL2i3teMYv0FxEYQ6",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "UgBBYS2sOqTuMpoF3BR0",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "hpp4J3VqNfWAUOO0d1Us",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "nPczCjzI2devNBz1zQrb",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "uYXf8XasLslADfZ2MB4u",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "gs0tAILXbY5DNrJrsM6F",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "DTKMou8ccj1ZaWGBiotd",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "vBKc2FfBKJfcZNyEt1n6",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "DYkrAHD8iwork3YSUBbs",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "56AoDkrOh6qfVPDXZ7Pt",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "eR40ATw9ArzDf9h3v7t7",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "g6xIsTj2HwM6VR4iXFCw",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "lcMyyd2HUfFzxdCaC4Ta",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "6aDn1KB0hjpdcocrUkmq",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sq93GQT4X1lKDXsQcixO",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "flHkNRp1BlvT73UL6gyz",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "9yzdeviXkFddZ4Oz8Mok",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "pPdl9cQBQq4p6mRkZy2Z",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "zYcjlYFOd3taleS0gkk3",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "nzeAacJi50IvxcyDnMXa",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "ruirxsoakN0GWmGNIo04",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "TC0Zp7WVFzhA8zpTlRqV",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "ljo9gAlSqKOvF6D8sOsX",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "PPzYpIqttlTYA83688JI",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "8JVbfL6oEdmuxKn5DK2C",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "iCrDUkL56s3C8sCRl7wb",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "wJqPPQ618aTW29mptyoc",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "EiNlNiXeDU1pqqOPrYMO",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "4YYIPFl9wE5c4L2eu2Gb",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "6F5Zhi321D3Oq7v1oNT4",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "YXpFCvM1S3JbWEJhoskW",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "LG95yZDEHg6fCZdQjLqj",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "CeNX9CMwmxDxUF5Q2Inm",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "aD6riP1btT197c6dACmy",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "mtrellq69YZsNwzUSyXh",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "dHd5gvgSOzSfduK4CvEg",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "eVItLK1UvXctxuaRV2Oq",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "esy0r39YPLQjOczyOib8",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Tsns2HvNFKfGiNjllgqo",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "1U02n4nD6AdIZ9CjF053",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "AeRdCCKzvd23BpJoofzx",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "LruHrtVF6PSyGItzMNHS",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "1wGbFxmAM3Fgw63G1zZJ",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "hqfrgApggtO1785R4Fsn",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "MJ0RnG71ty4LH3dvNfSd",
+                  "name": "",
+                  "description": ""
+                }
+              ],
+              "examples": [
+                "EkK5I93UQWFDigLMpZcX"
+              ]
+            }
+          },
+          "x-apidog-orders": [
+            "text",
+            "voice"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      },
+      "stability": {
+        "type": "number",
+        "enum": [
+          0,
+          0.5,
+          1
+        ],
+        "default": 0.5
+      },
+      "language_code": {
+        "type": "string",
+        "enum": [
+          "af",
+          "ar",
+          "hy",
+          "as",
+          "az",
+          "be",
+          "bn",
+          "bs",
+          "bg",
+          "ca",
+          "ceb",
+          "ny",
+          "hr",
+          "cs",
+          "da",
+          "nl",
+          "en",
+          "et",
+          "fil",
+          "fi",
+          "fr",
+          "gl",
+          "ka",
+          "de",
+          "el",
+          "gu",
+          "ha",
+          "he",
+          "hi",
+          "hu",
+          "is",
+          "id",
+          "ga",
+          "it",
+          "ja",
+          "jv",
+          "kn",
+          "kk",
+          "ky",
+          "ko",
+          "lv",
+          "ln",
+          "lt",
+          "lb",
+          "mk",
+          "ms",
+          "ml",
+          "zh",
+          "mr",
+          "ne",
+          "no",
+          "ps",
+          "fa",
+          "pl",
+          "pt",
+          "pa",
+          "ro",
+          "ru",
+          "sr",
+          "sd",
+          "sk",
+          "sl",
+          "so",
+          "es",
+          "sw",
+          "sv",
+          "ta",
+          "te",
+          "th",
+          "tr",
+          "uk",
+          "ur",
+          "vi",
+          "cy"
+        ]
+      }
+    }
+  },
+  "elevenlabs/text-to-speech-multilingual-v2": {
+    "required": [
+      "text",
+      "voice"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "voice": {
+        "type": "string",
+        "enum": [
+          "EkK5I93UQWFDigLMpZcX",
+          "Z3R5wn05IrDiVCyEkUrK",
+          "NNl6r8mD7vthiJatiJt1",
+          "YOq2y2Up4RgXP2HyXjE5",
+          "B8gJV1IhpuegLxdpXFOE",
+          "2zRM7PkgwBPiau2jvVXc",
+          "1SM7GgM6IMuvQlz2BwM3",
+          "5l5f8iK3YPeGga21rQIX",
+          "scOwDtmlUjD3prqpp97I",
+          "NOpBlnGInO9m6vDvFkFC",
+          "BZgkqPqms7Kj9ulSkVzn",
+          "wo6udizrrtpIxWGp2qJk",
+          "gU0LNdkMOQCOrPrwtbee",
+          "DGzg6RaUqxGRTHSBjfgF",
+          "x70vRnQBMBu4FAYhjJbO",
+          "Sm1seazb4gs7RSlUVw7c",
+          "P1bg08DkjqiVEzOn76yG",
+          "qDuRKMlYmrm8trt5QyBn",
+          "qXpMhyvQqiRxWQs4qSSB",
+          "TX3LPaxmHKxFdv7VOQHJ",
+          "N2lVS1w4EtoT3dr4eOWO",
+          "FGY2WhTYpPnrIDTdsKH5",
+          "kPzsL2i3teMYv0FxEYQ6",
+          "UgBBYS2sOqTuMpoF3BR0",
+          "hpp4J3VqNfWAUOO0d1Us",
+          "nPczCjzI2devNBz1zQrb",
+          "uYXf8XasLslADfZ2MB4u",
+          "gs0tAILXbY5DNrJrsM6F",
+          "DTKMou8ccj1ZaWGBiotd",
+          "vBKc2FfBKJfcZNyEt1n6",
+          "DYkrAHD8iwork3YSUBbs",
+          "56AoDkrOh6qfVPDXZ7Pt",
+          "eR40ATw9ArzDf9h3v7t7",
+          "g6xIsTj2HwM6VR4iXFCw",
+          "lcMyyd2HUfFzxdCaC4Ta",
+          "6aDn1KB0hjpdcocrUkmq",
+          "Sq93GQT4X1lKDXsQcixO",
+          "flHkNRp1BlvT73UL6gyz",
+          "9yzdeviXkFddZ4Oz8Mok",
+          "pPdl9cQBQq4p6mRkZy2Z",
+          "zYcjlYFOd3taleS0gkk3",
+          "nzeAacJi50IvxcyDnMXa",
+          "ruirxsoakN0GWmGNIo04",
+          "TC0Zp7WVFzhA8zpTlRqV",
+          "ljo9gAlSqKOvF6D8sOsX",
+          "PPzYpIqttlTYA83688JI",
+          "8JVbfL6oEdmuxKn5DK2C",
+          "iCrDUkL56s3C8sCRl7wb",
+          "wJqPPQ618aTW29mptyoc",
+          "EiNlNiXeDU1pqqOPrYMO",
+          "4YYIPFl9wE5c4L2eu2Gb",
+          "6F5Zhi321D3Oq7v1oNT4",
+          "YXpFCvM1S3JbWEJhoskW",
+          "LG95yZDEHg6fCZdQjLqj",
+          "CeNX9CMwmxDxUF5Q2Inm",
+          "aD6riP1btT197c6dACmy",
+          "mtrellq69YZsNwzUSyXh",
+          "dHd5gvgSOzSfduK4CvEg",
+          "eVItLK1UvXctxuaRV2Oq",
+          "esy0r39YPLQjOczyOib8",
+          "Tsns2HvNFKfGiNjllgqo",
+          "1U02n4nD6AdIZ9CjF053",
+          "AeRdCCKzvd23BpJoofzx",
+          "LruHrtVF6PSyGItzMNHS",
+          "1wGbFxmAM3Fgw63G1zZJ",
+          "hqfrgApggtO1785R4Fsn",
+          "MJ0RnG71ty4LH3dvNfSd"
+        ],
+        "default": "EkK5I93UQWFDigLMpZcX"
+      },
+      "stability": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5
+      },
+      "similarity_boost": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.75
+      },
+      "style": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0
+      },
+      "speed": {
+        "type": "number",
+        "minimum": 0.7,
+        "maximum": 1.2,
+        "default": 1
+      },
+      "timestamps": {
+        "type": "boolean"
+      },
+      "previous_text": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "next_text": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "language_code": {
+        "type": "string",
+        "maxLength": 500
+      }
+    }
+  },
+  "elevenlabs/text-to-speech-turbo-2-5": {
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "voice": {
+        "type": "string",
+        "enum": [
+          "EkK5I93UQWFDigLMpZcX",
+          "Z3R5wn05IrDiVCyEkUrK",
+          "NNl6r8mD7vthiJatiJt1",
+          "YOq2y2Up4RgXP2HyXjE5",
+          "B8gJV1IhpuegLxdpXFOE",
+          "2zRM7PkgwBPiau2jvVXc",
+          "1SM7GgM6IMuvQlz2BwM3",
+          "5l5f8iK3YPeGga21rQIX",
+          "scOwDtmlUjD3prqpp97I",
+          "NOpBlnGInO9m6vDvFkFC",
+          "BZgkqPqms7Kj9ulSkVzn",
+          "wo6udizrrtpIxWGp2qJk",
+          "gU0LNdkMOQCOrPrwtbee",
+          "DGzg6RaUqxGRTHSBjfgF",
+          "x70vRnQBMBu4FAYhjJbO",
+          "Sm1seazb4gs7RSlUVw7c",
+          "P1bg08DkjqiVEzOn76yG",
+          "qDuRKMlYmrm8trt5QyBn",
+          "qXpMhyvQqiRxWQs4qSSB",
+          "TX3LPaxmHKxFdv7VOQHJ",
+          "N2lVS1w4EtoT3dr4eOWO",
+          "FGY2WhTYpPnrIDTdsKH5",
+          "kPzsL2i3teMYv0FxEYQ6",
+          "UgBBYS2sOqTuMpoF3BR0",
+          "hpp4J3VqNfWAUOO0d1Us",
+          "nPczCjzI2devNBz1zQrb",
+          "uYXf8XasLslADfZ2MB4u",
+          "gs0tAILXbY5DNrJrsM6F",
+          "DTKMou8ccj1ZaWGBiotd",
+          "vBKc2FfBKJfcZNyEt1n6",
+          "DYkrAHD8iwork3YSUBbs",
+          "56AoDkrOh6qfVPDXZ7Pt",
+          "eR40ATw9ArzDf9h3v7t7",
+          "g6xIsTj2HwM6VR4iXFCw",
+          "lcMyyd2HUfFzxdCaC4Ta",
+          "6aDn1KB0hjpdcocrUkmq",
+          "Sq93GQT4X1lKDXsQcixO",
+          "flHkNRp1BlvT73UL6gyz",
+          "9yzdeviXkFddZ4Oz8Mok",
+          "pPdl9cQBQq4p6mRkZy2Z",
+          "zYcjlYFOd3taleS0gkk3",
+          "nzeAacJi50IvxcyDnMXa",
+          "ruirxsoakN0GWmGNIo04",
+          "TC0Zp7WVFzhA8zpTlRqV",
+          "ljo9gAlSqKOvF6D8sOsX",
+          "PPzYpIqttlTYA83688JI",
+          "8JVbfL6oEdmuxKn5DK2C",
+          "iCrDUkL56s3C8sCRl7wb",
+          "wJqPPQ618aTW29mptyoc",
+          "EiNlNiXeDU1pqqOPrYMO",
+          "4YYIPFl9wE5c4L2eu2Gb",
+          "6F5Zhi321D3Oq7v1oNT4",
+          "YXpFCvM1S3JbWEJhoskW",
+          "LG95yZDEHg6fCZdQjLqj",
+          "CeNX9CMwmxDxUF5Q2Inm",
+          "aD6riP1btT197c6dACmy",
+          "mtrellq69YZsNwzUSyXh",
+          "dHd5gvgSOzSfduK4CvEg",
+          "eVItLK1UvXctxuaRV2Oq",
+          "esy0r39YPLQjOczyOib8",
+          "Tsns2HvNFKfGiNjllgqo",
+          "1U02n4nD6AdIZ9CjF053",
+          "AeRdCCKzvd23BpJoofzx",
+          "LruHrtVF6PSyGItzMNHS",
+          "1wGbFxmAM3Fgw63G1zZJ",
+          "hqfrgApggtO1785R4Fsn",
+          "MJ0RnG71ty4LH3dvNfSd"
+        ],
+        "default": "EkK5I93UQWFDigLMpZcX"
+      },
+      "stability": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5
+      },
+      "similarity_boost": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.75
+      },
+      "style": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0
+      },
+      "speed": {
+        "type": "number",
+        "minimum": 0.7,
+        "maximum": 1.2,
+        "default": 1
+      },
+      "timestamps": {
+        "type": "boolean"
+      },
+      "previous_text": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "next_text": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "language_code": {
+        "type": "string",
+        "maxLength": 500
+      }
+    }
+  },
+  "flux-2/flex-text-to-image": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "resolution"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3"
+        ],
+        "default": "1:1"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K"
+        ],
+        "default": "1K"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "flux-2/pro-image-to-image": {
+    "required": [
+      "input_urls",
+      "prompt",
+      "aspect_ratio",
+      "resolution"
+    ],
+    "properties": {
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3",
+          "auto"
+        ],
+        "default": "1:1"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K"
+        ],
+        "default": "1K"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "flux-2/pro-text-to-image": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "resolution"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3"
+        ],
+        "default": "1:1"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K"
+        ],
+        "default": "1K"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "gemini-omni-video": {
+    "required": [
+      "prompt",
+      "duration"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 20000
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "audio_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "video_list": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "url",
+            "start",
+            "ends"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Video URL. Each source video file must be no larger than `100MB` and no longer than `30s`."
+            },
+            "start": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Start time in seconds."
+            },
+            "ends": {
+              "type": "number",
+              "minimum": 0,
+              "description": "End time in seconds. It should be greater than `start`.The difference between the end time and the start time must not exceed 10s"
+            }
+          },
+          "x-apidog-orders": [
+            "url",
+            "start",
+            "ends"
+          ]
+        }
+      },
+      "character_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "4",
+          "6",
+          "8",
+          "10"
+        ]
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16"
+        ]
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    }
+  },
+  "google/gemini-3-1-flash-tts": {
+    "required": [
+      "speakers",
+      "dialogue_turns"
+    ],
+    "properties": {
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 1
+      },
+      "scene": {
+        "type": "string",
+        "default": ""
+      },
+      "sample_context": {
+        "type": "string",
+        "default": ""
+      },
+      "speakers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "description": "Speaker identifier, e.g., \"Speaker 1\" or \"Speaker 2\";Must be \u300cSpeaker N\u300dformat"
+            },
+            "voice_name": {
+              "type": "string",
+              "description": "Voice name, e.g., \"Zephyr\", \"Fenrir\", \"Puck\"",
+              "enum": [
+                "Achernar",
+                "Achird",
+                "Algenib",
+                "Algieba",
+                "Alnilam",
+                "Aoede",
+                "Autonoe",
+                "Callirrhoe",
+                "Charon",
+                "Despina",
+                "Enceladus",
+                "Erinome",
+                "Fenrir",
+                "Gacrux",
+                "Iapetus",
+                "Kore",
+                "Laomedeia",
+                "Leda",
+                "Orus",
+                "Puck",
+                "Pulcherrima",
+                "Rasalgethi",
+                "Sadachbia",
+                "Sadaltager",
+                "Schedar",
+                "Sulafat",
+                "Umbriel",
+                "Vindemiatrix",
+                "Zephyr",
+                "Zubenelgenubi"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Achernar",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Achird",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Algenib",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Algieba",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Alnilam",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Aoede",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Autonoe",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Callirrhoe",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Charon",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Despina",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Enceladus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Erinome",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Fenrir",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Gacrux",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Iapetus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Kore",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Laomedeia",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Leda",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Orus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Puck",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Pulcherrima",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Rasalgethi",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sadachbia",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sadaltager",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Schedar",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sulafat",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Umbriel",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Vindemiatrix",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Zephyr",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Zubenelgenubi",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "audio_profile": {
+              "type": "string",
+              "description": "Audio profile description, e.g., \"A warm and soothing narrator\" or \"A stern and weary gatekeeper\""
+            },
+            "accent": {
+              "type": "string",
+              "description": "Accent, e.g., \"British (RP)\" or \"American (Gen)\"",
+              "enum": [
+                "Neutral",
+                "American (Gen)",
+                "American (Valley)",
+                "American (South)",
+                "British (RP)",
+                "British (Brixton)",
+                "Transatlantic",
+                "Australian"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Neutral",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (Gen)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (Valley)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (South)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "British (RP)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "British (Brixton)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Transatlantic",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Australian",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "style": {
+              "type": "string",
+              "description": "Emotional style, e.g., \"Gentle\" or \"Deadpan\"",
+              "enum": [
+                "Vocal Smile",
+                "Newscaster",
+                "Whisper",
+                "Empathetic",
+                "Promo/Hype",
+                "Deadpan"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Vocal Smile",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Newscaster",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Whisper",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Empathetic",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Promo/Hype",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Deadpan",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "pace": {
+              "type": "string",
+              "description": "Pace, e.g., \"Slow\" or \"Natural\"",
+              "enum": [
+                "Natural",
+                "Rapid Fire",
+                "The Drift",
+                "Staccato"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Natural",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Rapid Fire",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "The Drift",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Staccato",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            }
+          },
+          "x-apidog-orders": [
+            "speaker_id",
+            "voice_name",
+            "audio_profile",
+            "accent",
+            "style",
+            "pace"
+          ],
+          "required": [
+            "speaker_id",
+            "voice_name",
+            "accent"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      },
+      "dialogue_turns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "description": "Corresponding speaker identifier, e.g., \"Speaker 1\""
+            },
+            "text": {
+              "type": "string",
+              "description": "The text spoken by the speaker, which may contain tone tags, e.g., \"Once upon a time, in a quiet valley hidden away...\"",
+              "maxLength": 10000
+            }
+          },
+          "x-apidog-orders": [
+            "speaker_id",
+            "text"
+          ],
+          "required": [
+            "speaker_id",
+            "text"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      }
+    }
+  },
+  "google/gemini-3-8-flash-lite-tts": {
+    "required": [
+      "speakers",
+      "dialogue_turns"
+    ],
+    "properties": {
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 1
+      },
+      "scene": {
+        "type": "string",
+        "default": ""
+      },
+      "sample_context": {
+        "type": "string",
+        "default": ""
+      },
+      "speakers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "description": "Speaker identifier, e.g., \"Speaker 1\" or \"Speaker 2\";Must be \u300cSpeaker N\u300dformat"
+            },
+            "voice_name": {
+              "type": "string",
+              "description": "Voice name, e.g., \"Zephyr\", \"Fenrir\", \"Puck\"",
+              "enum": [
+                "Achernar",
+                "Achird",
+                "Algenib",
+                "Algieba",
+                "Alnilam",
+                "Aoede",
+                "Autonoe",
+                "Callirrhoe",
+                "Charon",
+                "Despina",
+                "Enceladus",
+                "Erinome",
+                "Fenrir",
+                "Gacrux",
+                "Iapetus",
+                "Kore",
+                "Laomedeia",
+                "Leda",
+                "Orus",
+                "Puck",
+                "Pulcherrima",
+                "Rasalgethi",
+                "Sadachbia",
+                "Sadaltager",
+                "Schedar",
+                "Sulafat",
+                "Umbriel",
+                "Vindemiatrix",
+                "Zephyr",
+                "Zubenelgenubi"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Achernar",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Achird",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Algenib",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Algieba",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Alnilam",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Aoede",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Autonoe",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Callirrhoe",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Charon",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Despina",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Enceladus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Erinome",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Fenrir",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Gacrux",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Iapetus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Kore",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Laomedeia",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Leda",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Orus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Puck",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Pulcherrima",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Rasalgethi",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sadachbia",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sadaltager",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Schedar",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sulafat",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Umbriel",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Vindemiatrix",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Zephyr",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Zubenelgenubi",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "audio_profile": {
+              "type": "string",
+              "description": "Audio profile description, e.g., \"A warm and soothing narrator\" or \"A stern and weary gatekeeper\""
+            },
+            "accent": {
+              "type": "string",
+              "description": "Accent, e.g., \"British (RP)\" or \"American (Gen)\"",
+              "enum": [
+                "Neutral",
+                "American (Gen)",
+                "American (Valley)",
+                "American (South)",
+                "British (RP)",
+                "British (Brixton)",
+                "Transatlantic",
+                "Australian"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Neutral",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (Gen)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (Valley)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (South)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "British (RP)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "British (Brixton)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Transatlantic",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Australian",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "style": {
+              "type": "string",
+              "description": "Emotional style, e.g., \"Gentle\" or \"Deadpan\"",
+              "enum": [
+                "Vocal Smile",
+                "Newscaster",
+                "Whisper",
+                "Empathetic",
+                "Promo/Hype",
+                "Deadpan"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Vocal Smile",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Newscaster",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Whisper",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Empathetic",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Promo/Hype",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Deadpan",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "pace": {
+              "type": "string",
+              "description": "Pace, e.g., \"Slow\" or \"Natural\"",
+              "enum": [
+                "Natural",
+                "Rapid Fire",
+                "The Drift",
+                "Staccato"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Natural",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Rapid Fire",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "The Drift",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Staccato",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            }
+          },
+          "x-apidog-orders": [
+            "speaker_id",
+            "voice_name",
+            "audio_profile",
+            "accent",
+            "style",
+            "pace"
+          ],
+          "required": [
+            "speaker_id",
+            "voice_name",
+            "accent"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      },
+      "dialogue_turns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "description": "Corresponding speaker identifier, e.g., \"Speaker 1\""
+            },
+            "text": {
+              "type": "string",
+              "description": "The text spoken by the speaker, which may contain tone tags, e.g., \"Once upon a time, in a quiet valley hidden away...\"",
+              "maxLength": 10000
+            }
+          },
+          "x-apidog-orders": [
+            "speaker_id",
+            "text"
+          ],
+          "required": [
+            "speaker_id",
+            "text"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      }
+    }
+  },
+  "google/gemini-3-8-flash-tts": {
+    "required": [
+      "speakers",
+      "dialogue_turns"
+    ],
+    "properties": {
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 1
+      },
+      "scene": {
+        "type": "string",
+        "default": ""
+      },
+      "sample_context": {
+        "type": "string",
+        "default": ""
+      },
+      "speakers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "description": "Speaker identifier, e.g., \"Speaker 1\" or \"Speaker 2\";Must be \u300cSpeaker N\u300dformat"
+            },
+            "voice_name": {
+              "type": "string",
+              "description": "Voice name, e.g., \"Zephyr\", \"Fenrir\", \"Puck\"",
+              "enum": [
+                "Achernar",
+                "Achird",
+                "Algenib",
+                "Algieba",
+                "Alnilam",
+                "Aoede",
+                "Autonoe",
+                "Callirrhoe",
+                "Charon",
+                "Despina",
+                "Enceladus",
+                "Erinome",
+                "Fenrir",
+                "Gacrux",
+                "Iapetus",
+                "Kore",
+                "Laomedeia",
+                "Leda",
+                "Orus",
+                "Puck",
+                "Pulcherrima",
+                "Rasalgethi",
+                "Sadachbia",
+                "Sadaltager",
+                "Schedar",
+                "Sulafat",
+                "Umbriel",
+                "Vindemiatrix",
+                "Zephyr",
+                "Zubenelgenubi"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Achernar",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Achird",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Algenib",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Algieba",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Alnilam",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Aoede",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Autonoe",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Callirrhoe",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Charon",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Despina",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Enceladus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Erinome",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Fenrir",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Gacrux",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Iapetus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Kore",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Laomedeia",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Leda",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Orus",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Puck",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Pulcherrima",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Rasalgethi",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sadachbia",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sadaltager",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Schedar",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Sulafat",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Umbriel",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Vindemiatrix",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Zephyr",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Zubenelgenubi",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "audio_profile": {
+              "type": "string",
+              "description": "Audio profile description, e.g., \"A warm and soothing narrator\" or \"A stern and weary gatekeeper\""
+            },
+            "accent": {
+              "type": "string",
+              "description": "Accent, e.g., \"British (RP)\" or \"American (Gen)\"",
+              "enum": [
+                "Neutral",
+                "American (Gen)",
+                "American (Valley)",
+                "American (South)",
+                "British (RP)",
+                "British (Brixton)",
+                "Transatlantic",
+                "Australian"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Neutral",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (Gen)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (Valley)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "American (South)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "British (RP)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "British (Brixton)",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Transatlantic",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Australian",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "style": {
+              "type": "string",
+              "description": "Emotional style, e.g., \"Gentle\" or \"Deadpan\"",
+              "enum": [
+                "Vocal Smile",
+                "Newscaster",
+                "Whisper",
+                "Empathetic",
+                "Promo/Hype",
+                "Deadpan"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Vocal Smile",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Newscaster",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Whisper",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Empathetic",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Promo/Hype",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Deadpan",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            },
+            "pace": {
+              "type": "string",
+              "description": "Pace, e.g., \"Slow\" or \"Natural\"",
+              "enum": [
+                "Natural",
+                "Rapid Fire",
+                "The Drift",
+                "Staccato"
+              ],
+              "x-apidog-enum": [
+                {
+                  "value": "Natural",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Rapid Fire",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "The Drift",
+                  "name": "",
+                  "description": ""
+                },
+                {
+                  "value": "Staccato",
+                  "name": "",
+                  "description": ""
+                }
+              ]
+            }
+          },
+          "x-apidog-orders": [
+            "speaker_id",
+            "voice_name",
+            "audio_profile",
+            "accent",
+            "style",
+            "pace"
+          ],
+          "required": [
+            "speaker_id",
+            "voice_name",
+            "accent"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      },
+      "dialogue_turns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "description": "Corresponding speaker identifier, e.g., \"Speaker 1\""
+            },
+            "text": {
+              "type": "string",
+              "description": "The text spoken by the speaker, which may contain tone tags, e.g., \"Once upon a time, in a quiet valley hidden away...\"",
+              "maxLength": 10000
+            }
+          },
+          "x-apidog-orders": [
+            "speaker_id",
+            "text"
+          ],
+          "required": [
+            "speaker_id",
+            "text"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      }
+    }
+  },
+  "google/gemini-omni-flash-1-1": {
+    "required": [
+      "prompt",
+      "duration"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 20000
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "first_frame_url": {
+        "type": "string"
+      },
+      "last_frame_url": {
+        "type": "string"
+      },
+      "audio_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "video_list": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "url",
+            "start",
+            "ends"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "description": "The video URL. Each video file must not exceed `100MB`, and the video duration must not exceed `30s`."
+            },
+            "start": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The start time, in seconds."
+            },
+            "ends": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The end time, in seconds. It should be greater than `start`. The difference between the end and start times must not exceed 10 seconds."
+            }
+          },
+          "x-apidog-orders": [
+            "url",
+            "start",
+            "ends"
+          ]
+        }
+      },
+      "character_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "4",
+          "6",
+          "8",
+          "10"
+        ]
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16"
+        ]
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "360p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    }
+  },
+  "nano-banana-2-lite": {
+    "required": [
+      "prompt",
+      "aspect_ratio"
+    ],
+    "properties": {
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        },
+        "default": []
+      },
+      "prompt": {
+        "type": "string",
+        "maxLength": 20000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "1:4",
+          "1:8",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:1",
+          "4:3",
+          "4:5",
+          "5:4",
+          "8:1",
+          "9:16",
+          "16:9",
+          "21:9",
+          "auto"
+        ],
+        "default": "auto"
+      }
+    }
+  },
+  "google/nano-banana-edit": {
+    "required": [
+      "prompt",
+      "image_urls"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "9:16",
+          "16:9",
+          "3:4",
+          "4:3",
+          "3:2",
+          "2:3",
+          "5:4",
+          "4:5",
+          "21:9",
+          "auto"
+        ],
+        "default": "1:1"
+      },
+      "image_size": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "9:16",
+          "16:9",
+          "3:4",
+          "4:3",
+          "3:2",
+          "2:3",
+          "5:4",
+          "4:5",
+          "21:9",
+          "auto"
+        ],
+        "default": "1:1"
+      }
+    }
+  },
+  "google/nano-banana": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "9:16",
+          "16:9",
+          "3:4",
+          "4:3",
+          "3:2",
+          "2:3",
+          "5:4",
+          "4:5",
+          "21:9",
+          "auto"
+        ],
+        "default": "1:1"
+      },
+      "image_size": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "9:16",
+          "16:9",
+          "3:4",
+          "4:3",
+          "3:2",
+          "2:3",
+          "5:4",
+          "4:5",
+          "21:9",
+          "auto"
+        ],
+        "default": "1:1"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "nano-banana-2": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 20000
+      },
+      "image_input": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "1:4",
+          "4:1",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
+          "1:8",
+          "8:1",
+          "9:16",
+          "16:9",
+          "21:9",
+          "auto"
+        ],
+        "default": "auto"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "default": "1K"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpg"
+        ],
+        "default": "jpg"
+      }
+    }
+  },
+  "nano-banana-pro": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "image_input": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
+          "9:16",
+          "16:9",
+          "21:9",
+          "auto"
+        ],
+        "default": "1:1"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "default": "1K"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpg"
+        ],
+        "default": "png"
+      }
+    }
+  },
+  "gpt-image/1.5-image-to-image": {
+    "required": [
+      "input_urls",
+      "prompt",
+      "aspect_ratio",
+      "quality"
+    ],
+    "properties": {
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "2:3",
+          "3:2"
+        ],
+        "default": "3:2"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "medium",
+          "high"
+        ],
+        "default": "medium"
+      }
+    }
+  },
+  "gpt-image/1.5-text-to-image": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "quality"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "2:3",
+          "3:2"
+        ],
+        "default": "1:1"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "medium",
+          "high"
+        ],
+        "default": "medium"
+      }
+    }
+  },
+  "gpt-image-2-5-flare-image-to-image": {
+    "required": [
+      "prompt",
+      "input_urls"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9",
+          "27:16",
+          "16:27",
+          "9:8",
+          "8:9"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ]
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "transparent",
+          "opaque",
+          "auto"
+        ]
+      }
+    }
+  },
+  "gpt-image-2-5-flare-text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9",
+          "27:16",
+          "16:27",
+          "9:8",
+          "8:9"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ]
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "transparent",
+          "opaque",
+          "auto"
+        ]
+      }
+    }
+  },
+  "gpt-image-2-5-sunburst-image-to-image": {
+    "required": [
+      "prompt",
+      "input_urls"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9",
+          "27:16",
+          "16:27",
+          "9:8",
+          "8:9"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ]
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "transparent",
+          "opaque",
+          "auto"
+        ]
+      }
+    }
+  },
+  "gpt-image-2-5-sunburst-text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9",
+          "27:16",
+          "16:27",
+          "9:8",
+          "8:9"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ]
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "transparent",
+          "opaque",
+          "auto"
+        ]
+      }
+    }
+  },
+  "gpt-image-2-image-to-image": {
+    "required": [
+      "prompt",
+      "input_urls"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "5:4",
+          "4:5",
+          "16:9",
+          "9:16",
+          "2:1",
+          "1:2",
+          "3:1",
+          "1:3",
+          "21:9",
+          "9:21"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ]
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "transparent",
+          "opaque",
+          "auto"
+        ]
+      }
+    }
+  },
+  "gpt-image-2-text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "5:4",
+          "4:5",
+          "16:9",
+          "9:16",
+          "2:1",
+          "1:2",
+          "3:1",
+          "1:3",
+          "21:9",
+          "9:21"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ]
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "transparent",
+          "opaque",
+          "auto"
+        ]
+      }
+    }
+  },
+  "grok-imagine-image-2-0/text-to-image": {
+    "required": [
+      "prompt",
+      "aspect_ratio"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "16:9",
+          "9:16"
+        ]
+      }
+    }
+  },
+  "grok-imagine-video-1-5-preview": {
+    "required": [],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 4096
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3",
+          "auto"
+        ],
+        "default": "auto"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "480p"
+      },
+      "duration": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15,
+        "default": 8
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "grok-imagine/text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "2:3",
+          "3:2",
+          "1:1",
+          "16:9",
+          "9:16"
+        ]
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      },
+      "enable_pro": {
+        "type": "boolean"
+      }
+    }
+  },
+  "grok-imagine/text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "2:3",
+          "3:2",
+          "1:1",
+          "16:9",
+          "9:16"
+        ],
+        "default": "2:3"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "fun",
+          "normal",
+          "spicy"
+        ],
+        "default": "normal"
+      },
+      "duration": {
+        "type": "number"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "480p"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "hailuo/02-text-to-video-pro": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 1500
+      },
+      "prompt_optimizer": {
+        "type": "boolean"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "hailuo/02-text-to-video-standard": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 1500
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "6",
+          "10"
+        ],
+        "default": "6"
+      },
+      "prompt_optimizer": {
+        "type": "boolean"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "happyhorse-1-1/text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 4999,
+        "default": ""
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "4:5",
+          "5:4",
+          "9:21",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "type": "number",
+        "minimum": 3,
+        "maximum": 15,
+        "default": 5
+      }
+    }
+  },
+  "happyhorse/text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "type": "integer",
+        "default": 5,
+        "minimum": 3,
+        "maximum": 15
+      },
+      "seed": {
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 2147483647
+      }
+    }
+  },
+  "ideogram/v3-text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "rendering_speed": {
+        "type": "string",
+        "enum": [
+          "TURBO",
+          "BALANCED",
+          "QUALITY"
+        ]
+      },
+      "style": {
+        "type": "string",
+        "enum": [
+          "AUTO",
+          "GENERAL",
+          "REALISTIC",
+          "DESIGN"
+        ]
+      },
+      "expand_prompt": {
+        "type": "boolean"
+      },
+      "image_size": {
+        "type": "string",
+        "enum": [
+          "square",
+          "square_hd",
+          "portrait_4_3",
+          "portrait_16_9",
+          "landscape_4_3",
+          "landscape_16_9"
+        ]
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 5000
+      }
+    }
+  },
+  "kling/ai-avatar-pro": {
+    "required": [
+      "image_url",
+      "audio_url",
+      "prompt"
+    ],
+    "properties": {
+      "image_url": {
+        "type": "string"
+      },
+      "audio_url": {
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      }
+    }
+  },
+  "kling/ai-avatar-standard": {
+    "required": [
+      "image_url",
+      "audio_url",
+      "prompt"
+    ],
+    "properties": {
+      "image_url": {
+        "type": "string"
+      },
+      "audio_url": {
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      }
+    }
+  },
+  "kling-2.6/image-to-video": {
+    "required": [
+      "prompt",
+      "image_urls",
+      "sound",
+      "duration"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "sound": {
+        "type": "boolean"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      }
+    }
+  },
+  "kling-3.0/video": {
+    "required": [
+      "prompt",
+      "sound",
+      "duration",
+      "aspect_ratio",
+      "mode",
+      "multi_shots",
+      "multi_prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "sound": {
+        "type": "boolean",
+        "default": false
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15"
+        ],
+        "default": "5"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "default": "16:9"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "std",
+          "pro",
+          "4K"
+        ],
+        "default": "pro"
+      },
+      "multi_shots": {
+        "type": "boolean",
+        "default": false
+      },
+      "multi_prompt": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "Prompt text for this shot, a maximum of 500 characters per shot. Each @element will occupy 37 characters.",
+              "examples": [
+                "a happy dog in running@element_cat"
+              ],
+              "maxLength": 500
+            },
+            "duration": {
+              "type": "integer",
+              "description": "Duration of this shot in seconds. Range: 1-12.",
+              "minimum": 1,
+              "maximum": 12,
+              "examples": [
+                3
+              ]
+            }
+          },
+          "required": [
+            "prompt",
+            "duration"
+          ],
+          "x-apidog-orders": [
+            "prompt",
+            "duration"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      },
+      "kling_elements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Element name, used in prompt with @ prefix (e.g., @element_dog)",
+              "examples": [
+                "element_dog"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "description": "Element description",
+              "examples": [
+                "dog"
+              ]
+            },
+            "element_input_urls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              },
+              "description": "Image URLs for the element. 2-4 URLs required. Accepted formats: JPG, PNG. Maximum file size: 10MB per image.",
+              "examples": [
+                [
+                  "https://tempfileb.aiquickdraw.com/kieai/market/1770361808044_4RfUUJrI.jpeg",
+                  "https://tempfileb.aiquickdraw.com/kieai/market/1770361848336_ABQqRHBi.png"
+                ]
+              ]
+            },
+            "element_input_audio_urls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              },
+              "description": "Optional. List of audio material URLs for characters. The audio duration must be between 5 and 30 seconds."
+            },
+            "start_time": {
+              "type": "integer",
+              "description": "Start time for video character material capture (in milliseconds). Only effective when uploading videos through element_input_urls. If not uploaded, it defaults to 0."
+            },
+            "end_time": {
+              "type": "integer",
+              "description": "End time for video character material capture (in milliseconds). Only effective when uploading videos through element_input_urls. Must be greater than start_time, and the difference between end_time and start_time must be within 3000 to 8000 milliseconds."
+            }
+          },
+          "required": [
+            "name",
+            "description",
+            "element_input_urls"
+          ],
+          "x-apidog-orders": [
+            "name",
+            "description",
+            "element_input_urls",
+            "element_input_audio_urls",
+            "start_time",
+            "end_time"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      }
+    }
+  },
+  "kling-3.0/motion-control": {
+    "required": [
+      "input_urls",
+      "video_urls"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "video_urls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "mode": {
+        "type": "string"
+      },
+      "character_orientation": {
+        "type": "string"
+      },
+      "background_source": {
+        "type": "string"
+      }
+    }
+  },
+  "kling-2.6/motion-control": {
+    "required": [
+      "input_urls",
+      "video_urls",
+      "character_orientation",
+      "mode"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 2500
+      },
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "video_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "character_orientation": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video"
+        ],
+        "default": "video"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      }
+    }
+  },
+  "kling-2.6/text-to-video": {
+    "required": [
+      "prompt",
+      "sound",
+      "aspect_ratio",
+      "duration"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "sound": {
+        "type": "boolean"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "16:9",
+          "9:16"
+        ],
+        "default": "1:1"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      }
+    }
+  },
+  "kling/v2-1-master-image-to-video": {
+    "required": [
+      "prompt",
+      "image_url"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 2500
+      },
+      "image_url": {
+        "type": "string"
+      },
+      "tail_image_url": {
+        "type": "string"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "cfg_scale": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5
+      }
+    }
+  },
+  "kling/v2-1-master-text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "default": "16:9"
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "cfg_scale": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5
+      }
+    }
+  },
+  "kling/v2-1-pro": {
+    "required": [
+      "prompt",
+      "image_url"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "image_url": {
+        "type": "string"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "cfg_scale": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5
+      },
+      "tail_image_url": {
+        "type": "string"
+      }
+    }
+  },
+  "kling/v2-1-standard": {
+    "required": [
+      "prompt",
+      "image_url"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "image_url": {
+        "type": "string"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "cfg_scale": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5
+      }
+    }
+  },
+  "kling/v2-5-turbo-text-to-video-pro": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 2500
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ],
+        "default": "5"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "default": "16:9"
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 2500
+      },
+      "cfg_scale": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5
+      }
+    }
+  },
+  "kling-3.0-omni/image-to-video": {
+    "required": [],
+    "properties": {}
+  },
+  "kling-3.0-omni/reference-to-video": {
+    "required": [],
+    "properties": {}
+  },
+  "kling-3.0-omni/text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 3072
+      },
+      "customize_multi_shots": {
+        "type": "boolean",
+        "default": true
+      },
+      "prefer_multi_shots": {
+        "type": "boolean"
+      },
+      "multi_prompt": {
+        "type": "array",
+        "default": [],
+        "items": {
+          "type": "object",
+          "required": [
+            "prompt",
+            "duration"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "Video description for the current shot. Maximum length: 512 characters.",
+              "minLength": 1,
+              "maxLength": 512,
+              "examples": [
+                "A wide shot of the fox entering the snowy forest."
+              ]
+            },
+            "duration": {
+              "type": "integer",
+              "description": "Duration of the current shot in seconds. The supported range is 1 to 15 seconds.",
+              "minimum": 1,
+              "maximum": 15,
+              "examples": [
+                2
+              ]
+            }
+          },
+          "x-apidog-orders": [
+            "prompt",
+            "duration"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      },
+      "elements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "description",
+            "element_input_urls"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Subject name. It must be unique within the same request and can be referenced in the `prompt` field using `@name`.",
+              "minLength": 1,
+              "examples": [
+                "element_dog"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "description": "Text description of the subject asset.",
+              "minLength": 1,
+              "examples": [
+                "A happy golden retriever"
+              ]
+            },
+            "element_input_urls": {
+              "type": "array",
+              "description": "List of image URLs for a multi-image subject (provide 2 to 4 images), or a video URL for a video character subject (provide exactly 1 video). Images and videos cannot be mixed. HTTP, HTTPS, and OSS URLs are supported.",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^(https?|oss)://"
+              },
+              "examples": [
+                [
+                  "https://example.com/dog-front.png",
+                  "https://example.com/dog-side.png"
+                ]
+              ]
+            },
+            "element_input_audio_urls": {
+              "type": "array",
+              "description": "Optional list of subject audio asset URLs. HTTP, HTTPS, and OSS URLs are supported.",
+              "default": [],
+              "items": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^(https?|oss)://"
+              },
+              "examples": [
+                []
+              ]
+            }
+          },
+          "x-apidog-orders": [
+            "name",
+            "description",
+            "element_input_urls",
+            "element_input_audio_urls"
+          ],
+          "x-apidog-ignore-properties": []
+        },
+        "default": []
+      },
+      "audio": {
+        "type": "boolean",
+        "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "type": "integer",
+        "enum": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "default": 5,
+        "minimum": 3,
+        "maximum": 15
+      }
+    }
+  },
+  "kling-3.0-omni/transformation": {
+    "required": [],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 3072
+      },
+      "video_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^(https?|oss)://"
+        }
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^(https?|oss)://"
+        }
+      },
+      "duration": {
+        "type": "string"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "auto"
+        ],
+        "default": "16:9"
+      },
+      "audio": {
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "elements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "description",
+            "element_input_urls"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Subject name. It must be unique within the same request and can be referenced in the `prompt` field using `@name`.",
+              "minLength": 1,
+              "examples": [
+                "element_dog"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "description": "Text description of the subject asset.",
+              "minLength": 1,
+              "examples": [
+                "A happy golden retriever"
+              ]
+            },
+            "element_input_urls": {
+              "type": "array",
+              "description": "List of image URLs for a multi-image subject (provide 2 to 4 images), or a video URL for a video character subject (provide exactly 1 video). Images and videos cannot be mixed. HTTP, HTTPS, and OSS URLs are supported.",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^(https?|oss)://"
+              },
+              "examples": [
+                [
+                  "https://example.com/dog-front.png",
+                  "https://example.com/dog-side.png"
+                ]
+              ]
+            },
+            "element_input_audio_urls": {
+              "type": "array",
+              "description": "Optional list of subject audio asset URLs. HTTP, HTTPS, and OSS URLs are supported.",
+              "default": [],
+              "items": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^(https?|oss)://"
+              },
+              "examples": [
+                []
+              ]
+            }
+          },
+          "x-apidog-orders": [
+            "name",
+            "description",
+            "element_input_urls",
+            "element_input_audio_urls"
+          ],
+          "x-apidog-ignore-properties": []
+        },
+        "default": []
+      }
+    }
+  },
+  "kling/v3-turbo-image-to-video": {
+    "required": [
+      "prompt",
+      "image_urls",
+      "duration",
+      "resolution"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 2500
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "duration": {
+        "type": "string",
+        "default": "5"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      }
+    }
+  },
+  "kling/v3-turbo-text-to-video": {
+    "required": [
+      "prompt",
+      "duration",
+      "aspect_ratio",
+      "resolution"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 2500
+      },
+      "duration": {
+        "type": "string",
+        "default": "5"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "9:16",
+          "16:9"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      }
+    }
+  },
+  "minimax-h3/text-to-video": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "duration"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 7000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ]
+      },
+      "duration": {
+        "type": "integer",
+        "enum": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "default": 6,
+        "minimum": 4,
+        "maximum": 15
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "768P",
+          "2K"
+        ],
+        "default": "2K"
+      }
+    }
+  },
+  "pixverse-v6/text-to-video": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "quality",
+      "duration"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 5000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "2:3",
+          "3:2",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "360p",
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15,
+        "default": 5
+      },
+      "generate_audio_switch": {
+        "type": "boolean",
+        "default": false
+      },
+      "generate_multi_clip_switch": {
+        "type": "boolean",
+        "default": false
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+      }
+    }
+  },
+  "qwen2-1/text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "16:9",
+          "9:16",
+          "21:9",
+          "9:21"
+        ],
+        "default": "1:1"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K"
+        ],
+        "default": "1K"
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "opaque",
+          "transparent"
+        ],
+        "default": "opaque"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "webp",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "enhance_prompt": {
+        "type": "boolean",
+        "default": true
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "qwen2/image-edit": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 800
+      },
+      "image_size": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "3:4",
+          "4:3",
+          "9:16",
+          "16:9"
+        ],
+        "default": "16:9"
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "jpeg",
+          "png"
+        ],
+        "default": "png"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "qwen3/pro-text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 5000
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K"
+        ]
+      },
+      "image_size": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "prompt_extend": {
+        "type": "boolean",
+        "default": true
+      },
+      "nsfw_checker": {
+        "type": "boolean",
+        "default": false
+      },
+      "negative_prompt": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 5000
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "default": 1
+      }
+    }
+  },
+  "qwen3/text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 5000
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K"
+        ]
+      },
+      "image_size": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "prompt_extend": {
+        "type": "boolean",
+        "default": true
+      },
+      "nsfw_checker": {
+        "type": "boolean",
+        "default": false
+      },
+      "negative_prompt": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 5000
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "default": 1
+      }
+    }
+  },
+  "qwen/text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "image_size": {
+        "type": "string",
+        "enum": [
+          "square",
+          "square_hd",
+          "portrait_4_3",
+          "portrait_16_9",
+          "landscape_4_3",
+          "landscape_16_9"
+        ],
+        "default": "square_hd"
+      },
+      "num_inference_steps": {
+        "type": "number",
+        "minimum": 2,
+        "maximum": 250,
+        "default": 30
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "guidance_scale": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 20,
+        "default": 2.5
+      },
+      "enable_safety_checker": {
+        "type": "boolean"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "acceleration": {
+        "type": "string",
+        "enum": [
+          "none",
+          "regular",
+          "high"
+        ],
+        "default": "none"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "seedream/4.5-text-to-image": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "quality"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 3000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "2:3",
+          "3:2",
+          "21:9"
+        ],
+        "default": "1:1"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "high"
+        ],
+        "default": "basic"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "seedream/5-lite-text-to-image": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "quality"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 3000,
+        "minLength": 3
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "2:3",
+          "3:2",
+          "21:9"
+        ],
+        "default": "1:1"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "high",
+          "ultra"
+        ],
+        "default": "basic"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "seedream/5-pro-image-to-image": {
+    "required": [
+      "prompt",
+      "image_urls",
+      "aspect_ratio",
+      "quality"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000,
+        "minLength": 3
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "2:3",
+          "3:2",
+          "21:9"
+        ],
+        "default": "1:1"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "high"
+        ],
+        "default": "basic"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "seedream/5-pro-text-to-image": {
+    "required": [
+      "prompt",
+      "aspect_ratio",
+      "quality"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000,
+        "minLength": 3
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "2:3",
+          "3:2",
+          "21:9"
+        ],
+        "default": "1:1"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "high"
+        ],
+        "default": "basic"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "default": "png"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "bytedance/seedream-v4-text-to-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "image_size": {
+        "type": "string",
+        "enum": [
+          "square",
+          "square_hd",
+          "portrait_4_3",
+          "portrait_3_2",
+          "portrait_16_9",
+          "landscape_4_3",
+          "landscape_3_2",
+          "landscape_16_9",
+          "landscape_21_9"
+        ],
+        "default": "square_hd"
+      },
+      "image_resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "default": "1K"
+      },
+      "max_images": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 6,
+        "default": 1
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/2-2-a14b-text-to-video-turbo": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16"
+        ],
+        "default": "16:9"
+      },
+      "enable_prompt_expansion": {
+        "type": "boolean"
+      },
+      "seed": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "default": 0
+      },
+      "acceleration": {
+        "type": "string",
+        "enum": [
+          "none",
+          "regular"
+        ],
+        "default": "none"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/2-5-text-to-video": {
+    "required": [
+      "prompt",
+      "duration"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 800
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10"
+        ]
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ]
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "enable_prompt_expansion": {
+        "type": "boolean"
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/2-6-text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "5",
+          "10",
+          "15"
+        ],
+        "default": "5"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "multi_shots": {
+        "type": "boolean",
+        "default": false
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/2-7-image-pro": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "16:9",
+          "4:3",
+          "21:9",
+          "3:4",
+          "9:16",
+          "8:1",
+          "1:8"
+        ]
+      },
+      "enable_sequential": {
+        "type": "boolean",
+        "default": false
+      },
+      "n": {
+        "type": "integer"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "default": "2K"
+      },
+      "thinking_mode": {
+        "type": "boolean",
+        "default": false
+      },
+      "color_palette": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "hex": {
+              "type": "string",
+              "description": "HEX color value.",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "examples": [
+                "#C2D1E6"
+              ]
+            },
+            "ratio": {
+              "type": "string",
+              "description": "Color proportion, format must be xx.xx%.",
+              "pattern": "^\\d{1,3}\\.\\d{2}%$",
+              "examples": [
+                "23.51%"
+              ]
+            }
+          },
+          "required": [
+            "hex",
+            "ratio"
+          ],
+          "x-apidog-orders": [
+            "hex",
+            "ratio"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      },
+      "bbox_list": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "watermark": {
+        "type": "boolean",
+        "default": false
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "default": 0
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/2-7-image-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "first_frame_url": {
+        "type": "string"
+      },
+      "last_frame_url": {
+        "type": "string"
+      },
+      "first_clip_url": {
+        "type": "string"
+      },
+      "driving_audio_url": {
+        "type": "string"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "duration": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 15,
+        "default": 5
+      },
+      "prompt_extend": {
+        "type": "boolean",
+        "default": true
+      },
+      "watermark": {
+        "type": "boolean",
+        "default": false
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/2-7-image": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "input_urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "16:9",
+          "4:3",
+          "21:9",
+          "3:4",
+          "9:16",
+          "8:1",
+          "1:8"
+        ]
+      },
+      "enable_sequential": {
+        "type": "boolean",
+        "default": false
+      },
+      "n": {
+        "type": "integer"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "default": "2K"
+      },
+      "thinking_mode": {
+        "type": "boolean",
+        "default": false
+      },
+      "color_palette": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "hex": {
+              "type": "string",
+              "description": "HEX color value.",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "examples": [
+                "#C2D1E6"
+              ]
+            },
+            "ratio": {
+              "type": "string",
+              "description": "Color proportion, format must be xx.xx%.",
+              "pattern": "^\\d{1,3}\\.\\d{2}%$",
+              "examples": [
+                "23.51%"
+              ]
+            }
+          },
+          "required": [
+            "hex",
+            "ratio"
+          ],
+          "x-apidog-orders": [
+            "hex",
+            "ratio"
+          ],
+          "x-apidog-ignore-properties": []
+        }
+      },
+      "bbox_list": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "watermark": {
+        "type": "boolean",
+        "default": false
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "default": 0
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/2-7-text-to-video": {
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "negative_prompt": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "audio_url": {
+        "type": "string"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 15,
+        "default": 5
+      },
+      "prompt_extend": {
+        "type": "boolean",
+        "default": true
+      },
+      "watermark": {
+        "type": "boolean",
+        "default": false
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/3-0-video-prime": {
+    "required": [],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 20000
+      },
+      "first_frame_url": {
+        "type": "object"
+      },
+      "last_frame_url": {
+        "type": "object"
+      },
+      "reference_image_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video or first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "reference_video_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video or first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "reference_audio_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video or first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "reference_file_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video or first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "reference_link_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video or first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480P",
+          "720P",
+          "1080P"
+        ],
+        "default": "1080P"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "adaptive",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "duration": {
+        "type": "integer",
+        "default": 5
+      },
+      "audio": {
+        "type": "boolean",
+        "default": true
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "wan/3-0-video": {
+    "required": [],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 20000
+      },
+      "first_frame_url": {
+        "type": "object"
+      },
+      "last_frame_url": {
+        "type": "object"
+      },
+      "reference_image_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video / first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "reference_video_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video / first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "reference_audio_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video / first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "reference_file_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video / first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "reference_link_urls": {
+        "type": "array",
+        "items": {
+          "description": "URL of the first-frame image. Up to 1 image, used strictly as the first frame of the video. Used for first-frame-to-video / first-and-last-frame-to-video generation. Cannot be provided together with `reference_*_urls`.\nFormats: JPEG/JPG, PNG (transparency not supported), BMP, WEBP; each side [240, 8000] px; aspect ratio \u2264 8:1; \u2264 20MB.",
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480P",
+          "720P",
+          "1080P"
+        ],
+        "default": "1080P"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "adaptive",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "duration": {
+        "type": "integer",
+        "default": 5
+      },
+      "audio": {
+        "type": "boolean",
+        "default": true
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  },
+  "z-image": {
+    "required": [
+      "prompt",
+      "aspect_ratio"
+    ],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16"
+        ],
+        "default": "1:1"
+      },
+      "nsfw_checker": {
+        "type": "boolean"
+      }
+    }
+  }
+}

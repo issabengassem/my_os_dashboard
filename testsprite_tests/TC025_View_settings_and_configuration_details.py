@@ -1,5 +1,4 @@
 import asyncio
-import re
 from playwright import async_api
 from playwright.async_api import expect
 
@@ -9,93 +8,37 @@ async def run_test():
     context = None
 
     try:
-        # Start a Playwright session in asynchronous mode
         pw = await async_api.async_playwright().start()
-
-        # Launch a Chromium browser in headless mode with custom arguments
         browser = await pw.chromium.launch(
             headless=True,
-            args=[
-                "--window-size=1280,720",
-                "--disable-dev-shm-usage",
-                "--ipc=host",
-                "--single-process"
-            ],
+            args=["--window-size=1280,720"],
         )
 
-        # Create a new browser context (like an incognito window)
         context = await browser.new_context()
-        # Wider default timeout to match the agent's DOM-stability budget;
-        # auto-waiting Playwright APIs (expect, locator.wait_for) inherit this.
         context.set_default_timeout(15000)
 
-        # Open a new page in the browser context
         page = await context.new_page()
-
-        # Interact with the page elements to simulate user flow
-        # -> navigate
         await page.goto("http://localhost:3000/")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
             pass
         
-        # -> Click the 'Settings' button in the left sidebar to open the Settings panel.
-        # ⚙ Settings button
-        elem = page.get_by_role("button", name="⚙ Settings")
+        # Open Settings modal
+        elem = page.locator("button[onclick='openSettings()']")
         await elem.click(timeout=10000)
         
-        # -> Click the 'CLOSE' button in the Settings panel to close the modal.
-        # CLOSE button
-        elem = page.get_by_role("button", name="CLOSE")
-        await elem.click(timeout=10000)
+        # Assert modal is visible
+        modal = page.locator("#settingsModal")
+        await expect(modal).to_be_visible(timeout=10000)
         
-        # -> Click the 'Settings' button in the left sidebar to open the Settings panel.
-        # ⚙ Settings button
-        elem = page.get_by_role("button", name="⚙ Settings")
-        await elem.click(timeout=10000)
+        # Close modal
+        close_btn = modal.get_by_role("button", name="CLOSE")
+        await close_btn.click(timeout=10000)
         
-        # -> Click the 'CLOSE' button in the Settings panel to close the modal.
-        # CLOSE button
-        elem = page.get_by_role("button", name="CLOSE")
-        await elem.click(timeout=10000)
-        
-        # -> Click the 'Settings' button in the left sidebar to open the Settings panel.
-        # ⚙ Settings button
-        elem = page.get_by_role("button", name="⚙ Settings")
-        await elem.click(timeout=10000)
-        
-        # -> Click the 'CLOSE' button in the Settings panel to close the modal.
-        # CLOSE button
-        elem = page.get_by_role("button", name="CLOSE")
-        await elem.click(timeout=10000)
-        
-        # -> Click the 'Settings' button in the left sidebar to open the Settings panel.
-        # ⚙ Settings button
-        elem = page.get_by_role("button", name="⚙ Settings")
-        await elem.click(timeout=10000)
-        
-        # -> Click the 'CLOSE' button in the Settings panel to close the modal.
-        # CLOSE button
-        elem = page.get_by_role("button", name="CLOSE")
-        await elem.click(timeout=10000)
-        
-        # -> Click the 'Settings' button in the left sidebar to open the Settings panel so the host, bind address, and token status can be verified.
-        # ⚙ Settings button
-        elem = page.get_by_role("button", name="⚙ Settings")
-        await elem.click(timeout=10000)
-        
-        # -> Click the 'CLOSE' button in the Settings panel to close the modal.
-        # CLOSE button
-        elem = page.get_by_role("button", name="CLOSE")
-        await elem.click(timeout=10000)
-        
-        # --> Assertions to verify final state
-        current_url = await page.evaluate("() => window.location.href")
-        # Assert-outcome: passed
-        # Assert: page loaded with a URL (final outcome verified by the AI judge during the run)
-        assert current_url, 'Page should have loaded with a URL'
-        await asyncio.sleep(5)
+        # Assert modal is hidden
+        await expect(modal).to_be_hidden(timeout=10000)
+        await asyncio.sleep(2)
 
     finally:
         if context:
@@ -106,4 +49,3 @@ async def run_test():
             await pw.stop()
 
 asyncio.run(run_test())
-    

@@ -1,0 +1,2779 @@
+{
+  "tabs": [
+    {
+      "tab": "home",
+      "visible": true
+    },
+    {
+      "tab": "websites",
+      "visible": true
+    },
+    {
+      "tab": "design",
+      "visible": true
+    },
+    {
+      "tab": "skills",
+      "visible": true
+    },
+    {
+      "tab": "memory",
+      "visible": true
+    },
+    {
+      "tab": "brain",
+      "visible": true
+    },
+    {
+      "tab": "activity",
+      "visible": true
+    },
+    {
+      "tab": "chats",
+      "visible": true
+    },
+    {
+      "tab": "cron",
+      "visible": true
+    },
+    {
+      "tab": "workflows",
+      "visible": true
+    },
+    {
+      "tab": "terminal",
+      "visible": true
+    }
+  ],
+  "errors": [
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ],
+  "http_errors": [
+    {
+      "status": 502,
+      "url": "http://127.0.0.1:3005/api/chats"
+    },
+    {
+      "status": 502,
+      "url": "http://127.0.0.1:3005/api/memory"
+    },
+    {
+      "status": 502,
+      "url": "http://127.0.0.1:3005/api/cron"
+    },
+    {
+      "status": 502,
+      "url": "http://127.0.0.1:3005/api/n8n/workflows"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "TODAY",
+      "onclick": "setRange(1)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "7 DAYS",
+      "onclick": "setRange(7)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "28 DAYS",
+      "onclick": "setRange(28)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udd04 SYNC",
+      "onclick": "event.stopPropagation(); rebuildSecondBrainAction(this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 CALCULATE",
+      "onclick": "spinBtn(this,()=>loadCosts(true))",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 REFRESH",
+      "onclick": "spinBtn(this,loadStats)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 CHECK VPS",
+      "onclick": "spinBtn(this,checkVps)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u25eb HERMES VPS \u00b7 SSH \u25cf",
+      "onclick": "connPing()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u25eb OPENROUTER \u2713 \u25cf",
+      "onclick": "connPing()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u25eb GOOGLE AI STUDIO \u2713 \u25cf",
+      "onclick": "connPing()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "wAiDockBtn",
+      "text": "\u21cb\nDock on Left",
+      "onclick": "toggleAiAssistantDock()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26f6\nFull screen",
+      "onclick": "toggleWebsiteFullscreen()",
+      "href": null
+    },
+    {
+      "tag": "SELECT",
+      "id": "wSiteSelect",
+      "text": "ISSA+AI\nTuiglo Store",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Website",
+      "onclick": "switchWebsiteTab('website')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Design",
+      "onclick": "switchWebsiteTab('design')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Graphics",
+      "onclick": "switchWebsiteTab('graphics')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Copy",
+      "onclick": "switchWebsiteTab('copy')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1\nAI Assistant",
+      "onclick": "switchWebsiteTab('ai')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "wGitDeployBtn",
+      "text": "\n                \ud83d\ude80 Deploy Netlify\n              ",
+      "onclick": "triggerGitDeploy()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Edit page\n\u2197",
+      "onclick": "openLiveSiteTab()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "btnDeviceDesktop",
+      "text": "\ud83d\udcbb\nDesktop",
+      "onclick": "switchDevice('desktop')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "btnDeviceTablet",
+      "text": "\ud83d\udcf1\nTablet",
+      "onclick": "switchDevice('tablet')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "btnDeviceMobile",
+      "text": "\ud83d\udcf1\nMobile",
+      "onclick": "switchDevice('mobile')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "btnTuigloSrcLocal",
+      "text": "\n                     Local 3002\n                  ",
+      "onclick": "setTuigloSource('local')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "btnTuigloSrcNetlify",
+      "text": "\n                    \u2601 Netlify\n                  ",
+      "onclick": "setTuigloSource('netlify')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "btnTuigloSrcEditor",
+      "text": "\n                    \u270e Editor\n                  ",
+      "onclick": "setTuigloSource('editor')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "wEditModeBtn",
+      "text": "EDIT MODE: CLICK ANY TEXT",
+      "onclick": "toggleCanvasEditMode()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udd04",
+      "onclick": "refreshPreviewIframe()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udd0d 100%",
+      "onclick": "resetPreviewZoom()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Unsaved preview",
+      "onclick": "previewChanges(true)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View saved",
+      "onclick": "viewSavedVersion()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Discard",
+      "onclick": "discardChanges()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2715",
+      "onclick": "toast('Panel can be resized or collapsed')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "subtabBtn-text",
+      "text": "Page text",
+      "onclick": "switchCopySubTab('text')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "subtabBtn-products",
+      "text": "\n                    \ud83d\udce6 Products 10\n                  ",
+      "onclick": "switchCopySubTab('products')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "subtabBtn-slop",
+      "text": "\ud83d\udc7e\nSlopMonster",
+      "onclick": "switchCopySubTab('slop')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "subtabBtn-seo",
+      "text": "SEO",
+      "onclick": "switchCopySubTab('seo')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udd04 Refresh",
+      "onclick": "refreshTuigloProducts()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-hero-line1",
+      "text": "inp hero line1",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-hero-line2",
+      "text": "inp hero line2",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-hero-line3",
+      "text": "inp hero line3",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "inp-hero-subtext",
+      "text": "inp hero subtext",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2197 Show on page",
+      "onclick": "scrollToPreviewSection('hero')",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-about-headline",
+      "text": "inp about headline",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "inp-about-body",
+      "text": "inp about body",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-about-founder",
+      "text": "inp about founder",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \u2197 Show on page\n                      ",
+      "onclick": "scrollToPreviewSection('about')",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-work-item1-badge",
+      "text": "inp work item1 badge",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-work-item1-title",
+      "text": "inp work item1 title",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-work-item2-badge",
+      "text": "inp work item2 badge",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-work-item2-title",
+      "text": "inp work item2 title",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-work-item3-badge",
+      "text": "inp work item3 badge",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-work-item3-title",
+      "text": "inp work item3 title",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \u2197 Show on page\n                      ",
+      "onclick": "scrollToPreviewSection('work')",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-method-step1",
+      "text": "inp method step1",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-method-step2",
+      "text": "inp method step2",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-method-step3",
+      "text": "inp method step3",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-method-step4",
+      "text": "inp method step4",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \u2197 Show on page\n                      ",
+      "onclick": "scrollToPreviewSection('method')",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-footer-headline",
+      "text": "inp footer headline",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-footer-email",
+      "text": "inp footer email",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-footer-copyright",
+      "text": "inp footer copyright",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "wAiCopyPrompt",
+      "text": "e.g. Make hero punchier for VC investors...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Refine \u26a1",
+      "onclick": "aiRefineCopy()",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "github \u2197",
+      "onclick": null,
+      "href": "https://github.com/ItsssssJack/SlopMonster"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        Scan Now \ud83d\udd0d\n                      ",
+      "onclick": "triggerSlopScan()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        >_ View deslop.py Terminal Output\n                      ",
+      "onclick": "toggleSlopTerminal()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \u26a1 De-Slop All Copy\n                      ",
+      "onclick": "deSlopAllCopy()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \u2713 Apply Cleanse to Website\n                      ",
+      "onclick": "applySlopRewrite()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-seo-title",
+      "text": "inp seo title",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "inp-seo-desc",
+      "text": "inp seo desc",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "inp-seo-ogimage",
+      "text": "inp seo ogimage",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Preview changes",
+      "onclick": "previewChanges(true)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Save changes",
+      "onclick": "saveWebsiteChanges()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \u2191 Replace\n            ",
+      "onclick": "openAssetModal('hero-orb', 'replace')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \ud83e\ude84 Regenerate\n            ",
+      "onclick": "openAssetModal('hero-orb', 'regenerate')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \u2191 Replace\n            ",
+      "onclick": "openAssetModal('issa-bengassem', 'replace')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \ud83e\ude84 Regenerate\n            ",
+      "onclick": "openAssetModal('issa-bengassem', 'regenerate')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \u2191 Replace\n            ",
+      "onclick": "openAssetModal('cursor-frame', 'replace')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \ud83e\ude84 Regenerate\n            ",
+      "onclick": "openAssetModal('cursor-frame', 'regenerate')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \u2191 Replace\n            ",
+      "onclick": "openAssetModal('claude-sculpture', 'replace')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \ud83e\ude84 Regenerate\n            ",
+      "onclick": "openAssetModal('claude-sculpture', 'regenerate')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \u2191 Replace\n            ",
+      "onclick": "openAssetModal('figma-device', 'replace')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n              \ud83e\ude84 Regenerate\n            ",
+      "onclick": "openAssetModal('figma-device', 'regenerate')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Preview changes",
+      "onclick": "previewChanges(true)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Save changes",
+      "onclick": "saveWebsiteChanges()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \n                          \n                          \n          ",
+      "onclick": "applyThemePreset('midnight')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \n                          \n                          \n          ",
+      "onclick": "applyThemePreset('cyberpunk')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \n                          \n                          \n          ",
+      "onclick": "applyThemePreset('luxe')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \n                          \n                          \n          ",
+      "onclick": "applyThemePreset('matrix')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \n                          Syne\n                          + Inter",
+      "onclick": "applyTypography('Syne', 'Inter')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \n                          Space Grotesk\n                        ",
+      "onclick": "applyTypography('Space Grotesk', 'JetBrains Mono')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                        \n                          Outfit\n                          + Int",
+      "onclick": "applyTypography('Outfit', 'Inter')",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "text": "Input",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "text": "Input",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Pill Shape",
+      "onclick": "updateUiToken('buttonStyle', 'pill')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Rounded 8px",
+      "onclick": "updateUiToken('buttonStyle', 'rounded')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Sharp 0px",
+      "onclick": "updateUiToken('buttonStyle', 'sharp')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Preview changes",
+      "onclick": "previewChanges(true)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Save changes",
+      "onclick": "saveWebsiteChanges()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "+ NEW SITE",
+      "onclick": "openNewSiteModal()",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2197 live",
+      "onclick": null,
+      "href": "https://tuiglo.netlify.app/"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "SWITCH",
+      "onclick": "onSiteSelectChange('tuiglo-store')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                      \ud83d\udce5 Download Standalone Site\n                    ",
+      "onclick": "exportStandaloneSite()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Clear",
+      "onclick": "clearAiChatHistory()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "wAiClearTargetBtn",
+      "text": "\u2715",
+      "onclick": "clearSelectedElement()",
+      "href": null
+    },
+    {
+      "tag": "SELECT",
+      "id": "wAiModelSelect",
+      "text": "Gemini 2.5 Flash\nClaude Sonnet 5\nGPT-4.1\nDeepSeek V4.1",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 Shorter",
+      "onclick": "sendAiQuickPrompt('Make this text shorter and more punchy')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfaf High Converting",
+      "onclick": "sendAiQuickPrompt('Rewrite to be more catchy and high-converting')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2728 Polish Tone",
+      "onclick": "sendAiQuickPrompt('Make the tone more authentic and elegant')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddbc New Hero Media",
+      "onclick": "sendAiQuickPrompt('Generate a new modern hero image for this store using Kie.ai')",
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "wAiInput",
+      "text": "Ask AI to change anything (e.g. 'make hero eyebrow shorter', 'change hero image to sleek b",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "wAiSendBtn",
+      "text": "\u2794",
+      "onclick": "sendAiAssistMessage()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Undo",
+      "onclick": "undoLastAiChange()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "01\nCreate",
+      "onclick": "switchDesignTab('create')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "02\nLibrary",
+      "onclick": "switchDesignTab('library')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "03\nInsights",
+      "onclick": "switchDesignTab('insights')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "04\nStudio",
+      "onclick": "switchDesignTab('studio')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Connections & API Keys",
+      "onclick": "openConnectionsModal()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Toggle Fullscreen",
+      "onclick": "toggleDesignFullscreen()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dOpenStudioBtn",
+      "text": "\n                    \ud83c\udfa8 Open in Studio\n                  ",
+      "onclick": "openCurrentInStudio()",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "dDownloadBtn",
+      "text": "\n                    \u2b07 Download\n                  ",
+      "onclick": null,
+      "href": "#"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dSendToSiteBtn",
+      "text": "\n                    \ud83c\udf10 Use in Website OS\n                  ",
+      "onclick": "sendGeneratedToSite()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dProvBtn-higgsfield",
+      "text": "Higgsfield",
+      "onclick": "setDesignProvider('higgsfield')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dProvBtn-kie",
+      "text": "\u26a1\nKie.ai",
+      "onclick": "setDesignProvider('kie')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dCustomModelTrigger",
+      "text": "\u2726\nMarketing Studio Image\nMax-discount \u00b7 $0.0129",
+      "onclick": "toggleDesignModelMenu()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                  \n                    \n                      Marketing Studio Image\n    ",
+      "onclick": "selectDesignModel('higgsfield-ai/marketing-studio', 'Marketing Studio Image', 'Max-discount \u00b7 $0.0129', '1.5 credits')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                  \n                    \n                      SOUL V2 Photoreal\n         ",
+      "onclick": "selectDesignModel('higgsfield-ai/soul/v2', 'SOUL V2 Photoreal', 'Hyper-Realistic', '1.5 credits')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                  \n                    \n                      SOUL Cinema Still\n         ",
+      "onclick": "selectDesignModel('higgsfield-ai/soul-cinema', 'SOUL Cinema Still', 'Film Lighting', '2.0 credits')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                  \n                    \n                      Higgsfield Portrait Pro\n   ",
+      "onclick": "selectDesignModel('higgsfield-ai/portrait-pro', 'Higgsfield Portrait Pro', 'Studio Glamour', '1.8 credits')",
+      "href": null
+    },
+    {
+      "tag": "SELECT",
+      "id": "dModelSelect",
+      "text": "\n        \n          \n            \n              Marketing Studio Image (Max-discount \u00b7 $0.",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udce6\nStore Photo",
+      "onclick": "attachTuigloProductRef()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "dRefFileInput",
+      "text": "",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dModeStill",
+      "text": "Still",
+      "onclick": "setDesignMode('still')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dModeVideo",
+      "text": "Video",
+      "onclick": "setDesignMode('video')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\n                    \u2715 Remove\n                  ",
+      "onclick": "clearReferenceImage()",
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "dPromptInput",
+      "text": "Describe the image or video you want to create (e.g. 'Cinematic product photoshoot of this",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dRatio-1-1",
+      "text": "1:1",
+      "onclick": "setDesignRatio('1:1')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dRatio-16-9",
+      "text": "16:9",
+      "onclick": "setDesignRatio('16:9')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dRatio-9-16",
+      "text": "9:16",
+      "onclick": "setDesignRatio('9:16')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dDur-4s",
+      "text": "4s",
+      "onclick": "setDesignDuration('4s')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dDur-5s",
+      "text": "5s",
+      "onclick": "setDesignDuration('5s')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dDur-8s",
+      "text": "8s",
+      "onclick": "setDesignDuration('8s')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dDur-10s",
+      "text": "10s",
+      "onclick": "setDesignDuration('10s')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dDur-15s",
+      "text": "15s",
+      "onclick": "setDesignDuration('15s')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dRes-1k",
+      "text": "\ud83d\udc8e\n1K",
+      "onclick": "setDesignRes('1k')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dRes-2k",
+      "text": "2K",
+      "onclick": "setDesignRes('2k')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dRes-4k",
+      "text": "4K",
+      "onclick": "setDesignRes('4k')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dGenerateBtn",
+      "text": "\u2728\nGenerate \u00b7 ~1.5 credits",
+      "onclick": "triggerDesignGenerate()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "dLibSearchInput",
+      "text": "Magic Search: type keywords, subjects (e.g. girl, classroom, studio, yellow)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dLibFilter-all",
+      "text": "All",
+      "onclick": "setLibraryFilter('all')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dLibFilter-image",
+      "text": "Images",
+      "onclick": "setLibraryFilter('image')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dLibFilter-video",
+      "text": "Videos",
+      "onclick": "setLibraryFilter('video')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 Refresh",
+      "onclick": "loadMediaLibrary()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"kie_mulfhrrd\",\"filename\":\"1790610893257_kie_mulf.jpg\",\"localPath\":\"/media/1790610893257_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:54:53.427Z\",\"url\":\"/media/1790610893257_kie_mulf.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790610893257_kie_mulf.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790610893257_kie_mulf.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('kie_mulfhrrd', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"kie_mulfenoh\",\"filename\":\"1790610748001_kie_mulf.jpg\",\"localPath\":\"/media/1790610748001_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:52:28.221Z\",\"url\":\"/media/1790610748001_kie_mulf.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790610748001_kie_mulf.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790610748001_kie_mulf.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('kie_mulfenoh', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"kie_mulfcs2s\",\"filename\":\"1790610660389_kie_mulf.jpg\",\"localPath\":\"/media/1790610660389_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:51:00.639Z\",\"url\":\"/media/1790610660389_kie_mulf.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790610660389_kie_mulf.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790610660389_kie_mulf.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('kie_mulfcs2s', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"b5caef4d-d0b1-41ec-a99d-32a3c95500b8\",\"filename\":\"1790609138876_b5caef4d.jpg\",\"localPath\":\"/media/1790609138876_b5caef4d.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/39de57da-e27d-4ebd-829b-d32694f3d29a.png\",\"prompt\":\"Create a picture of an engineer creating or using just his laptop in front of the sea or the piscine \\nof his villa\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:25:39.808Z\",\"url\":\"/media/1790609138876_b5caef4d.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790609138876_b5caef4d.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790609138876_b5caef4d.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('b5caef4d-d0b1-41ec-a99d-32a3c95500b8', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"622936914a95c856fd4001d8db8ba895\",\"filename\":\"1790380376897_62293691.jpg\",\"localPath\":\"/media/1790380376897_62293691.jpg\",\"originalUrl\":\"https://tempfile.aiquickdraw.com/qwen-image/1790380373993-0izvwjt0fcc5.png\",\"prompt\":\"A futuristic obsidian glowing cube\",\"provider\":\"kie.ai\",\"model\":\"qwen/text-to-image\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:52:57.662Z\",\"url\":\"/media/1790380376897_62293691.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790380376897_62293691.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790380376897_62293691.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('622936914a95c856fd4001d8db8ba895', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"3afaf119-3bc4-4990-8cc1-bb869d738713\",\"filename\":\"1790379898095_3afaf119.jpg\",\"localPath\":\"/media/1790379898095_3afaf119.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/c9fc3426-bb02-4033-be48-62e9c05893eb.png\",\"prompt\":\"crystal paperweight\",\"provider\":\"higgsfield\",\"model\":\"marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:44:58.921Z\",\"url\":\"/media/1790379898095_3afaf119.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790379898095_3afaf119.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790379898095_3afaf119.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('3afaf119-3bc4-4990-8cc1-bb869d738713', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"c1ca93fb0c82656c14240ce99be66d33\",\"filename\":\"1790379876984_c1ca93fb.jpg\",\"localPath\":\"/media/1790379876984_c1ca93fb.jpg\",\"originalUrl\":\"https://tempfile.aiquickdraw.com/qwen-image/1790379869349-mrcrd88mv8p.png\",\"prompt\":\"minimalist obsidian coffee cup\",\"provider\":\"kie.ai\",\"model\":\"qwen/text-to-image\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:44:37.588Z\",\"url\":\"/media/1790379876984_c1ca93fb.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790379876984_c1ca93fb.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790379876984_c1ca93fb.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('c1ca93fb0c82656c14240ce99be66d33', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"3a2c7d68-1ad9-4727-abc4-cd7bde6d5d28\",\"filename\":\"1790378984448_3a2c7d68.jpg\",\"localPath\":\"/media/1790378984448_3a2c7d68.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/06a63a3d-b06c-4a35-b844-f1a6410b4d73.png\",\"prompt\":\"create for me a girl in the time when she",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790378984448_3a2c7d68.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790378984448_3a2c7d68.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('3a2c7d68-1ad9-4727-abc4-cd7bde6d5d28', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"a1f1cb9b-b334-4531-8ce3-215274df65a2\",\"filename\":\"1790378768426_a1f1cb9b.jpg\",\"localPath\":\"/media/1790378768426_a1f1cb9b.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/807d6b61-1f9f-461f-bd64-96d552febb0e.png\",\"prompt\":\"create for me a girl in the time when she",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790378768426_a1f1cb9b.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790378768426_a1f1cb9b.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('a1f1cb9b-b334-4531-8ce3-215274df65a2', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"09bacc13-b51d-489a-9dd1-119cead92984\",\"filename\":\"1790370060682_09bacc13.jpg\",\"localPath\":\"/media/1790370060682_09bacc13.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/03550f2a-5bc1-457c-b555-6ab8827c6f2a.png\",\"prompt\":\"Golden architectural geometric steps with warm ambient studio lighting, dark obsidian slate floor, Dieter Rams minimalist aesthetics, 8k\",\"provider\":\"higgsfield\",\"model\":\"soul-v2\",\"type\":\"image\",\"createdAt\":\"2026-09-25T21:01:02.375Z\",\"url\":\"/media/1790370060682_09bacc13.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790370060682_09bacc13.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790370060682_09bacc13.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('09bacc13-b51d-489a-9dd1-119cead92984', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"30339bdf-9ac1-432f-9065-196f5e8d45b6\",\"filename\":\"1790368244597_30339bdf.jpg\",\"localPath\":\"/media/1790368244597_30339bdf.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/2b7ba2bd-514a-4d80-b633-bb7940670b3f.png\",\"prompt\":\"A futuristic obsidian luxury smartwatch on a sleek volcanic slate, warm amber backlight, ultra-sharp studio product photography, 8k resolution\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-25T20:32:01.475Z\",\"url\":\"/media/1790368244597_30339bdf.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790368244597_30339bdf.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790368244597_30339bdf.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('30339bdf-9ac1-432f-9065-196f5e8d45b6', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"34263c91-d542-45e3-a443-06771f0b0c0e\",\"filename\":\"1790367171563_34263c91.jpg\",\"localPath\":\"/media/1790367171563_34263c91.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/78f43383-b827-4181-b01d-78ad1368fe1d.png\",\"prompt\":\"Studio product photography of an obsidian luxury smartwatch with gold accents\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-25T20:12:54.076Z\",\"url\":\"/media/1790367171563_34263c91.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790367171563_34263c91.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790367171563_34263c91.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('34263c91-d542-45e3-a443-06771f0b0c0e', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"hf_muhbl4ty\",\"filename\":\"1790362466998_hf_muhbl.mp4\",\"localPath\":\"/media/1790362466998_hf_muhbl.mp4\",\"originalUrl\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"prompt\":\"Cinematic hyperlapse of skyline with neon light reflections\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:54:27.787Z\",\"url\":\"/media/1790362466998_hf_muhbl.mp4\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790362466998_hf_muhbl.mp4"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790362466998_hf_muhbl.mp4')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('hf_muhbl4ty', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"hf_muhbgstq\",\"filename\":\"1790362264816_hf_muhbg.mp4\",\"localPath\":\"/media/1790362264816_hf_muhbg.mp4\",\"originalUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\",\"prompt\":\"Cinematic hyperlapse of skyline with neon light reflections\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:51:05.441Z\",\"url\":\"/media/1790362264816_hf_muhbg.mp4\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790362264816_hf_muhbg.mp4"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790362264816_hf_muhbg.mp4')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('hf_muhbgstq', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"hf_muhbcdij\",\"filename\":\"1790362058348_hf_muhbc.mp4\",\"localPath\":\"/media/1790362058348_hf_muhbc.mp4\",\"originalUrl\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"prompt\":\"Cinematic drone shot over luxury city skyline\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:47:40.467Z\",\"url\":\"/media/1790362058348_hf_muhbc.mp4\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790362058348_hf_muhbc.mp4"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790362058348_hf_muhbc.mp4')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('hf_muhbcdij', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"hf_muhb8j0m\",\"filename\":\"1790361878856_hf_muhb8.mp4\",\"localPath\":\"/media/1790361878856_hf_muhb8.mp4\",\"originalUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\",\"prompt\":\"Cinematic drone shot over luxury city skyline\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:44:39.187Z\",\"url\":\"/media/1790361878856_hf_muhb8.mp4\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790361878856_hf_muhb8.mp4"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790361878856_hf_muhb8.mp4')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('hf_muhb8j0m', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"hf_muhb5uw0\",\"filename\":\"1790361754273_hf_muhb5.mp4\",\"localPath\":\"/media/1790361754273_hf_muhb5.mp4\",\"originalUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\",\"prompt\":\"Cinematic drone shot over luxury city skyline\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:42:34.480Z\",\"url\":\"/media/1790361754273_hf_muhb5.mp4\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790361754273_hf_muhb5.mp4"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790361754273_hf_muhb5.mp4')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('hf_muhb5uw0', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"hf_muhakpyg\",\"filename\":\"1790360768104_hf_muhak.mp4\",\"localPath\":\"/media/1790360768104_hf_muhak.mp4\",\"originalUrl\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"prompt\":\"Cinematic drone shot over futuristic glass skyscraper at sunset\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:26:08.570Z\",\"url\":\"/media/1790360768104_hf_muhak.mp4\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790360768104_hf_muhak.mp4"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790360768104_hf_muhak.mp4')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('hf_muhakpyg', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"hf_muh8nisd\",\"filename\":\"1790357539550_hf_muh8n.jpg\",\"localPath\":\"/media/1790357539550_hf_muh8n.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"A minimal black futuristic glass sphere with glowing amber filaments in a dark architectural studio\",\"provider\":\"higgsfield (studio render)\",\"model\":\"soul-v2\",\"type\":\"image\",\"createdAt\":\"2026-09-25T17:32:19.681Z\",\"url\":\"/media/1790357539550_hf_muh8n.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1790357539550_hf_muh8n.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1790357539550_hf_muh8n.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('hf_muh8nisd', event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"kie_mulfhrrd\",\"filename\":\"1790610893257_kie_mulf.jpg\",\"localPath\":\"/media/1790610893257_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:54:53.427Z\",\"url\":\"/media/1790610893257_kie_mulf.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"kie_mulfenoh\",\"filename\":\"1790610748001_kie_mulf.jpg\",\"localPath\":\"/media/1790610748001_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:52:28.221Z\",\"url\":\"/media/1790610748001_kie_mulf.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"kie_mulfcs2s\",\"filename\":\"1790610660389_kie_mulf.jpg\",\"localPath\":\"/media/1790610660389_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:51:00.639Z\",\"url\":\"/media/1790610660389_kie_mulf.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"b5caef4d-d0b1-41ec-a99d-32a3c95500b8\",\"filename\":\"1790609138876_b5caef4d.jpg\",\"localPath\":\"/media/1790609138876_b5caef4d.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/39de57da-e27d-4ebd-829b-d32694f3d29a.png\",\"prompt\":\"Create a picture of an engineer creating or using just his laptop in front of the sea or the piscine \\nof his villa\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:25:39.808Z\",\"url\":\"/media/1790609138876_b5caef4d.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"622936914a95c856fd4001d8db8ba895\",\"filename\":\"1790380376897_62293691.jpg\",\"localPath\":\"/media/1790380376897_62293691.jpg\",\"originalUrl\":\"https://tempfile.aiquickdraw.com/qwen-image/1790380373993-0izvwjt0fcc5.png\",\"prompt\":\"A futuristic obsidian glowing cube\",\"provider\":\"kie.ai\",\"model\":\"qwen/text-to-image\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:52:57.662Z\",\"url\":\"/media/1790380376897_62293691.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"3afaf119-3bc4-4990-8cc1-bb869d738713\",\"filename\":\"1790379898095_3afaf119.jpg\",\"localPath\":\"/media/1790379898095_3afaf119.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/c9fc3426-bb02-4033-be48-62e9c05893eb.png\",\"prompt\":\"crystal paperweight\",\"provider\":\"higgsfield\",\"model\":\"marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:44:58.921Z\",\"url\":\"/media/1790379898095_3afaf119.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"c1ca93fb0c82656c14240ce99be66d33\",\"filename\":\"1790379876984_c1ca93fb.jpg\",\"localPath\":\"/media/1790379876984_c1ca93fb.jpg\",\"originalUrl\":\"https://tempfile.aiquickdraw.com/qwen-image/1790379869349-mrcrd88mv8p.png\",\"prompt\":\"minimalist obsidian coffee cup\",\"provider\":\"kie.ai\",\"model\":\"qwen/text-to-image\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:44:37.588Z\",\"url\":\"/media/1790379876984_c1ca93fb.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"3a2c7d68-1ad9-4727-abc4-cd7bde6d5d28\",\"filename\":\"1790378984448_3a2c7d68.jpg\",\"localPath\":\"/media/1790378984448_3a2c7d68.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/06a63a3d-b06c-4a35-b844-f1a6410b4d73.png\",\"prompt\":\"create for me a girl in the time when she",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"a1f1cb9b-b334-4531-8ce3-215274df65a2\",\"filename\":\"1790378768426_a1f1cb9b.jpg\",\"localPath\":\"/media/1790378768426_a1f1cb9b.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/807d6b61-1f9f-461f-bd64-96d552febb0e.png\",\"prompt\":\"create for me a girl in the time when she",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"09bacc13-b51d-489a-9dd1-119cead92984\",\"filename\":\"1790370060682_09bacc13.jpg\",\"localPath\":\"/media/1790370060682_09bacc13.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/03550f2a-5bc1-457c-b555-6ab8827c6f2a.png\",\"prompt\":\"Golden architectural geometric steps with warm ambient studio lighting, dark obsidian slate floor, Dieter Rams minimalist aesthetics, 8k\",\"provider\":\"higgsfield\",\"model\":\"soul-v2\",\"type\":\"image\",\"createdAt\":\"2026-09-25T21:01:02.375Z\",\"url\":\"/media/1790370060682_09bacc13.jpg\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "-",
+      "onclick": "studioZoom(-0.15)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "+",
+      "onclick": "studioZoom(0.15)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Fit",
+      "onclick": "studioResetZoom()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Go to Create \u2728",
+      "onclick": "switchDesignTab('create')",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "dFilterBrightness",
+      "text": "dFilterBrightness",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "dFilterContrast",
+      "text": "dFilterContrast",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "dFilterSaturation",
+      "text": "dFilterSaturation",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Reset Filters",
+      "onclick": "resetStudioFilters()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb Copy",
+      "onclick": "copyStudioPrompt()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2728 Remix in Create",
+      "onclick": "remixStudioPrompt()",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "dStudioDownloadBtn",
+      "text": "\n                      \u2b07 Download Original Asset\n                    ",
+      "onclick": null,
+      "href": "#"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "dStudioSendSiteBtn",
+      "text": "\n                      \ud83c\udf10 Attach to Website OS\n                    ",
+      "onclick": "sendStudioAssetToSite()",
+      "href": null
+    },
+    {
+      "tag": "SELECT",
+      "id": "skillRunner",
+      "text": "\u26a1 Auto (Hermes VPS / Claude)\n\ud83e\udd16 Hermes VPS (Online)\n\ud83d\udcbb Claude CLI (Local)",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 REFRESH",
+      "onclick": "spinBtn(this,()=>loadSkills())",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillPromptInput",
+      "text": "Enter custom prompt arguments (e.g. summarize report.md, check disk space)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "runSkillWithArgsBtn",
+      "text": "\u26a1 RUN WITH ARGS",
+      "onclick": "runSkillWithArgs()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-0",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(0,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('check-env')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('check-env',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-1",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(1,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('slopmonster')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('slopmonster',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-2",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(2,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('summarize')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('summarize',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-3",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(3,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('3d-brain')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('3d-brain',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-4",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(4,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('audit')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('audit',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-5",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(5,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('grill-me')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('grill-me',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-6",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(6,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('level-up')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('level-up',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-7",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(7,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('link')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('link',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-8",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(8,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('onboard')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('onboard',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-9",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(9,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('find-skills')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('find-skills',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-10",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(10,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('gepeto')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('gepeto',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-11",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(11,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('higgsfield-websites')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('higgsfield-websites',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-12",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(12,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('html-effectiveness')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('html-effectiveness',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-13",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(13,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('pinokio')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('pinokio',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-14",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(14,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('task-observer')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('task-observer',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-15",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(15,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('watch')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('watch',this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2715 CLOSE",
+      "onclick": "closeSkillDocs()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "skillDocsRunBtn",
+      "text": "\u26a1 RUN THIS\n                  SKILL",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 REFRESH",
+      "onclick": "spinBtn(this,()=>loadMemory(true))",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "memTabMem",
+      "text": "MEMORY.md",
+      "onclick": "memFile('memory')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "memTabUser",
+      "text": "USER.md",
+      "onclick": "memFile('user')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "memEditBtn",
+      "text": "\u270f\ufe0f EDIT",
+      "onclick": "memEdit()",
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "memText",
+      "text": "memText",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2715 CANCEL",
+      "onclick": "memCancel()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "memSaveBtn",
+      "text": "\ud83d\udcbe SAVE\n                  CHANGES",
+      "onclick": "memSave()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "rebuildBrainBtn",
+      "text": "\ud83d\udd04\nSYNC & REBUILD BRAIN",
+      "onclick": "rebuildSecondBrainAction(this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 REFRESH 3D",
+      "onclick": "refreshSecondBrain()",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "OPEN FULLSCREEN\n\u2197",
+      "onclick": null,
+      "href": "/second-brain/index.html"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "RELOAD GRAPH",
+      "onclick": "document.getElementById('brainIframe').contentWindow.location.reload()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "brainSearchInput",
+      "text": "Search across Tuiglo, Friszita, Agency, 90-day priorities, etc...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udd0d SEARCH",
+      "onclick": "searchBrainNotes()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "autoRefresh",
+      "text": "",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "start a new chat",
+      "onclick": "newChat()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "modelBtn",
+      "text": "\u25cd OpenAI: GPT-5.6 Luna \u25be",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "modelDropSearch",
+      "text": "\ud83d\udd0d Search models (DeepSeek, Gemini, Luna, Nemotron)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "+ Custom",
+      "onclick": "addCustomOpenRouterModel(event)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "MINIMAL",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "LOW",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "MEDIUM",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "HIGH",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "XHIGH",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "brainToggleBtn",
+      "text": "\ud83e\ude90 BRAIN CTX: ON",
+      "onclick": "toggleBrainCtx()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "chatBrainSyncBtn",
+      "text": "\ud83d\udd04\nSYNC BRAIN",
+      "onclick": "rebuildSecondBrainAction(this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u270e ASK",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\uff0b",
+      "onclick": "newChat()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "chatInput",
+      "text": "Message Hermes\u2026 (type /sync to update brain)",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "sendBtn",
+      "text": "\u2191",
+      "onclick": "sendChat()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 REFRESH",
+      "onclick": "spinBtn(this,()=>loadCron(true))",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "wfSearchInput",
+      "text": "Search workflow name...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "wfSearchClear",
+      "text": "\u2715",
+      "onclick": "clearWfSearch()",
+      "href": null
+    },
+    {
+      "tag": "SELECT",
+      "id": "wfFilterSelect",
+      "text": "Filter: All\n\u25cf Active Only\n\u25cb Inactive Only\n\u26a1 Webhook Triggers\n\u23f1 Internal / Sched",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "SELECT",
+      "id": "wfSortSelect",
+      "text": "Sort: Recently Updated\nSort: Last Run / Triggered\nSort: Active First",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 REFRESH",
+      "onclick": "spinBtn(this,()=>loadWorkflows(true))",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "payloadEditorLink",
+      "text": "\n                    \u2197Open in n8n\n                  ",
+      "onclick": null,
+      "href": "#"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2715 Close",
+      "onclick": "closePayloadModal()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb Copy",
+      "onclick": "copyPayloadText()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "OK",
+      "onclick": "closePayloadModal()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2715",
+      "onclick": "closeTriggerModal()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "trigModalMsg",
+      "text": "Enter test message...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "trigModalJson",
+      "text": "{\"key\": \"value\"}",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Cancel",
+      "onclick": "closeTriggerModal()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "trigModalSubmitBtn",
+      "text": "\u26a1Execute Now (Enter)",
+      "onclick": "executeWorkflowTrigger()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "termTabLocal",
+      "text": "\ud83d\udcbb\nLocal Windows",
+      "onclick": "switchTermTarget('local')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "termTabVps",
+      "text": "\ud83c\udf10\nHermes VPS",
+      "onclick": "switchTermTarget('vps')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u27f3 RECONNECT",
+      "onclick": "termReconnect()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "CLEAR",
+      "onclick": "termClear()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83e\udd16 CLAUDE CODE",
+      "onclick": "termQuick('claude\\r')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 CODEX",
+      "onclick": "termQuick('codex\\r')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10 OPEN CODE",
+      "onclick": "termQuick('opencode\\r')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2728 GEMINI CLI",
+      "onclick": "termQuick('gemini\\r')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcc1 CD PROJECT",
+      "onclick": "termQuick('cd \\\"c:\\\\Bureau\\\\LLMS\\\\OPENCODE\\\\claude_code_os\\\"\\r')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u23f9 CTRL+C",
+      "onclick": "termSendCtrlC()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83e\ude7a DOCTOR\n              CHECK",
+      "onclick": "termQuick('/opt/hermes/doctor-hermes.sh\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u25cd HERMES\n              STATUS",
+      "onclick": "termQuick('/opt/hermes/status-hermes.sh\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcbe MEMORY & DISK",
+      "onclick": "termQuick('free -h && df -h\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcac HERMES CHAT",
+      "onclick": "termQuick('hermes\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u23f9 CTRL+C",
+      "onclick": "termSendCtrlC()",
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "",
+      "text": "Terminal input",
+      "onclick": null,
+      "href": null
+    }
+  ],
+  "missing_handlers": [
+    {
+      "id": "wfPayloadModal",
+      "handler": "if"
+    },
+    {
+      "id": "wfTriggerModal",
+      "handler": "if"
+    },
+    {
+      "id": "confirmModal",
+      "handler": "if"
+    }
+  ]
+}

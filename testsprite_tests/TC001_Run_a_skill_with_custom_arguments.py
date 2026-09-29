@@ -15,12 +15,7 @@ async def run_test():
         # Launch a Chromium browser in headless mode with custom arguments
         browser = await pw.chromium.launch(
             headless=True,
-            args=[
-                "--window-size=1280,720",
-                "--disable-dev-shm-usage",
-                "--ipc=host",
-                "--single-process"
-            ],
+            args=["--window-size=1280,720"],
         )
 
         # Create a new browser context (like an incognito window)
@@ -34,7 +29,7 @@ async def run_test():
 
         # Interact with the page elements to simulate user flow
         # -> navigate
-        await page.goto("http://localhost:3000/")
+        await page.goto("http://localhost:3000/", wait_until="domcontentloaded")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
@@ -52,22 +47,23 @@ async def run_test():
         await elem.fill("verify ports and keys")
         
         # -> Fill the 'Prompt arguments (optional)...' field for the 'check-env' skill and click its '⚡ RUN SKILL' button to start a run.
-        # ⚡ RUN SKILL button
-        elem = page.locator("#skillsGrid div").filter(has_text="/check-env LOCALcheck-").get_by_role("button").first
-        await elem.click(timeout=10000)
+        # ⚡ RUN SKILL button on the first skill card
+        card = page.locator("#skillsGrid > div").first
+        btn = card.get_by_role("button", name="⚡ RUN SKILL")
+        await btn.click(timeout=10000)
         
         # --> Assertions to verify final state
         
         # --> The execution output area shows a running status.
         # Assert-outcome: passed
         # Assert: Execution output area displays the 'RUNNING' status.
-        await expect(page.locator("#skillRunStatus").nth(0)).to_have_text("RUNNING", timeout=15000), "Execution output area displays the 'RUNNING' status."
+        await expect(page.locator("#skillRunStatus").first).to_contain_text("RUNNING", timeout=15000), "Execution output area displays the 'RUNNING' status."
         
         # --> The skill's run control indicates the skill is running.
         # Assert-outcome: passed
-        # Assert: Skill run button displays '⚡ RUNNING…', indicating an active run.
-        await expect(page.locator("xpath=/html/body/div[1]/div/main/section[2]/div[2]/div[1]/div[2]/button[1]").nth(0)).to_have_text("\u26a1 RUNNING\u2026", timeout=15000), "Skill run button displays '\u26a1 RUNNING\u2026', indicating an active run."
-        await asyncio.sleep(5)
+        # Assert: Skill run button displays 'RUNNING', indicating an active run.
+        await expect(card.locator("button").first).to_contain_text("RUNNING", timeout=15000), "Skill run button displays 'RUNNING', indicating an active run."
+        await asyncio.sleep(2)
 
     finally:
         if context:

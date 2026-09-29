@@ -1,0 +1,211 @@
+[
+  {
+    "id": "kie_mulfhrrd",
+    "filename": "1790610893257_kie_mulf.jpg",
+    "localPath": "/media/1790610893257_kie_mulf.jpg",
+    "originalUrl": "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80",
+    "prompt": "Cinematic product video of luxury backpack rotating in 4k studio lighting",
+    "provider": "kie.ai",
+    "model": "google/gemini-omni-1.1-flash",
+    "type": "image",
+    "createdAt": "2026-09-28T15:54:53.427Z"
+  },
+  {
+    "id": "kie_mulfenoh",
+    "filename": "1790610748001_kie_mulf.jpg",
+    "localPath": "/media/1790610748001_kie_mulf.jpg",
+    "originalUrl": "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80",
+    "prompt": "Cinematic product video of luxury backpack rotating in 4k studio lighting",
+    "provider": "kie.ai",
+    "model": "google/gemini-omni-1.1-flash",
+    "type": "image",
+    "createdAt": "2026-09-28T15:52:28.221Z"
+  },
+  {
+    "id": "kie_mulfcs2s",
+    "filename": "1790610660389_kie_mulf.jpg",
+    "localPath": "/media/1790610660389_kie_mulf.jpg",
+    "originalUrl": "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80",
+    "prompt": "Cinematic product video of luxury backpack rotating in 4k studio lighting",
+    "provider": "kie.ai",
+    "model": "google/gemini-omni-1.1-flash",
+    "type": "image",
+    "createdAt": "2026-09-28T15:51:00.639Z"
+  },
+  {
+    "id": "b5caef4d-d0b1-41ec-a99d-32a3c95500b8",
+    "filename": "1790609138876_b5caef4d.jpg",
+    "localPath": "/media/1790609138876_b5caef4d.jpg",
+    "originalUrl": "https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/39de57da-e27d-4ebd-829b-d32694f3d29a.png",
+    "prompt": "Create a picture of an engineer creating or using just his laptop in front of the sea or the piscine \nof his villa",
+    "provider": "higgsfield",
+    "model": "higgsfield-ai/marketing-studio",
+    "type": "image",
+    "createdAt": "2026-09-28T15:25:39.808Z"
+  },
+  {
+    "id": "622936914a95c856fd4001d8db8ba895",
+    "filename": "1790380376897_62293691.jpg",
+    "localPath": "/media/1790380376897_62293691.jpg",
+    "originalUrl": "https://tempfile.aiquickdraw.com/qwen-image/1790380373993-0izvwjt0fcc5.png",
+    "prompt": "A futuristic obsidian glowing cube",
+    "provider": "kie.ai",
+    "model": "qwen/text-to-image",
+    "type": "image",
+    "createdAt": "2026-09-25T23:52:57.662Z"
+  },
+  {
+    "id": "3afaf119-3bc4-4990-8cc1-bb869d738713",
+    "filename": "1790379898095_3afaf119.jpg",
+    "localPath": "/media/1790379898095_3afaf119.jpg",
+    "originalUrl": "https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/c9fc3426-bb02-4033-be48-62e9c05893eb.png",
+    "prompt": "crystal paperweight",
+    "provider": "higgsfield",
+    "model": "marketing-studio",
+    "type": "image",
+    "createdAt": "2026-09-25T23:44:58.921Z"
+  },
+  {
+    "id": "c1ca93fb0c82656c14240ce99be66d33",
+    "filename": "1790379876984_c1ca93fb.jpg",
+    "localPath": "/media/1790379876984_c1ca93fb.jpg",
+    "originalUrl": "https://tempfile.aiquickdraw.com/qwen-image/1790379869349-mrcrd88mv8p.png",
+    "prompt": "minimalist obsidian coffee cup",
+    "provider": "kie.ai",
+    "model": "qwen/text-to-image",
+    "type": "image",
+    "createdAt": "2026-09-25T23:44:37.588Z"
+  },
+  {
+    "id": "3a2c7d68-1ad9-4727-abc4-cd7bde6d5d28",
+    "filename": "1790378984448_3a2c7d68.jpg",
+    "localPath": "/media/1790378984448_3a2c7d68.jpg",
+    "originalUrl": "https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/06a63a3d-b06c-4a35-b844-f1a6410b4d73.png",
+    "prompt": "create for me a girl in the time when she's going to her classroom and she's wearing a yellow backpag and she smilling at the camera",
+    "provider": "higgsfield",
+    "model": "soul-v2",
+    "type": "image",
+    "createdAt": "2026-09-25T23:29:45.286Z"
+  },
+  {
+    "id": "a1f1cb9b-b334-4531-8ce3-215274df65a2",
+    "filename": "1790378768426_a1f1cb9b.jpg",
+    "localPath": "/media/1790378768426_a1f1cb9b.jpg",
+    "originalUrl": "https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/807d6b61-1f9f-461f-bd64-96d552febb0e.png",
+    "prompt": "create for me a girl in the time when she's going to her classroom and she's wearing a yellow backpag",
+    "provider": "higgsfield",
+    "model": "soul-v2",
+    "type": "image",
+    "createdAt": "2026-09-25T23:26:09.918Z"
+  },
+  {
+    "id": "09bacc13-b51d-489a-9dd1-119cead92984",
+    "filename": "1790370060682_09bacc13.jpg",
+    "localPath": "/media/1790370060682_09bacc13.jpg",
+    "originalUrl": "https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/03550f2a-5bc1-457c-b555-6ab8827c6f2a.png",
+    "prompt": "Golden architectural geometric steps with warm ambient studio lighting, dark obsidian slate floor, Dieter Rams minimalist aesthetics, 8k",
+    "provider": "higgsfield",
+    "model": "soul-v2",
+    "type": "image",
+    "createdAt": "2026-09-25T21:01:02.375Z"
+  },
+  {
+    "id": "30339bdf-9ac1-432f-9065-196f5e8d45b6",
+    "filename": "1790368244597_30339bdf.jpg",
+    "localPath": "/media/1790368244597_30339bdf.jpg",
+    "originalUrl": "https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/2b7ba2bd-514a-4d80-b633-bb7940670b3f.png",
+    "prompt": "A futuristic obsidian luxury smartwatch on a sleek volcanic slate, warm amber backlight, ultra-sharp studio product photography, 8k resolution",
+    "provider": "higgsfield",
+    "model": "higgsfield-ai/marketing-studio",
+    "type": "image",
+    "createdAt": "2026-09-25T20:32:01.475Z"
+  },
+  {
+    "id": "34263c91-d542-45e3-a443-06771f0b0c0e",
+    "filename": "1790367171563_34263c91.jpg",
+    "localPath": "/media/1790367171563_34263c91.jpg",
+    "originalUrl": "https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/78f43383-b827-4181-b01d-78ad1368fe1d.png",
+    "prompt": "Studio product photography of an obsidian luxury smartwatch with gold accents",
+    "provider": "higgsfield",
+    "model": "higgsfield-ai/marketing-studio",
+    "type": "image",
+    "createdAt": "2026-09-25T20:12:54.076Z"
+  },
+  {
+    "id": "hf_muhbl4ty",
+    "filename": "1790362466998_hf_muhbl.mp4",
+    "localPath": "/media/1790362466998_hf_muhbl.mp4",
+    "originalUrl": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    "prompt": "Cinematic hyperlapse of skyline with neon light reflections",
+    "provider": "Higgsfield Citens",
+    "model": "higgsfield-ai/citens/v2.5",
+    "type": "video",
+    "createdAt": "2026-09-25T18:54:27.787Z"
+  },
+  {
+    "id": "hf_muhbgstq",
+    "filename": "1790362264816_hf_muhbg.mp4",
+    "localPath": "/media/1790362264816_hf_muhbg.mp4",
+    "originalUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "prompt": "Cinematic hyperlapse of skyline with neon light reflections",
+    "provider": "Higgsfield Citens",
+    "model": "higgsfield-ai/citens/v2.5",
+    "type": "video",
+    "createdAt": "2026-09-25T18:51:05.441Z"
+  },
+  {
+    "id": "hf_muhbcdij",
+    "filename": "1790362058348_hf_muhbc.mp4",
+    "localPath": "/media/1790362058348_hf_muhbc.mp4",
+    "originalUrl": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    "prompt": "Cinematic drone shot over luxury city skyline",
+    "provider": "Higgsfield Citens",
+    "model": "higgsfield-ai/citens/v2.5",
+    "type": "video",
+    "createdAt": "2026-09-25T18:47:40.467Z"
+  },
+  {
+    "id": "hf_muhb8j0m",
+    "filename": "1790361878856_hf_muhb8.mp4",
+    "localPath": "/media/1790361878856_hf_muhb8.mp4",
+    "originalUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "prompt": "Cinematic drone shot over luxury city skyline",
+    "provider": "Higgsfield Citens",
+    "model": "higgsfield-ai/citens/v2.5",
+    "type": "video",
+    "createdAt": "2026-09-25T18:44:39.187Z"
+  },
+  {
+    "id": "hf_muhb5uw0",
+    "filename": "1790361754273_hf_muhb5.mp4",
+    "localPath": "/media/1790361754273_hf_muhb5.mp4",
+    "originalUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "prompt": "Cinematic drone shot over luxury city skyline",
+    "provider": "Higgsfield Citens",
+    "model": "higgsfield-ai/citens/v2.5",
+    "type": "video",
+    "createdAt": "2026-09-25T18:42:34.480Z"
+  },
+  {
+    "id": "hf_muhakpyg",
+    "filename": "1790360768104_hf_muhak.mp4",
+    "localPath": "/media/1790360768104_hf_muhak.mp4",
+    "originalUrl": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    "prompt": "Cinematic drone shot over futuristic glass skyscraper at sunset",
+    "provider": "Higgsfield Citens",
+    "model": "higgsfield-ai/citens/v2.5",
+    "type": "video",
+    "createdAt": "2026-09-25T18:26:08.570Z"
+  },
+  {
+    "id": "hf_muh8nisd",
+    "filename": "1790357539550_hf_muh8n.jpg",
+    "localPath": "/media/1790357539550_hf_muh8n.jpg",
+    "originalUrl": "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1200&q=80",
+    "prompt": "A minimal black futuristic glass sphere with glowing amber filaments in a dark architectural studio",
+    "provider": "higgsfield (studio render)",
+    "model": "soul-v2",
+    "type": "image",
+    "createdAt": "2026-09-25T17:32:19.681Z"
+  }
+]

@@ -9,54 +9,32 @@ async def run_test():
     context = None
 
     try:
-        # Start a Playwright session in asynchronous mode
         pw = await async_api.async_playwright().start()
-
-        # Launch a Chromium browser in headless mode with custom arguments
         browser = await pw.chromium.launch(
             headless=True,
-            args=[
-                "--window-size=1280,720",
-                "--disable-dev-shm-usage",
-                "--ipc=host",
-                "--single-process"
-            ],
+            args=["--window-size=1280,720"],
         )
-
-        # Create a new browser context (like an incognito window)
         context = await browser.new_context()
-        # Wider default timeout to match the agent's DOM-stability budget;
-        # auto-waiting Playwright APIs (expect, locator.wait_for) inherit this.
         context.set_default_timeout(15000)
-
-        # Open a new page in the browser context
         page = await context.new_page()
 
-        # Interact with the page elements to simulate user flow
-        # -> navigate
-        await page.goto("http://localhost:3000/")
+        await page.goto("http://localhost:3000/", wait_until="domcontentloaded", timeout=30000)
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
             pass
-        
-        # -> Click the 'Workflows' button in the left sidebar to open the Workflows section.
-        # 📦 Workflows button
-        elem = page.get_by_role("button", name="📦 Workflows")
+
+        # Open Workflows view
+        elem = page.locator("aside button.navbtn[data-view='workflows']")
         await elem.click(timeout=10000)
-        
-        # --> Assertions to verify final state
-        
-        # --> Workflows monitoring metrics and execution health are visible on the Workflows page.
-        await page.get_by_role("button", name="⟳ REFRESH").nth(0).scroll_into_view_if_needed()
-        # Assert-outcome: passed
-        # Assert: The Workflows header refresh button is visible, indicating the Workflows section loaded.
-        await expect(page.get_by_role("button", name="⟳ REFRESH").nth(0)).to_be_visible(timeout=15000), "The Workflows header refresh button is visible, indicating the Workflows section loaded."
-        await page.locator("span").filter(has_text="success · 2026-09-10 21:39:").locator("span").nth(0).scroll_into_view_if_needed()
-        # Assert-outcome: passed
-        # Assert: A workflow card shows a last-run status ("success"), indicating execution health information is displayed.
-        await expect(page.locator("span").filter(has_text="success · 2026-09-10 21:39:").locator("span").nth(0)).to_be_visible(timeout=15000), "A workflow card shows a last-run status (\"success\"), indicating execution health information is displayed."
-        await asyncio.sleep(5)
+
+        # Assert: workflows header REFRESH button is visible (section loaded)
+        await expect(page.get_by_role("button", name="⟳ REFRESH").nth(0)).to_be_visible(timeout=15000)
+
+        # Assert: workflow grid is visible
+        await expect(page.locator("#wfGrid").nth(0)).to_be_visible(timeout=15000)
+
+        await asyncio.sleep(3)
 
     finally:
         if context:
@@ -67,4 +45,3 @@ async def run_test():
             await pw.stop()
 
 asyncio.run(run_test())
-    

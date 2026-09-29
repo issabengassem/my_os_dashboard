@@ -3,15 +3,15 @@
   "name": "ISSA+AI",
   "tagline": "Kernel / Agent Systems",
   "status": "Local editor",
-  "version": 16,
-  "updatedAt": "2026-09-20T23:00:00Z",
+  "version": 19,
+  "updatedAt": "2026-09-28T16:03:53.950Z",
   "copy": {
     "hero": {
-      "line1": "Less watching",
-      "line2": "More building.",
-      "line3": "With AI",
+      "line1": "Zero latency.",
+      "line2": "Pure autonomy.",
+      "line3": "Built to ship.",
       "cta": "START HERE →",
-      "subtext": "Autonomous engineering agents and hyper-performant AI workflows built for scale."
+      "subtext": "Engineered for high-throughput autonomous agent systems with verified runtime precision."
     },
     "about": {
       "headline": "Beyond Prompts. Real Execution.",
@@ -73,32 +73,22 @@
       "title": "Iridescent 3D Core",
       "type": "IMAGE",
       "dimensions": "1200 x 1200",
-      "tags": ["Motion", "Hero", "3D"],
+      "tags": [
+        "Motion",
+        "Hero",
+        "3D"
+      ],
       "url": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80"
-    },
-    {
-      "id": "issa-bengassem",
-      "title": "Issa Bengassem",
-      "type": "IMAGE",
-      "dimensions": "1254 x 1254",
-      "tags": ["Founder", "Photo"],
-      "url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      "id": "cursor-frame",
-      "title": "Cursor - Frame",
-      "type": "VIDEO",
-      "dimensions": "900 x 900 • 5s",
-      "tags": ["Motion", "Poster"],
-      "url": "https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-screens-with-code-31910-large.mp4",
-      "poster": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=900&q=80"
     },
     {
       "id": "claude-sculpture",
       "title": "Claude - Chrome Fluid",
       "type": "IMAGE",
       "dimensions": "1000 x 1000",
-      "tags": ["Signal", "Chrome"],
+      "tags": [
+        "Signal",
+        "Chrome"
+      ],
       "url": "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1000&q=80"
     },
     {
@@ -106,7 +96,10 @@
       "title": "Form - Robotic Camera",
       "type": "IMAGE",
       "dimensions": "1000 x 1000",
-      "tags": ["Hardware", "Product"],
+      "tags": [
+        "Hardware",
+        "Product"
+      ],
       "url": "https://images.unsplash.com/photo-1589254065878-42c9da997008?auto=format&fit=crop&w=1000&q=80"
     }
   ],
@@ -118,8 +111,36 @@
     "canonical": "https://issa-ai.studio"
   },
   "versions": [
-    { "version": 16, "savedAt": "2026-09-20T23:00:00Z", "note": "Updated branding to ISSA+AI and verified email" },
-    { "version": 15, "savedAt": "2026-09-20T22:34:52Z", "note": "Tested saving via Website OS" },
-    { "version": 14, "savedAt": "2026-09-20T22:00:00Z", "note": "Updated hero copy and typography scale" }
-  ]
+    {
+      "version": 19,
+      "savedAt": "2026-09-28T16:03:53.950Z",
+      "note": "AI Copy update: hero.line2"
+    },
+    {
+      "version": 18,
+      "savedAt": "2026-09-28T14:53:13.898Z",
+      "note": "AI Copy update: hero.line2"
+    },
+    {
+      "version": 17,
+      "savedAt": "2026-09-28T14:52:55.695Z",
+      "note": "AI Copy update: hero.line1"
+    },
+    {
+      "version": 16,
+      "savedAt": "2026-09-20T23:00:00Z",
+      "note": "Updated branding to ISSA+AI and verified email"
+    },
+    {
+      "version": 15,
+      "savedAt": "2026-09-20T22:34:52Z",
+      "note": "Tested saving via Website OS"
+    },
+    {
+      "version": 14,
+      "savedAt": "2026-09-20T22:00:00Z",
+      "note": "Updated hero copy and typography scale"
+    }
+  ],
+  "saveNote": "AI Copy update: hero.line2"
 }

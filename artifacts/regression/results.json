@@ -1,0 +1,30 @@
+{
+  "passed": [
+    "navigation: home",
+    "navigation: websites",
+    "navigation: design",
+    "navigation: skills",
+    "navigation: memory",
+    "navigation: brain",
+    "navigation: activity",
+    "navigation: chats",
+    "navigation: cron",
+    "navigation: workflows",
+    "navigation: terminal",
+    "Tuiglo real preview isolation and layout",
+    "preview click-to-edit and copy sync",
+    "preview image replacement and tablet",
+    "all 21 Kie image and 20 video options selectable",
+    "five duration estimates",
+    "Higgsfield catalog selectable",
+    "store photo and uploaded image attachments",
+    "generation lock, progress, polling and output",
+    "generated media linked to Website OS",
+    "failed generation has no fake success",
+    "chat Markdown and XSS escaping",
+    "Settings Kie key reaches backend",
+    "preview sender validation",
+    "local xterm and PTY WebSocket"
+  ],
+  "page_errors": []
+}

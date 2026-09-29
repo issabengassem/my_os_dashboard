@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
+const { createHash } = require('crypto');
 const { exec, execFile } = require('child_process');
 
 // Zero-dependency .env loader: a local .env file wins when present,
@@ -23,7 +24,7 @@ const { exec, execFile } = require('child_process');
 })();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.DASH_PORT || process.env.PORT || 3000;
 const LOG_FILE = path.join(__dirname, 'runs.log');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const AI_OS_DIR = process.env.AI_OS_DIR || 'C:\\Users\\INSPIRON 5410\\OneDrive\\Documents\\ChatGPT\\AI OS';
@@ -68,22 +69,148 @@ const DASH_TOKEN = process.env.DASH_TOKEN || '';
 let hermesBusySince = 0;
 
 // ---- middleware ----
+app.use('/api/design/upload-reference', express.json({ limit: '14mb' }));
 app.use(express.json({ limit: '200kb' }));
 app.use(express.static(PUBLIC_DIR));
+app.use('/media', express.static(path.join(__dirname, 'data', 'media')));
+const TUIGLO_PUBLIC = path.join('C:', 'Bureau', 'My Business', '02-WEBSITE', 'tuiglo-store', 'public');
+if (fs.existsSync(TUIGLO_PUBLIC)) {
+  app.use('/tuiglo-assets', express.static(TUIGLO_PUBLIC));
+  app.use('/products', express.static(path.join(TUIGLO_PUBLIC, 'products')));
+  app.use('/brand', express.static(path.join(TUIGLO_PUBLIC, 'brand')));
+  app.use('/hero', express.static(path.join(TUIGLO_PUBLIC, 'hero')));
+}
+
+// Proxy store routes to local Next.js (port 3002) or Netlify so iframe never shows dashboard on cart/categories
+const TUIGLO_STORE_PATHS = ['/cart', '/backpacks', '/lunch-boxes', '/cross-body-bags', '/checkout'];
+TUIGLO_STORE_PATHS.forEach(p => {
+  app.get(p, async (req, res) => {
+    const targetUrl = `http://127.0.0.1:3002${req.originalUrl}`;
+    try {
+      const fetchRes = await fetch(targetUrl);
+      if (fetchRes.ok) {
+        const contentType = fetchRes.headers.get('content-type') || 'text/html';
+        res.setHeader('content-type', contentType);
+        const body = await fetchRes.text();
+        return res.send(body);
+      }
+    } catch (e) {}
+    return res.redirect(`https://tuiglo.netlify.app${req.originalUrl}`);
+  });
+});
+
+app.use('/_next', async (req, res) => {
+  const targetUrl = `http://127.0.0.1:3002/_next${req.url}`;
+  try {
+    const fetchRes = await fetch(targetUrl);
+    res.status(fetchRes.status);
+    fetchRes.headers.forEach((val, key) => {
+      if (key !== 'transfer-encoding') res.setHeader(key, val);
+    });
+    const buf = Buffer.from(await fetchRes.arrayBuffer());
+    return res.send(buf);
+  } catch (e) {
+    return res.status(404).send('Not found');
+  }
+});
+
+const PREVIEW_PORT = Number(process.env.DASH_PREVIEW_PORT || (Number(PORT) === 3000 ? 3003 : Number(PORT) + 3));
+const PREVIEW_ASSET_MAP = require('./public/vendor/site-preview/assets.json');
+app.get('/preview-config.js', (_req,res) => res.type('js').send(`window.storePreviewOrigin = ${JSON.stringify(`http://${BIND_HOST}:${PREVIEW_PORT}`)}; window.previewAssetMap = ${JSON.stringify(PREVIEW_ASSET_MAP)};`));
+require('./lib/tuiglo_proxy')(app,{host:BIND_HOST,port:PREVIEW_PORT,publicDir:PUBLIC_DIR});
+
+// AI Services (OpenRouter, Higgsfield AI, Kie.ai)
+const openrouterService = require('./lib/openrouter_service');
+const higgsfieldService = require('./lib/higgsfield_service');
+const kieService = require('./lib/kie_service');
+
 
 // Token gate for all API routes (static HTML has no secrets, stays open).
 // Set DASH_TOKEN env to require header `x-dash-token` on every /api call.
 app.use('/api', (req, res, next) => {
   if (req.path === '/config') return next();
-  if (DASH_TOKEN && req.headers['x-dash-token'] !== DASH_TOKEN) {
+  const headerValid = !!DASH_TOKEN && req.headers['x-dash-token'] === DASH_TOKEN;
+  const previewCookie = `preview_session=${createHash('sha256').update(DASH_TOKEN).digest('hex')}`;
+  const previewGet = req.method === 'GET' && /^\/websites\/[a-zA-Z0-9_-]+\/preview$/.test(req.path);
+  const cookieValid = previewGet && String(req.headers.cookie || '').split(';').some(part=>part.trim()===previewCookie);
+  if (DASH_TOKEN && !headerValid && !cookieValid) {
     return res.status(401).json({ ok: false, error: 'Unauthorized — missing or bad x-dash-token.' });
   }
+  if (headerValid) res.cookie('preview_session',createHash('sha256').update(DASH_TOKEN).digest('hex'),{httpOnly:true,sameSite:'strict',path:'/api/websites',maxAge:30*60*1000});
   next();
 });
 
+// All write routes receive an object; reject malformed types before handlers run.
+app.use('/api', (req, res, next) => {
+  if (['POST', 'PUT', 'PATCH'].includes(req.method)) {
+    if (req.body == null) req.body = {};
+    if (typeof req.body !== 'object' || Array.isArray(req.body)) return res.status(400).json({ok:false,error:'Expected a JSON object.'});
+    const unsafe = value => value && typeof value === 'object' && Object.entries(value).some(([key,v]) => ['__proto__','constructor','prototype'].includes(key) || unsafe(v));
+    if (unsafe(req.body)) return res.status(400).json({ok:false,error:'Unsupported object key.'});
+  }
+  next();
+});
+app.param('id', (req,res,next,id) => /^[a-zA-Z0-9_-]{1,200}$/.test(id) ? next() : res.status(400).json({ok:false,error:'Invalid identifier.'}));
 // Public client config (no secrets): does the UI need a token?
 app.get('/api/config', (req, res) => {
-  res.json({ ok: true, authRequired: !!DASH_TOKEN, bind: BIND_HOST, host: HERMES.host, user: HERMES.user });
+  res.json({
+    ok: true,
+    authRequired: !!DASH_TOKEN,
+    bind: BIND_HOST,
+    host: HERMES.host,
+    user: HERMES.user,
+    openrouterConfigured: !!process.env.OPENROUTER_API_KEY,
+    higgsfieldConfigured: !!(process.env.HIGGSFIELD_API_KEY_ID && process.env.HIGGSFIELD_API_SECRET),
+    kieConfigured: !!process.env.KIE_AI_API_KEY
+  });
+});
+
+// Update environment keys in .env and runtime
+app.post('/api/settings/keys', (req, res) => {
+  const { openrouterKey, higgsfieldKeyId, higgsfieldSecret, kieKey } = req.body || {};
+  if (Object.values(req.body).some(v => typeof v !== 'string' || /[\r\n\"']/.test(v) || v.length > 2000)) return res.status(400).json({ok:false,error:'Invalid API key format.'});
+  const envPath = path.join(__dirname, '.env');
+  let envContent = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf8') : '';
+
+  function setEnvVar(name, val) {
+    if (typeof val !== 'string') return;
+    process.env[name] = val;
+    const re = new RegExp(`^${name}\\s*=.*$`, 'm');
+    if (re.test(envContent)) {
+      envContent = envContent.replace(re, () => `${name}="${val}"`);
+    } else {
+      envContent += `\n${name}="${val}"`;
+    }
+  }
+
+  if (typeof openrouterKey === 'string') {
+    setEnvVar('OPENROUTER_API_KEY', openrouterKey.trim());
+  }
+  if (typeof higgsfieldKeyId === 'string') {
+    setEnvVar('HIGGSFIELD_API_KEY_ID', higgsfieldKeyId.trim());
+  }
+  if (typeof higgsfieldSecret === 'string') {
+    setEnvVar('HIGGSFIELD_API_SECRET', higgsfieldSecret.trim());
+  }
+  if (process.env.HIGGSFIELD_API_KEY_ID && process.env.HIGGSFIELD_API_SECRET) {
+    setEnvVar('HIGGSFIELD_API_KEY', `${process.env.HIGGSFIELD_API_KEY_ID}:${process.env.HIGGSFIELD_API_SECRET}`);
+  }
+  if (higgsfieldKeyId === '' || higgsfieldSecret === '') setEnvVar('HIGGSFIELD_API_KEY','');
+  if (typeof kieKey === 'string') {
+    setEnvVar('KIE_AI_API_KEY', kieKey.trim());
+  }
+
+  try {
+    fs.writeFileSync(envPath, envContent.trim() + '\n', 'utf8');
+    res.json({
+      ok: true,
+      openrouterConfigured: !!process.env.OPENROUTER_API_KEY,
+      higgsfieldConfigured: !!(process.env.HIGGSFIELD_API_KEY_ID && process.env.HIGGSFIELD_API_SECRET),
+      kieConfigured: !!process.env.KIE_AI_API_KEY
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'Failed to write .env: ' + err.message });
+  }
 });
 
 // Ensure log file exists
@@ -430,6 +557,8 @@ app.get(['/second-brain', '/second-brain/', '/second-brain/index.html'], (req, r
   }
   let html = fs.readFileSync(indexPath, 'utf8');
   html = html
+    .replace(/<link rel="preconnect" href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>/g, '')
+    .replace(/<link href="https:\/\/fonts\.googleapis\.com\/css2\?[^>]*rel="stylesheet"[^>]*>/g, '<link rel="stylesheet" href="/vendor/design/fonts.css" />')
     .replace(/href="\/style\.css"/g, 'href="/second-brain/style.css"')
     .replace(/src="\/static-bridge\.js"/g, 'src="/second-brain/static-bridge.js"')
     .replace(/src="\/dist\/app\.js"/g, 'src="/second-brain/dist/app.js"');
@@ -545,7 +674,7 @@ app.get('/api/stats', (req, res) => {
     range,
     greeting: `${daypart}, ISSA.`,
     subtitle: 'Today at a glance.',
-    cwd: 'C:\\Bureau\\MORE\\projects\\opencode\\claude_code_os',
+    cwd: __dirname,
     total, done, failed, vpsChats, weekTotal,
     bucketsAll, bucketsDone, bucketsVps,
     models: MODELS,
@@ -560,7 +689,7 @@ app.get('/api/chats', (req, res) => {
     return res.json({ ok: true, chats: chatsCache.data, cached: true });
   }
   sshExec('hermes sessions list --limit 20 2>&1', { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
-    if (error && !String(stdout || '').trim()) {
+    if (error) {
       return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
     }
     const out = String(stdout || stderr || '');
@@ -581,7 +710,7 @@ app.get('/api/chats/:id', (req, res) => {
   const tmp = `/tmp/hermes-exp-${id}`;
   const remote = `rm -rf ${tmp} && mkdir -p ${tmp} && hermes sessions export --session-id ${id} --format md ${tmp} >/dev/null 2>&1; cat ${tmp}/${id}-session.md 2>&1`;
   sshExec(remote, { timeout: 60000, maxBuffer: 2 * 1024 * 1024 }, (error, stdout, stderr) => {
-    if (error && !String(stdout || '').trim()) {
+    if (error) {
       return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
     }
     const out = String(stdout || stderr || '');
@@ -605,7 +734,7 @@ app.get('/api/memory', (req, res) => {
   const remote = 'hermes memory status 2>&1; echo ---MEMFILES---; wc -c ~/.hermes/memories/MEMORY.md ~/.hermes/memories/USER.md 2>&1; echo ---MEMORYMD---; head -c 6000 ~/.hermes/memories/MEMORY.md 2>&1; echo; echo ---USERMD---; head -c 2000 ~/.hermes/memories/USER.md 2>&1';
   sshExec(remote, { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
     // Transport failure = empty stdout (remote never ran); stderr holds the ssh error.
-    if (error && !String(stdout || '').trim()) {
+    if (error) {
       return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
     }
     const out = String(stdout || stderr || '');
@@ -684,7 +813,7 @@ function fetchCronData(force) {
     }
     const remote = 'echo ---STATUS---; hermes cron status 2>&1; echo ---LIST---; hermes cron list 2>&1; echo ---RUNS---; hermes cron runs 2>&1 | head -n 40';
     sshExec(remote, { timeout: 40000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
-      if (error && !String(stdout || '').trim()) {
+      if (error) {
         return reject(new Error('VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200)));
       }
       const out = String(stdout || stderr || '');
@@ -1026,6 +1155,7 @@ app.post('/api/n8n/trigger/:id', async (req, res) => {
   if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
   const id = req.params.id;
   if (!/^[A-Za-z0-9_-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad workflow id.' });
+  if (req.body.payload != null && (typeof req.body.payload !== 'object' || Array.isArray(req.body.payload))) return res.status(400).json({ok:false,error:'payload must be a JSON object.'});
   const rawInput = (req.body && typeof req.body.payload === 'object' && req.body.payload) ? req.body.payload : (req.body || {});
   const inputPayload = Object.assign({}, rawInput);
   delete inputPayload.payload;
@@ -1074,11 +1204,9 @@ app.post('/api/n8n/toggle/:id', async (req, res) => {
       if (!cur || cur.id == null) return fail(404, 'Unknown workflow id.');
       want = !cur.active;
     }
-    localWorkflowOverrides.set(id, want);
+    await n8nReq('POST', `/api/v1/workflows/${encodeURIComponent(id)}/${want ? 'activate' : 'deactivate'}`);
+    localWorkflowOverrides.delete(id);
     n8nWorkflowCache = { at: 0, data: null };
-    try {
-      await n8nReq('POST', `/api/v1/workflows/${encodeURIComponent(id)}/${want ? 'activate' : 'deactivate'}`);
-    } catch { /* if remote n8n fails, override still holds */ }
     appendLog({ skill: 'n8n_toggle', model: id, status: 'done', detail: `${id} → ${want ? 'active' : 'inactive'}` });
     res.json({ ok: true, workflow: { id: String(id), active: want } });
   } catch (e) {
@@ -1106,24 +1234,7 @@ app.post('/api/chat', (req, res) => {
 
   const escaped = finalMessage.replace(/"/g, '\\"');
   const cmd = `claude -p "${escaped}" --model ${model}`;
-  exec(cmd, { timeout: 120000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
-    const notFound = error && (error.code === 'ENOENT' ||
-      /not recognized|not found|command not found|ENOENT/i.test(String((error.message || '') + ' ' + (stderr || ''))));
-    if (notFound) {
-      const out = hermesMockAnswer(message, model, effort);
-      appendLog({ skill, model, status: 'done (mock)', detail: out.slice(0, 300).replace(/\n/g, ' | ') });
-      return res.json({ ok: true, mocked: true, model, effort, output: out });
-    }
-    // Demo-friendly: unknown demo model names (grok-*, gpt-*-sol, fable-5…)
-    // are rejected by the real CLI — fall back to a styled Hermes answer
-    // instead of a hard 500 so the cockpit still looks like the screenshots.
-    const blob = String((stderr || '') + '\n' + (stdout || '') + '\n' + (error.message || ''));
-    if (error && /not a model|unrecognized_model|Unknown model/i.test(blob)) {
-      const out = hermesMockAnswer(message, model, effort) +
-        `\n\n(note: CLI doesn't recognize model "${model}" — showing Hermes-style mock)`;
-      appendLog({ skill, model, status: 'done (mock-model)', detail: out.slice(0, 300).replace(/\n/g, ' | ') });
-      return res.json({ ok: true, mocked: true, model, effort, output: out });
-    }
+  execFile('claude', ['-p', finalMessage, '--model', model], { windowsHide:true, timeout: 120000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
     if (error) {
       const errDetail = (stderr || error.message || 'Unknown error').slice(0, 1000);
       appendLog({ skill, model, status: 'failed', detail: errDetail });
@@ -1170,13 +1281,14 @@ const cronPids = new Map();
 app.get('/api/cron/log/:jobId', (req, res) => {
   const id = req.params.jobId;
   if (!/^[A-Za-z0-9_-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad job id.' });
-  const remote = `test -f /tmp/cron-manual-${id}.log && tail -n 200 /tmp/cron-manual-${id}.log || echo "[scheduler] Job ${id} queued. Manual run in progress..."`;
+  const remote = `test -f /tmp/cron-manual-${id}.log && tail -n 200 /tmp/cron-manual-${id}.log || echo __NO_LOG__`;
   sshExec(remote, { timeout: 25000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
     const log = String(stdout || stderr || '').trim();
-    if (error && !log) {
+    if (error) {
       return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
     }
-    res.json({ ok: true, job: { id }, log: log || `[scheduler] Job ${id} execution output recorded.`, completed: true });
+    if (log === '__NO_LOG__') return res.status(404).json({ok:false,error:'No manual run log exists for this job yet.'});
+    res.json({ ok: true, job: { id }, log, completed: null });
   });
 });
 // Name or id accepted — resolved against the LIVE job list, so only known
@@ -1214,7 +1326,7 @@ app.post('/api/cron/trigger', async (req, res) => {
   cronInFlight.add(job.id);
   appendLog({ skill: 'manual_cron', model: job.id, status: 'running', detail: job.name });
   const log = `/tmp/cron-manual-${job.id}.log`;
-  const initCmd = `echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] Manual run triggered for '${job.name}' (id: ${job.id})" > "${log}" && nohup hermes cron run ${job.id} >> "${log}" 2>&1 & echo "PID:$!"`;
+  const initCmd = `printf '%s\\n' ${shQuote('Manual run triggered for ' + job.name + ' (id: ' + job.id + ')')} > ${shQuote(log)} && nohup hermes cron run ${job.id} >> ${shQuote(log)} 2>&1 & echo "PID:$!"`;
   sshExec(initCmd, { timeout: 30000 }, (error, stdout, stderr) => {
     cronInFlight.delete(job.id);
     const so = String(stdout || '');
@@ -1235,7 +1347,8 @@ app.post('/api/cron/trigger', async (req, res) => {
 });
 
 // Chat with the real Hermes agent on the VPS
-app.post('/api/hermes', (req, res) => {
+app.post('/api/hermes', handleHermesChat);
+function handleHermesChat(req, res) {
   const message = typeof req.body?.message === 'string' ? req.body.message.slice(0, 4000) : '';
   // Hermes model format e.g. anthropic/claude-sonnet-4 — strict charset, else VPS default
   const rawModel = typeof req.body?.model === 'string' ? req.body.model.trim().slice(0, 80) : '';
@@ -1287,9 +1400,14 @@ app.post('/api/hermes', (req, res) => {
 
   sshExec(remote, { timeout: 300000, maxBuffer: 2 * 1024 * 1024 }, (error, stdout, stderr) => {
     release();
-    if (error && !String(stdout || '').trim()) {
+    if (error) {
       const errDetail = (String(stderr || error.message || 'SSH failed')).slice(0, 1000);
       appendLog({ skill: 'hermes-vps', model: modelTag, status: 'failed', detail: errDetail.replace(/\n/g, ' | ') });
+      if (req.allowFallback && openrouterService.getApiKey(req.body.apiKey)) {
+        req.wasFallback = true;
+        req.body = {...req.body, model:req.body.fallbackModel || 'openai/gpt-4o-mini'};
+        return handleOpenRouterChat(req,res);
+      }
       return res.status(502).json({ ok: false, via: 'vps', error: 'VPS unreachable: ' + errDetail });
     }
     const out = String(stdout || stderr || '');
@@ -1308,6 +1426,12 @@ app.post('/api/hermes', (req, res) => {
     }
     return res.json({ ok: true, via: 'vps', mocked: false, model: modelTag, session: sid, brainContext: brainContextAdded, output: clean.slice(0, 8000) || '(empty)' });
   });
+}
+
+app.post('/api/operator/chat', (req,res) => {
+  if (req.body.provider === 'openrouter') return handleOpenRouterChat(req,res);
+  req.allowFallback = true;
+  return handleHermesChat(req,res);
 });
 
 // Read execution log
@@ -1352,7 +1476,7 @@ app.post('/api/run-agent', (req, res) => {
     const remote = `hermes chat -q ${shQuote(msg)} --cli -Q --max-turns 4`;
     appendLog({ skill, model: 'hermes-vps', status: 'running', detail: `Hermes VPS skill execution: /${skill}${reason ? ' (' + reason + ')' : ''}` });
     sshExec(remote, { timeout: 90000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
-      if (error && !String(stdout || '').trim()) {
+      if (error) {
         appendLog({ skill, model: 'hermes-vps', status: 'failed', detail: stderr || error.message });
         return res.status(502).json({ ok: false, runner: 'hermes', error: 'Hermes VPS error: ' + (stderr || error.message) });
       }
@@ -1369,13 +1493,10 @@ app.post('/api/run-agent', (req, res) => {
 
   // Claude CLI runner with auto-fallback to Hermes VPS
   const basePrompt = `/${skill}${promptOverride ? ' ' + promptOverride : ''}`;
-  const escapedPrompt = basePrompt.replace(/"/g, '\\"');
   const targetModel = model || 'sonnet';
-  const cmd = `claude -p "${escapedPrompt}" --model ${targetModel}`;
+  appendLog({ skill, model: targetModel, status: 'running', detail: 'Claude CLI request started' });
 
-  appendLog({ skill, model: targetModel, status: 'running', detail: `cmd: ${cmd}` });
-
-  exec(cmd, { timeout: 60000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
+  execFile('claude', ['-p', basePrompt, '--model', targetModel], { windowsHide:true, timeout: 60000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
     const errText = String((error && error.message) || '') + ' ' + String(stderr || '');
     const isAuthError = /OAuth session expired|not authenticated|login|token/i.test(errText);
     const notFound = error && (error.code === 'ENOENT' || /not recognized|not found|command not found/i.test(errText));
@@ -1418,7 +1539,7 @@ app.get('/api/websites', (req, res) => {
     const list = websitesService.listWebsites();
     res.json({ ok: true, websites: list });
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
@@ -1428,16 +1549,18 @@ app.get('/api/websites/:id', (req, res) => {
     if (!site) return res.status(404).json({ ok: false, error: 'Website not found' });
     res.json({ ok: true, website: site });
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
 app.post('/api/websites', (req, res) => {
   try {
     const { name, template } = req.body;
-    if (!name) return res.status(400).json({ ok: false, error: 'Website name is required' });
+    if (typeof name !== 'string' || !name.trim() || name.length > 120) return res.status(400).json({ ok: false, error: 'Website name is required' });
+    if (template != null && !['jack-ai','saas'].includes(template)) return res.status(400).json({ok:false,error:'Choose a supported starting template.'});
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `site-${Date.now()}`;
-    
+
+    if (websitesService.getWebsite(id)) return res.status(409).json({ok:false,error:'A website with that name already exists.'});
     // Seed new site from jack-ai template or bare
     const templateSite = websitesService.getWebsite('jack-ai') || {};
     const newSite = {
@@ -1450,10 +1573,17 @@ app.post('/api/websites', (req, res) => {
       updatedAt: new Date().toISOString(),
       versions: [{ version: 1, savedAt: new Date().toISOString(), note: 'Site created' }]
     };
+    if (template === 'saas') newSite.copy = {
+      hero:{line1:'One workspace.',line2:'Your agents in motion.',line3:'Built around your team.',subtext:'Bring your tools, tasks, and approvals into one clear workflow.',cta:'Explore the workspace'},
+      work:{item1_badge:'Connect',item1_title:'Bring your tools together',item1_desc:'See connected services in one place.',item2_badge:'Run',item2_title:'Launch work with context',item2_desc:'Give agents the right inputs and review their output.',item3_badge:'Review',item3_title:'Stay in control',item3_desc:'Track progress and decide what ships.'},
+      about:{headline:'A practical home for your AI work',body:'Give your team a shared view of tasks, context and results.',founder:''},
+      method:{step1:'01 Connect your tools',step2:'02 Set the task',step3:'03 Review the result',step4:'04 Improve the workflow'},
+      footer:{headline:'Ready to build your workflow?',email:'hello@example.com',copyright:`© 2026 ${name}.`}
+    };
     const saved = websitesService.saveWebsite(id, newSite);
     res.json({ ok: true, website: saved });
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
@@ -1461,83 +1591,239 @@ app.put('/api/websites/:id', (req, res) => {
   try {
     const { id } = req.params;
     const updates = req.body;
+    if (!websitesService.getWebsite(id)) return res.status(404).json({ok:false,error:'Website not found.'});
     const saved = websitesService.saveWebsite(id, updates);
     appendLog({ skill: 'website_os', model: 'local_editor', status: 'done', detail: `Saved website ${id} v${saved.version}` });
     res.json({ ok: true, website: saved });
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
 app.post('/api/websites/:id/slop-scan', (req, res) => {
   try {
     const { text } = req.body;
+    if (typeof text !== 'string' || text.length > 100000) return res.status(400).json({ok:false,error:'text must be a string under 100,000 characters.'});
     const result = websitesService.scanSlop(text || '');
     res.json({ ok: true, result });
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
 app.post('/api/websites/:id/generate-asset', async (req, res) => {
   try {
-    const { prompt, style, assetType, model, productSlug, apiKey } = req.body;
+    const {provider = 'kie', prompt, model, productSlug, apiKey, keyId, keySecret} = req.body;
+    if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 10000) return res.status(400).json({ok:false,error:'Prompt must contain 1–10,000 characters.'});
+    if (model != null && (typeof model !== 'string' || !/^[\w./:-]{1,150}$/.test(model))) return res.status(400).json({ok:false,error:'Invalid model.'});
+    if (apiKey != null && (typeof apiKey !== 'string' || apiKey.length > 2000 || /[\r\n]/.test(apiKey))) return res.status(400).json({ok:false,error:'Invalid API key parameter.'});
+    if (keyId != null && (typeof keyId !== 'string' || keyId.length > 2000 || /[\r\n]/.test(keyId))) return res.status(400).json({ok:false,error:'Invalid key ID parameter.'});
+    if (keySecret != null && (typeof keySecret !== 'string' || keySecret.length > 2000 || /[\r\n]/.test(keySecret))) return res.status(400).json({ok:false,error:'Invalid key secret parameter.'});
+    if (productSlug && (typeof productSlug !== 'string' || !/^[a-z0-9-]+$/.test(productSlug))) return res.status(400).json({ok:false,error:'Invalid product slug.'});
 
-    // 1. Try real Kie.ai generation if API key is provided or configured
-    const activeKey = apiKey || req.headers['x-kie-api-key'] || process.env.KIE_AI_API_KEY;
-    if (activeKey) {
-      try {
-        const kieRes = await websitesService.generateKieAsset({
-          prompt,
-          model: model || 'flux-schnell',
-          productSlug: productSlug || null,
-          apiKey: activeKey
-        });
-        return res.json({
-          ok: true,
-          url: kieRes.mediaUrl,
-          localPath: kieRes.localPath,
-          taskId: kieRes.taskId,
-          provider: 'kie.ai',
-          model: kieRes.model
-        });
-      } catch (kieErr) {
-        console.warn('Kie.ai error, falling back to curated assets:', kieErr.message);
+    const prov = String(provider || 'kie').toLowerCase();
+    if (prov === 'higgsfield') {
+      const result = await websitesService.generateHiggsfieldAsset({
+        prompt,
+        model: model || 'higgsfield-ai/marketing-studio',
+        productSlug,
+        keyId: keyId || req.get('x-hf-key-id') || process.env.HIGGSFIELD_API_KEY_ID,
+        keySecret: keySecret || req.get('x-hf-key-secret') || process.env.HIGGSFIELD_API_SECRET
+      });
+      return res.json({ok:true, url:result.mediaUrl, ...result, provider:'higgsfield'});
+    } else {
+      const result = await websitesService.generateKieAsset({
+        prompt,
+        model: model || 'flux-schnell',
+        productSlug,
+        apiKey: apiKey || req.get('x-kie-api-key') || process.env.KIE_AI_API_KEY
+      });
+      return res.json({ok:true, url:result.mediaUrl, ...result, provider:'kie.ai'});
+    }
+  } catch (error) { res.status(502).json({ok:false,error:error.message}); }
+});
+
+// AI Website Design & Copy Assistant (OpenRouter + Kie.ai / Higgsfield)
+app.post('/api/websites/:id/ai-assist', async (req, res) => {
+  try {
+    const siteId = req.params.id;
+    const site = websitesService.getWebsite(siteId);
+    if (!site) return res.status(404).json({ ok: false, error: 'Website not found' });
+
+    const { prompt, selectedElement, model = 'anthropic/claude-3.7-sonnet', apiKey } = req.body;
+    if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 10000) {
+      return res.status(400).json({ ok: false, error: 'Prompt is required' });
+    }
+    if (typeof model !== 'string' || !/^[\w./:-]{1,150}$/.test(model) || (apiKey != null && (typeof apiKey !== 'string' || /[\r\n]/.test(apiKey) || apiKey.length > 2000)) || (selectedElement != null && (typeof selectedElement !== 'object' || Array.isArray(selectedElement)))) return res.status(400).json({ok:false,error:'Invalid assistant parameters.'});
+
+    const isArabic = /[\u0600-\u06FF]/.test(site.copy?.hero?.line1 || '') || site.id === 'tuiglo-store';
+
+    // System instruction for the Website AI Assistant
+    const systemPrompt = `You are an elite AI Website Designer, Copywriter, and Visual Director.
+You are helping the user edit the website "${site.name}" (ID: "${site.id}").
+Website context: ${site.tagline || ''}
+Primary Language: ${isArabic ? 'Arabic (Modern, authentic Moroccan/Middle-Eastern ecommerce or agency tone)' : 'English'}.
+
+Current Website Copy:
+- Hero Eyebrow (hero.line1): "${site.copy?.hero?.line1 || ''}"
+- Hero Line 2 (hero.line2): "${site.copy?.hero?.line2 || ''}"
+- Hero Accent Line 3 (hero.line3): "${site.copy?.hero?.line3 || ''}"
+- Hero Subtext (hero.subtext): "${site.copy?.hero?.subtext || ''}"
+- CTA Button (hero.cta): "${site.copy?.hero?.cta || ''}"
+- About Headline (about.headline): "${site.copy?.about?.headline || ''}"
+- About Story (about.body): "${site.copy?.about?.body || ''}"
+- About Founder (about.founder): "${site.copy?.about?.founder || ''}"
+- Card 1: "${site.copy?.work?.item1_title || ''}" - "${site.copy?.work?.item1_desc || ''}"
+- Card 2: "${site.copy?.work?.item2_title || ''}" - "${site.copy?.work?.item2_desc || ''}"
+- Card 3: "${site.copy?.work?.item3_title || ''}" - "${site.copy?.work?.item3_desc || ''}"
+- Footer Headline (footer.headline): "${site.copy?.footer?.headline || ''}"
+
+Selected Element: ${selectedElement ? JSON.stringify(selectedElement) : 'None (Full Page)'}
+
+User Request: "${prompt.trim()}"
+
+TASK:
+Determine what the user wants to accomplish:
+1. "UPDATE_COPY": User wants to rephrase, shorten, expand, improve, or replace text/copy (such as hero eyebrow, headline, subtext, button, card description, etc.).
+2. "GENERATE_MEDIA": User wants to change, generate, or replace images, hero section media, visual graphics, or photography (e.g. mentions hero media, image, picture, photo, background, visual, etc.).
+3. "GENERAL_ADVICE": User is asking for advice or questions without a direct edit.
+
+You MUST respond strictly with a valid JSON object (no markdown code blocks, just raw JSON):
+{
+  "action": "UPDATE_COPY" | "GENERATE_MEDIA" | "GENERAL_ADVICE",
+  "targetKey": "hero.line1" (or the appropriate dot-notation copy key like "hero.line2", "hero.subtext", "hero.cta", "about.headline", "about.body", etc.),
+  "newValue": "The updated copy string in the proper language (${isArabic ? 'Arabic' : 'English'})",
+  "mediaPrompt": "Detailed commercial photography/render prompt for image generation if action is GENERATE_MEDIA",
+  "assetId": "hero-orb" (or the targeted graphic asset id),
+  "explanation": "Short, clear explanation of the enhancement made"
+}`;
+
+    // Query OpenRouter
+    const aiResponse = await openrouterService.chatCompletion({
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: prompt }
+      ],
+      model: model || 'anthropic/claude-3.7-sonnet',
+      temperature: 0.7,
+      max_tokens: 1500,
+      apiKey
+    });
+
+    let raw = aiResponse.content.trim();
+    raw = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+
+    let parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (m) {
+        try { parsed = JSON.parse(m[0]); } catch {}
       }
     }
 
-    // Curated high aesthetic assets matching modern Web3/AI studios (like 21st.dev / Higgsfield)
-    const PRESETS = {
-      '3d-orb': [
-        'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1633493106115-612660a9f5d3?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80'
-      ],
-      'chrome-fluid': [
-        'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1000&q=80',
-        'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80'
-      ],
-      'hardware': [
-        'https://images.unsplash.com/photo-1589254065878-42c9da997008?auto=format&fit=crop&w=1000&q=80',
-        'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=1000&q=80'
-      ],
-      'portrait': [
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80'
-      ]
-    };
-    const key = style && PRESETS[style] ? style : (assetType === 'portrait' ? 'portrait' : '3d-orb');
-    const pool = PRESETS[key] || PRESETS['3d-orb'];
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    res.json({
+    if (!parsed) {
+      return res.json({
+        ok: true,
+        action: 'GENERAL_ADVICE',
+        explanation: raw,
+        site
+      });
+    }
+
+    // Handle GENERATE_MEDIA
+    if (parsed.action === 'GENERATE_MEDIA' && parsed.mediaPrompt) {
+      try {
+        const genRes = await websitesService.generateKieAsset({
+          prompt: parsed.mediaPrompt,
+          model: 'flux-schnell',
+          productSlug: site.id === 'tuiglo-store' ? 'backpack' : null
+        });
+
+        const assetId = parsed.assetId || 'hero-orb';
+        const graphics = Array.isArray(site.graphics) ? [...site.graphics] : [];
+        let existingG = graphics.find(g => g.id === assetId);
+        if (existingG) {
+          existingG.url = genRes.mediaUrl;
+        } else {
+          graphics.push({
+            id: assetId,
+            title: `AI Generated ${assetId}`,
+            type: 'IMAGE',
+            dimensions: '1200 x 1200',
+            tags: ['AI Generated', 'Kie.ai'],
+            url: genRes.mediaUrl
+          });
+        }
+
+        const updatedSite = websitesService.saveWebsite(site.id, { graphics, saveNote: `AI Generated media for ${assetId}` });
+        return res.json({
+          ok: true,
+          action: 'GENERATE_MEDIA',
+          type: 'GENERATE_MEDIA',
+          assetId,
+          url: genRes.mediaUrl,
+          assetUrl: genRes.mediaUrl,
+          explanation: parsed.explanation || `Generated new ${assetId} visual with Kie.ai Flux.`,
+          message: parsed.explanation || `Generated new ${assetId} visual with Kie.ai Flux.`,
+          site: updatedSite
+        });
+      } catch (genErr) {
+        console.warn('AI media generation error:', genErr.message);
+        return res.json({
+          ok: true,
+          action: 'GENERAL_ADVICE',
+          type: 'GENERAL_ADVICE',
+          explanation: `Media prompt ready: "${parsed.mediaPrompt}". (Generation notice: ${genErr.message})`,
+          message: `Media prompt ready: "${parsed.mediaPrompt}". (Generation notice: ${genErr.message})`,
+          site
+        });
+      }
+    }
+
+    // Reject malformed model output before using it as a property path.
+    if (parsed.action === 'UPDATE_COPY' && (typeof parsed.targetKey !== 'string' || !/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(parsed.targetKey) || /__proto__|constructor|prototype/.test(parsed.targetKey) || typeof parsed.newValue !== 'string')) return res.status(502).json({ok:false,error:'AI returned an invalid copy edit.'});
+    // Handle UPDATE_COPY
+    if (parsed.action === 'UPDATE_COPY' && parsed.targetKey && parsed.newValue) {
+      const keys = parsed.targetKey.split('.');
+      const copy = JSON.parse(JSON.stringify(site.copy || {}));
+
+      let curr = copy;
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (!curr[keys[i]]) curr[keys[i]] = {};
+        curr = curr[keys[i]];
+      }
+      curr[keys[keys.length - 1]] = parsed.newValue;
+
+      const updatedSite = websitesService.saveWebsite(site.id, { copy, saveNote: `AI Copy update: ${parsed.targetKey}` });
+      return res.json({
+        ok: true,
+        action: 'UPDATE_COPY',
+        type: 'UPDATE_COPY',
+        targetKey: parsed.targetKey,
+        newValue: parsed.newValue,
+        suggestedText: parsed.newValue,
+        updatedCopy: updatedSite.copy,
+        explanation: parsed.explanation || `Updated ${parsed.targetKey} successfully.`,
+        message: parsed.explanation || `Updated ${parsed.targetKey} successfully.`,
+        site: updatedSite
+      });
+    }
+
+    // Default return
+    return res.json({
       ok: true,
-      url: chosen,
-      prompt: prompt || 'Abstract 3D aesthetic element',
-      style: key,
-      provider: 'curated'
+      action: parsed.action || 'GENERAL_ADVICE',
+      type: parsed.action || 'GENERAL_ADVICE',
+      explanation: parsed.explanation || raw,
+      message: parsed.explanation || raw,
+      site
     });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+
+  } catch (err) {
+    console.error('Website AI assist error:', err);
+    res.status(500).json({ ok: false, error: err.message });
   }
 });
 
@@ -1547,7 +1833,7 @@ app.get('/api/websites/tuiglo-store/products', (req, res) => {
     const products = websitesService.getTuigloProducts();
     res.json({ ok: true, count: products.length, products });
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
@@ -1557,7 +1843,7 @@ app.post('/api/websites/tuiglo-store/products/:id', (req, res) => {
     if (!result.success) return res.status(400).json({ ok: false, error: result.error });
     res.json({ ok: true, result });
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
@@ -1565,31 +1851,37 @@ app.post('/api/websites/tuiglo-store/products/:id', (req, res) => {
 app.post('/api/websites/tuiglo-store/git-publish', (req, res) => {
   try {
     const msg = req.body?.message || 'Update products and copy via Website OS [Issa Bengassem]';
+    if (typeof msg !== 'string' || msg.length > 200 || /[\r\n]/.test(msg)) return res.status(400).json({ok:false,error:'Invalid commit message.'});
     const result = websitesService.publishTuigloGit(msg);
     res.json({ ok: true, result });
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
 // Tuiglo Local Dev Server Check
 app.get('/api/websites/tuiglo-store/dev-server-status', (req, res) => {
   const http = require('http');
-  const checkReq = http.get('http://127.0.0.1:3001/backpacks', { timeout: 2500 }, (resp) => {
-    res.json({ ok: true, active: resp.statusCode === 200, port: 3001, url: 'http://127.0.0.1:3001/backpacks' });
+  const checkReq = http.get('http://127.0.0.1:3002/', { timeout: 2500 }, (resp) => {
+    res.json({ ok: true, active: resp.statusCode === 200, port: 3002, url: 'http://127.0.0.1:3002/' });
     resp.resume();
   });
+  checkReq.on('timeout', () => checkReq.destroy(new Error('Store timeout')));
   checkReq.on('error', () => {
-    res.json({ ok: true, active: false, port: 3001, url: 'http://127.0.0.1:3001/backpacks' });
+    res.json({ ok: true, active: false, port: 3002, url: 'http://127.0.0.1:3002/' });
   });
 });
 
 // Serve live iframe preview
+function localizePreviewFonts(html) {
+  return html.replace(/<link rel="preconnect" href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>/g,'')
+    .replace(/<link href="https:\/\/fonts\.googleapis\.com\/css2\?[^>]*rel="stylesheet"[^>]*>/g,'<link rel="stylesheet" href="/vendor/design/fonts.css" />');
+}
 app.get('/api/websites/:id/preview', (req, res) => {
   try {
     const site = websitesService.getWebsite(req.params.id);
     if (!site) return res.status(404).send('<h1>Website not found</h1>');
-    const html = websitesService.renderSiteHtml(site);
+    const html = localizePreviewFonts(websitesService.renderSiteHtml(site));
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(html);
   } catch (e) {
@@ -1607,18 +1899,175 @@ app.get('/api/websites/:id/export', (req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(html);
   } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
+    res.status(e.status || 500).json({ ok: false, error: e.message });
   }
 });
 
+// ==========================================
+// OPENROUTER: Multi-LLM Chat Engine
+// ==========================================
+app.get('/api/openrouter/models', (req, res) => {
+  res.json({ ok: true, models: openrouterService.POPULAR_MODELS });
+});
+
+app.post('/api/chat/openrouter', handleOpenRouterChat);
+async function handleOpenRouterChat(req, res) {
+  const message = typeof req.body?.message === 'string' ? req.body.message.slice(0, 4000) : '';
+  const model = req.body?.model || 'anthropic/claude-3.7-sonnet';
+  const useBrain = req.body?.useBrain !== false;
+  let messages = Array.isArray(req.body?.messages) ? [...req.body.messages] : [];
+
+  if (typeof model !== 'string' || !/^[\w./:-]{1,160}$/.test(model) || messages.length > 100 || messages.some(m => !m || !['user','assistant','system'].includes(m.role) || typeof m.content !== 'string' || m.content.length > 20000)) return res.status(400).json({ok:false,error:'Invalid model or message history.'});
+  if (!message && messages.length === 0) {
+    return res.status(400).json({ ok: false, error: 'Empty message' });
+  }
+
+  appendLog({
+    skill: 'openrouter_chat',
+    model,
+    status: 'running',
+    detail: (message || messages[messages.length - 1]?.content || '').slice(0, 160)
+  });
+
+  // Ground with Second Brain context if enabled
+  let brainSnippet = '';
+  if (useBrain) {
+    const query = message || (messages.length > 0 ? messages[messages.length - 1].content : '');
+    brainSnippet = buildKnowledgeContext(query);
+  }
+
+  if (messages.length === 0 && message) {
+    let userPrompt = message;
+    if (brainSnippet) userPrompt += brainSnippet;
+    messages.push({ role: 'user', content: userPrompt });
+  } else if (messages.length > 0 && brainSnippet) {
+    const last = messages[messages.length - 1];
+    if (last.role === 'user') {
+      last.content = last.content + brainSnippet;
+    }
+  }
+
+  try {
+    const result = await openrouterService.chatCompletion({
+      messages,
+      model,
+      apiKey: req.body?.apiKey
+    });
+
+    appendLog({
+      skill: 'openrouter_chat',
+      model: result.model,
+      status: 'done',
+      detail: result.content.slice(0, 200).replace(/\n/g, ' ')
+    });
+
+    res.json({
+      ok: true,
+      model: result.model,
+      via: 'openrouter', fallback: !!req.wasFallback,
+      output: result.content,
+      content: result.content,
+      usage: result.usage,
+      grounded: !!brainSnippet
+    });
+  } catch (err) {
+    appendLog({ skill: 'openrouter_chat', model, status: 'failed', detail: err.message });
+    res.status(500).json({ ok: false, error: err.message });
+  }
+}
+
+// ==========================================
+// DESIGN STUDIO: Higgsfield AI & Kie.ai
+// ==========================================
+require('./lib/design_routes')(app, { kie: kieService, hf: higgsfieldService, root: __dirname, storePublic: TUIGLO_PUBLIC, log: appendLog });
+
+app.get('/api/design/library', (req, res) => {
+  try {
+    const library = higgsfieldService.getMediaLibrary();
+    res.json({ ok: true, items: library });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.delete('/api/design/library/:id', (req, res) => {
+  try {
+    const { id } = req.params;
+    const removed = higgsfieldService.deleteMediaItem(id);
+    res.json({ ok: true, removed });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/design/insights', (req, res) => {
+  try {
+    const library = higgsfieldService.getMediaLibrary();
+    const hfConfigured = !!(process.env.HIGGSFIELD_API_KEY_ID && process.env.HIGGSFIELD_API_SECRET);
+    const kieConfigured = !!process.env.KIE_AI_API_KEY;
+
+    let totalSizeBytes = 0;
+    try {
+      if (fs.existsSync(higgsfieldService.MEDIA_DIR)) {
+        const files = fs.readdirSync(higgsfieldService.MEDIA_DIR);
+        for (const f of files) {
+          try {
+            const st = fs.statSync(path.join(higgsfieldService.MEDIA_DIR, f));
+            if (st.isFile()) totalSizeBytes += st.size;
+          } catch {}
+        }
+      }
+    } catch {}
+    const storageMB = (totalSizeBytes / (1024 * 1024)).toFixed(2);
+
+    res.json({
+      ok: true,
+      totalMedia: library.length,
+      imagesCount: library.filter(i => i.type === 'image').length,
+      videosCount: library.filter(i => i.type === 'video').length,
+      storageMB,
+      providers: {
+        higgsfield: { configured: hfConfigured, label: 'Higgsfield AI (Marketing Studio / Soul 2)' },
+        kie: { configured: kieConfigured, label: 'Kie.ai Engine (Qwen / Ideogram / Flux)' }
+      },
+      recent: library.slice(0, 10)
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// API/static misses must never return the dashboard inside a script or iframe.
+app.use('/api', (req,res) => res.status(404).json({ok:false,error:'API route not found.'}));
+app.use((err,req,res,next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status || 500;
+  res.status(status).json({ok:false,error:err.type === 'entity.too.large' ? 'Request body is too large.' : err.type === 'entity.parse.failed' ? 'Invalid JSON body.' : status < 500 ? err.message : 'Unexpected server error.'});
+});
+app.get(/\.[a-z0-9]+$/i, (req,res) => res.status(404).send('Resource not found'));
 // SPA fallback
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
+const http = require('http');
 const server = app.listen(PORT, BIND_HOST, () => {
   console.log(`Agentic OS Dashboard running at http://${BIND_HOST}:${PORT}${DASH_TOKEN ? ' (token auth on)' : ' (no token — localhost only)'}`);
 });
+
+const ALT_PORT = Number(process.env.DASH_MIRROR_PORT || (Number(PORT) === 3000 ? 3001 : Number(PORT) + 1));
+server.on('error', err => { console.error('Dashboard could not start:', err.code); process.exitCode = 1; });
+let altServer = null;
+try {
+  altServer = http.createServer(app);
+  altServer.listen(ALT_PORT, BIND_HOST, () => {
+    console.log(`Dual-port mirror running at http://${BIND_HOST}:${ALT_PORT}`);
+  });
+  altServer.on('error', (err) => {
+    console.warn('Dashboard mirror unavailable:', err.code);
+  });
+} catch (e) {}
 
 // ---- Web Terminal: WS /ws/terminal -> local PTY or ssh2 PTY shell on the VPS ----
 const WebSocket = require('ws');
@@ -1639,7 +2088,22 @@ function sshTerminalCandidates() {
 }
 
 const LOCAL_IPS = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-const wss = new WebSocket.Server({ server, path: '/ws/terminal' });
+const wss = new WebSocket.Server({ noServer: true });
+
+function handleWsUpgrade(req, socket, head) {
+  if (req.url && req.url.startsWith('/ws/terminal')) {
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      wss.emit('connection', ws, req);
+    });
+  } else {
+    socket.destroy();
+  }
+}
+
+server.on('upgrade', handleWsUpgrade);
+if (altServer) {
+  altServer.on('upgrade', handleWsUpgrade);
+}
 
 wss.on('connection', (ws, req) => {
   const remote = req.socket && req.socket.remoteAddress;
@@ -1680,6 +2144,7 @@ wss.on('connection', (ws, req) => {
       const shell = process.env.SHELL || (process.platform === 'win32' ? 'powershell.exe' : 'bash');
       const cwd = process.env.USERPROFILE || process.cwd();
       ptyProcess = nodePty.spawn(shell, [], {
+        useConptyDll: process.platform === 'win32',
         name: 'xterm-256color',
         cols: 100,
         rows: 30,
@@ -1697,6 +2162,7 @@ wss.on('connection', (ws, req) => {
 
       ptyProcess.onExit(({ exitCode, signal }) => {
         appendLog({ skill: 'web_terminal', model: 'local_windows', status: 'done', detail: `Local PTY exited (code: ${exitCode}, signal: ${signal})` });
+        ptyProcess = null;
         killLocal();
       });
 
