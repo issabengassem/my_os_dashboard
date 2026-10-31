@@ -1,0 +1,110 @@
+{
+  "home": {
+    "view": "home",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "websites": {
+    "view": "websites",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "design": {
+    "view": "design",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "skills": {
+    "view": "skills",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "memory": {
+    "view": "memory",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "brain": {
+    "view": "brain",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "activity": {
+    "view": "activity",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "agent": {
+    "view": "agent",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "chats": {
+    "view": "chats",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "cron": {
+    "view": "cron",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "workflows": {
+    "view": "workflows",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  },
+  "terminal": {
+    "view": "terminal",
+    "docWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasHScroll": false,
+    "issuesCount": 0,
+    "issues": []
+  }
+}

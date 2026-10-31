@@ -148,8 +148,7 @@
   },
   {
     "route": "/store-preview/",
-    "status": 200,
-    "content_type": "text/html; charset=utf-8",
-    "final_url": "http://127.0.0.1:3003/"
+    "status": 503,
+    "error": "<!doctype html><html><body style=\"background:#0b1012;color:#d7ded9;font:16px system-ui;padding:32px\"><h2>Tuiglo preview "
   }
 ]

@@ -1,0 +1,142 @@
+{
+  "home": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "websites": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "design": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "skills": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "memory": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "brain": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "activity": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "agent": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "chats": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "cron": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "workflows": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "terminal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "modal_settingsModal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "modal_skillDocsModal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "modal_confirmModal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "modal_logModal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "modal_wNewSiteModal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "modal_wAssetModal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "modal_wfPayloadModal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  },
+  "modal_wfTriggerModal": {
+    "windowWidth": 375,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "hasDocHScroll": false,
+    "overflowingElements": []
+  }
+}

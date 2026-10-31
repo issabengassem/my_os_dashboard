@@ -60,6 +60,14 @@ Scheduled Task instead, but requires an elevated shell.
 | `N8N_BASE_URL` / `N8N_API_KEY` | `https://n8n.reservecut.me` / _(empty)_ | n8n instance + API key (local `.env` wins, `process.env` fallback; `.env` is git-ignored) |
 | `SKILLS_DIR` | _(unset)_ | when set, replaces both skill folders outright; otherwise `./skills` + `~/.claude/skills` merge |
 
+## Local Second Brain memory
+
+The Second Brain sync builds a private snapshot in `data/second-brain/` from the existing AI OS categories plus BENGASSEM-EA context, decision history, project READMEs, skill observations, and AI Build Lab brand notes. Source repositories and the canonical Wiki stay read-only. Credentials, hidden folders, application code, and build output are excluded from the EA import. The generated snapshot is git-ignored.
+
+Set `AI_OS_DIR` to the AI OS folder and `EA_MEMORY_DIR` to the executive-assistant folder in `.env` if the defaults differ on your machine. The default EA folder is `C:\Bureau\BENGASSEM-EA`. The AI OS `apps/3d-brain` renderer and exported `buildGraph` function are required.
+
+Open **Second Brain → Sync & Rebuild Brain** after restarting the server. Source checks compare content hashes recursively and report added, modified, and removed documents, including edits that preserve file timestamps. Sync refreshes the 3D graph, note viewer, search, and chat context together; failed builds preserve the previous snapshot. Missing source paths appear as warnings. Search also reads note bodies so later decision-log entries are discoverable. Dated source material remains dated evidence, not verified current business status.
+
 ## SSH & failover
 
 - All VPS calls use `ssh -i KEY -o BatchMode=yes -o ConnectTimeout=15` via `execFile` argv

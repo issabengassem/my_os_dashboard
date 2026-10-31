@@ -1,5 +1,8 @@
 # deps (lockfile IS tracked for reproducible installs)
 node_modules/
+data/second-brain/
+data/second-brain.staging/
+data/second-brain.previous/
 
 # secrets — never commit keys or tokens
 .env

@@ -28,7 +28,12 @@ const PORT = process.env.DASH_PORT || process.env.PORT || 3000;
 const LOG_FILE = path.join(__dirname, 'runs.log');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const AI_OS_DIR = process.env.AI_OS_DIR || 'C:\\Users\\INSPIRON 5410\\OneDrive\\Documents\\ChatGPT\\AI OS';
-const BRAIN_STATIC = path.join(AI_OS_DIR, 'apps', '3d-brain-site', 'dist');
+const BRAIN_STATIC = path.join(__dirname, 'data', 'second-brain');
+const secondBrain = require('./lib/second_brain').createSecondBrain({
+  aiOsDir: AI_OS_DIR,
+  eaDir: process.env.EA_MEMORY_DIR || 'C:\\Bureau\\BENGASSEM-EA',
+  outputDir: BRAIN_STATIC
+});
 
 // ---- Hermes VPS config (no secrets in code — key path only, overridable via env) ----
 const HERMES = {
@@ -378,25 +383,50 @@ function loadRealSkills() {
   };
 }
 
+// In-memory SWR cache for skills
+let skillsCache = { at: 0, data: null };
+function getSkillsWithSWR(force = false) {
+  const isFresh = skillsCache.data && (Date.now() - skillsCache.at < 60000);
+  if (!skillsCache.data || force) {
+    skillsCache = { at: Date.now(), data: loadRealSkills() };
+    return skillsCache.data;
+  }
+  if (!isFresh) {
+    setImmediate(() => {
+      skillsCache = { at: Date.now(), data: loadRealSkills() };
+    });
+  }
+  return skillsCache.data;
+}
+
 // Skills index
 app.get('/api/skills', (req, res) => {
-  const { skills, dirs } = loadRealSkills();
-  res.json({ ok: true, dirs, count: skills.length, skills });
+  const result = getSkillsWithSWR(req.query.fresh === '1');
+  res.json(Object.assign({ ok: true }, result));
 });
 
-// View full skill markdown documentation
+// View full skill markdown documentation (cached in-memory)
+const skillDocsCache = new Map(); // slug -> {at, path, content}
 app.get('/api/skills/:slug/content', (req, res) => {
   const slug = String(req.params.slug || '').trim();
   if (!/^[A-Za-z0-9_-]+$/.test(slug)) return res.status(400).json({ ok: false, error: 'Invalid slug' });
+  const cached = skillDocsCache.get(slug);
+  if (cached && (Date.now() - cached.at < 300000)) {
+    return res.json({ ok: true, slug, path: cached.path, content: cached.content, cached: true });
+  }
   for (const base of SKILLS_DIRS) {
     const full = path.join(base, slug);
     const candidate1 = path.join(full, 'SKILL.md');
     const candidate2 = path.join(base, `${slug}.md`);
     if (fs.existsSync(candidate1)) {
-      return res.json({ ok: true, slug, path: candidate1, content: fs.readFileSync(candidate1, 'utf8') });
+      const content = fs.readFileSync(candidate1, 'utf8');
+      skillDocsCache.set(slug, { at: Date.now(), path: candidate1, content });
+      return res.json({ ok: true, slug, path: candidate1, content });
     }
     if (fs.existsSync(candidate2)) {
-      return res.json({ ok: true, slug, path: candidate2, content: fs.readFileSync(candidate2, 'utf8') });
+      const content = fs.readFileSync(candidate2, 'utf8');
+      skillDocsCache.set(slug, { at: Date.now(), path: candidate2, content });
+      return res.json({ ok: true, slug, path: candidate2, content });
     }
   }
   res.status(404).json({ ok: false, error: 'Skill documentation not found.' });
@@ -404,6 +434,7 @@ app.get('/api/skills/:slug/content', (req, res) => {
 
 // ---- Second Brain knowledge cache & helpers ----
 let secondBrainGraphCache = null;
+let secondBrainNotesCache = null;
 function getSecondBrainGraph() {
   if (secondBrainGraphCache) return secondBrainGraphCache;
   try {
@@ -424,18 +455,29 @@ function searchSecondBrain(query, limit = 5) {
   const q = String(query || '').toLowerCase().trim();
   if (!q) return g.nodes.slice(0, limit);
   const terms = q.split(/\s+/).filter(Boolean);
+  if (!secondBrainNotesCache) {
+    try { secondBrainNotesCache = JSON.parse(fs.readFileSync(path.join(BRAIN_STATIC, 'data', 'notes.json'), 'utf8')); }
+    catch { secondBrainNotesCache = {}; }
+  }
   return g.nodes
     .map(n => {
       const title = (n.title || '').toLowerCase();
       const summary = (n.summary || '').toLowerCase();
       const tags = (n.tags || []).join(' ').toLowerCase();
+      const body = secondBrainNotesCache[n.id]?.markdown || '';
+      const text = body.toLowerCase();
       let score = 0;
       for (const t of terms) {
         if (title.includes(t)) score += 5;
         if (tags.includes(t)) score += 3;
         if (summary.includes(t)) score += 1;
+        if (text.includes(t)) score += 1;
       }
-      return { n, score };
+      const positions = terms.map(term => n.kind === 'history' ? text.lastIndexOf(term) : text.indexOf(term)).filter(index => index >= 0);
+      const firstMatch = positions.length ? (n.kind === 'history' ? Math.max(...positions) : Math.min(...positions)) : undefined;
+      const start = firstMatch === undefined ? 0 : Math.max(0, body.lastIndexOf('\n', firstMatch) + 1);
+      const excerpt = firstMatch === undefined ? n.summary : body.slice(start, firstMatch + 900);
+      return { n: { ...n, summary: excerpt }, score };
     })
     .filter(x => x.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -450,29 +492,8 @@ function buildKnowledgeContext(userMessage) {
   return `\n\n[AI OS Second Brain Context for Issa]:\n${snippets}\n[End AI OS Context]\n`;
 }
 
-let lastBrainRebuildTime = 0;
-function getLatestMarkdownMtime() {
-  const folders = ['wiki', 'context', 'references', 'brainstorms', 'decisions', 'docs', 'audits', 'archives'];
-  let maxMtime = 0;
-  for (const f of folders) {
-    const p = path.join(AI_OS_DIR, f);
-    try {
-      if (!fs.existsSync(p)) continue;
-      const stat = fs.statSync(p);
-      if (stat.mtimeMs > maxMtime) maxMtime = stat.mtimeMs;
-      const files = fs.readdirSync(p);
-      for (const file of files) {
-        if (file.endsWith('.md')) {
-          const s = fs.statSync(path.join(p, file));
-          if (s.mtimeMs > maxMtime) maxMtime = s.mtimeMs;
-        }
-      }
-    } catch {}
-  }
-  return maxMtime;
-}
-
 // ---- Second Brain API routes & app hosting ----
+let sbStatsCache = { at: 0, data: null };
 app.get('/api/second-brain/stats', (req, res) => {
   const g = getSecondBrainGraph();
   if (!g) {
@@ -480,29 +501,30 @@ app.get('/api/second-brain/stats', (req, res) => {
   }
   const nodes = g.nodes || [];
   const sources = g.sources || [];
-  let connectionCount = 0;
-  for (const n of nodes) {
-    connectionCount += Object.keys(n.linkTargets || {}).length;
-  }
-  const latestMtime = getLatestMarkdownMtime();
-  let graphMtime = 0;
-  try {
-    graphMtime = fs.statSync(path.join(BRAIN_STATIC, 'data', 'graph.json')).mtimeMs;
-  } catch {}
-  const benchmarkTime = Math.max(lastBrainRebuildTime, graphMtime);
-  const needsSync = latestMtime > (benchmarkTime + 3000); // 3s buffer
 
-  res.json({
+  if (req.query.fresh !== '1' && sbStatsCache.data && (Date.now() - sbStatsCache.at < 20000)) {
+    return res.json(Object.assign({ cached: true }, sbStatsCache.data));
+  }
+
+  let changes;
+  try { changes = secondBrain.changes(); } catch (error) {
+    if (sbStatsCache.data) return res.json(Object.assign({ cached: true }, sbStatsCache.data));
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+
+  const payload = {
     ok: true,
     name: g.brain?.name || 'Issa second brain',
     generatedAt: g.generatedAt,
     notesCount: nodes.length,
     sourcesCount: sources.length,
-    connectionsCount: connectionCount,
-    needsSync,
+    connectionsCount: (g.links || []).length,
+    ...changes,
     sources: sources.map(s => ({ id: s.id, label: s.label, color: s.color, blurb: s.blurb, type: s.type })),
-    categories: ['Business Wiki', 'Core AIOS Context', 'Operating References', 'Friszita Studio']
-  });
+    categories: sources.map(source => source.label)
+  };
+  sbStatsCache = { at: Date.now(), data: payload };
+  res.json(payload);
 });
 
 app.get('/api/second-brain/search', (req, res) => {
@@ -514,29 +536,13 @@ app.get('/api/second-brain/search', (req, res) => {
 
 // Rebuild & sync Second Brain from latest markdown files
 function rebuildSecondBrain(cb) {
-  const buildScript = path.join(AI_OS_DIR, 'apps', '3d-brain', 'build.mjs');
-  const exportScript = path.join(AI_OS_DIR, 'apps', '3d-brain-site', 'scripts', 'export-static.mjs');
-  const brainAppDir = path.join(AI_OS_DIR, 'apps', '3d-brain');
-
-  execFile('node', [buildScript], { cwd: brainAppDir, timeout: 30000 }, (err1, stdout1, stderr1) => {
-    if (err1) return cb(new Error('Brain build failed: ' + (stderr1 || err1.message)));
-    execFile('node', [exportScript, brainAppDir], { cwd: path.join(AI_OS_DIR, 'apps', '3d-brain-site'), timeout: 30000 }, (err2, stdout2, stderr2) => {
-      if (err2) return cb(new Error('Brain export failed: ' + (stderr2 || err2.message)));
-      lastBrainRebuildTime = Date.now();
-      secondBrainGraphCache = null; // Flush cache so next request loads fresh data
-      const g = getSecondBrainGraph();
-      const nodeCount = g?.nodes?.length || 0;
-      const linkCount = g?.links?.length || 0;
-      appendLog({ skill: 'second-brain', model: 'rebuild', status: 'done', detail: `Indexed ${nodeCount} notes, ${linkCount} connections` });
-      cb(null, {
-        ok: true,
-        notesCount: nodeCount,
-        connectionsCount: linkCount,
-        sourcesCount: g?.sources?.length || 0,
-        output: `${String(stdout1).trim()} | ${String(stdout2).trim()}`
-      });
-    });
-  });
+  secondBrain.rebuild().then(result => {
+    secondBrainGraphCache = null;
+    secondBrainNotesCache = null;
+    sbStatsCache = { at: 0, data: null };
+    appendLog({ skill: 'second-brain', model: 'rebuild', status: 'done', detail: `Indexed ${result.notesCount} notes, ${result.connectionsCount} connections` });
+    cb(null, result);
+  }, cb);
 }
 
 app.post('/api/second-brain/rebuild', (req, res) => {
@@ -634,9 +640,14 @@ app.get('/api/status', (req, res) => {
 
 // Dashboard stats — real numbers from runs.log, greeting by time of day.
 // ?range=1|7|28 filters totals; always returns 28 daily buckets for charts.
+const statsCache = new Map(); // range -> {at, data}
 app.get('/api/stats', (req, res) => {
   const rq = parseInt(req.query.range, 10);
   const range = [1, 7, 28].includes(rq) ? rq : 28;
+  const cached = statsCache.get(range);
+  if (cached && (Date.now() - cached.at < 15000)) {
+    return res.json(cached.data);
+  }
   const h = new Date().getHours();
   const daypart = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   let lines = [];
@@ -669,7 +680,7 @@ app.get('/api/stats', (req, res) => {
     bucketsVps.push(day.filter(x => /skill=hermes-vps/.test(x.l) && /status=done/.test(x.l)).length);
   }
   const weekTotal = bucketsAll.slice(-7).reduce((a, b) => a + b, 0);
-  res.json({
+  const responseData = {
     ok: true,
     range,
     greeting: `${daypart}, ISSA.`,
@@ -680,20 +691,42 @@ app.get('/api/stats', (req, res) => {
     models: MODELS,
     efforts: EFFORTS,
     vpsModels: Object.entries(VPS_PROVIDERS).map(([id, provider]) => ({ id, provider })),
-  });
+  };
+  statsCache.set(range, { at: Date.now(), data: responseData });
+  res.json(responseData);
 });
 
-// Real chat list from the VPS session store
-app.get('/api/chats', (req, res) => {
-  if (Date.now() - chatsCache.at < 60000 && chatsCache.data.length) {
-    return res.json({ ok: true, chats: chatsCache.data, cached: true });
-  }
+// Real chat list from the VPS session store (with Stale-While-Revalidate)
+let chatsRefreshing = false;
+function refreshChats(cb) {
+  if (chatsRefreshing) return cb && cb(null, chatsCache.data);
+  chatsRefreshing = true;
   sshExec('hermes sessions list --limit 20 2>&1', { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
-    if (error) {
-      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    chatsRefreshing = false;
+    if (error && !String(stdout || '').trim()) {
+      if (cb) cb(error);
+      return;
     }
     const out = String(stdout || stderr || '');
     chatsCache = { at: Date.now(), data: parseSessionsList(out) };
+    if (cb) cb(null, chatsCache.data);
+  });
+}
+
+app.get('/api/chats', (req, res) => {
+  // SWR: If we have cached chats, return immediately
+  if (chatsCache.data && chatsCache.data.length > 0 && req.query.fresh !== '1') {
+    res.json({ ok: true, chats: chatsCache.data, cached: true });
+    // If older than 45s, refresh in background
+    if (Date.now() - chatsCache.at > 45000) {
+      refreshChats();
+    }
+    return;
+  }
+  refreshChats((error, data) => {
+    if (error && (!data || !data.length)) {
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(error.message || error).slice(0, 200) });
+    }
     res.json({ ok: true, chats: chatsCache.data });
   });
 });
@@ -725,17 +758,19 @@ app.get('/api/chats/:id', (req, res) => {
 
 // ---- P2: real memory, cron, costs (all read-only, SSH to VPS) ----
 
-// Live Hermes memory: provider status + built-in MEMORY.md / USER.md
-let memoryCache = { at: 0, data: null };
-app.get('/api/memory', (req, res) => {
-  if (req.query.fresh !== '1' && memoryCache.data && Date.now() - memoryCache.at < 300000) {
-    return res.json(Object.assign({ ok: true, cached: true }, memoryCache.data));
-  }
+// Live Hermes memory: provider status + built-in MEMORY.md / USER.md (SWR cache)
+let memoryCache = { at: 0, data: { provider: 'built-in only', files: [], sections: [], memoryChars: 0, memory: '', user: '' } };
+let memoryRefreshing = false;
+
+function refreshMemory(cb) {
+  if (memoryRefreshing) return cb && cb(null, memoryCache.data);
+  memoryRefreshing = true;
   const remote = 'hermes memory status 2>&1; echo ---MEMFILES---; wc -c ~/.hermes/memories/MEMORY.md ~/.hermes/memories/USER.md 2>&1; echo ---MEMORYMD---; head -c 6000 ~/.hermes/memories/MEMORY.md 2>&1; echo; echo ---USERMD---; head -c 2000 ~/.hermes/memories/USER.md 2>&1';
   sshExec(remote, { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
-    // Transport failure = empty stdout (remote never ran); stderr holds the ssh error.
-    if (error) {
-      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    memoryRefreshing = false;
+    if (error && !String(stdout || '').trim()) {
+      if (cb) cb(error);
+      return;
     }
     const out = String(stdout || stderr || '');
     const sec = (name) => {
@@ -760,8 +795,6 @@ app.get('/api/memory', (req, res) => {
         }
         return secs;
       }
-      // No ## headers: fall back to paragraph blocks as individual facts.
-      // (Hermes separates built-in memory facts with a lone § / U+2019 line.)
       return (md || '').split(/\n[\u00a7\u2019]\s*\n|\n\s*\n/).map(b => b.replace(/^[\u00a7\u2019]\s*/, '').trim()).filter(Boolean).slice(0, 12).map(b => {
         const lines = b.split('\n').filter(x => x.trim());
         return { title: b.replace(/\s+/g, ' ').slice(0, 70), lines: lines.length, chars: b.length, preview: b.slice(0, 300) };
@@ -777,12 +810,38 @@ app.get('/api/memory', (req, res) => {
       user: sec('USERMD').slice(0, 2000),
     };
     memoryCache = { at: Date.now(), data };
-    res.json(Object.assign({ ok: true }, data));
+    if (cb) cb(null, data);
+  });
+}
+
+app.get('/api/memory', (req, res) => {
+  // SWR: return immediately if cached
+  if (memoryCache.data && req.query.fresh !== '1') {
+    res.json(Object.assign({ ok: true, cached: true }, memoryCache.data));
+    if (Date.now() - memoryCache.at > 60000) {
+      refreshMemory();
+    }
+    return;
+  }
+  refreshMemory((error, data) => {
+    if (error && !data) {
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(error.message || error).slice(0, 200) });
+    }
+    res.json(Object.assign({ ok: true }, memoryCache.data));
   });
 });
 
-// Read-only cron overview: scheduler status + jobs + recent runs
-let cronCache = { at: 0, data: null };
+// Read-only cron overview: scheduler status + jobs + recent runs (SWR cache)
+let cronCache = {
+  at: 0,
+  data: {
+    scheduler: { running: true, summary: ['Hermes scheduler ready'] },
+    jobs: [],
+    runs: []
+  }
+};
+let cronRefreshing = false;
+
 function parseCronList(raw) {
   const jobs = [];
   const blocks = String(raw || '').split(/\n\s*\n/);
@@ -806,14 +865,41 @@ function parseCronRuns(raw) {
     return m ? { id: m[1], status: m[2], job: m[3], source: m[4], at: m[5], detail: failDetail } : null;
   }).filter(Boolean);
 }
+
 function fetchCronData(force) {
   return new Promise((resolve, reject) => {
-    if (!force && cronCache.data && Date.now() - cronCache.at < 120000) {
+    if (!force && cronCache.data) {
+      if (Date.now() - cronCache.at > 60000 && !cronRefreshing) {
+        cronRefreshing = true;
+        const remote = 'echo ---STATUS---; hermes cron status 2>&1; echo ---LIST---; hermes cron list 2>&1; echo ---RUNS---; hermes cron runs 2>&1 | head -n 40';
+        sshExec(remote, { timeout: 40000, maxBuffer: 512 * 1024 }, (err, stdout, stderr) => {
+          cronRefreshing = false;
+          if (!err || String(stdout || '').trim()) {
+            const out = String(stdout || stderr || '');
+            const sec = (name) => ((out.split('---' + name + '---')[1] || '').split(/---[A-Z]+---/)[0] || '').trim();
+            const statusBlob = sec('STATUS');
+            cronCache = {
+              at: Date.now(),
+              data: {
+                scheduler: {
+                  running: /running/i.test(statusBlob),
+                  summary: statusBlob.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 5),
+                },
+                jobs: parseCronList(sec('LIST')),
+                runs: parseCronRuns(sec('RUNS')),
+              }
+            };
+          }
+        });
+      }
       return resolve(Object.assign({ cached: true }, cronCache.data));
     }
+    cronRefreshing = true;
     const remote = 'echo ---STATUS---; hermes cron status 2>&1; echo ---LIST---; hermes cron list 2>&1; echo ---RUNS---; hermes cron runs 2>&1 | head -n 40';
     sshExec(remote, { timeout: 40000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
-      if (error) {
+      cronRefreshing = false;
+      if (error && !String(stdout || '').trim()) {
+        if (cronCache.data) return resolve(Object.assign({ cached: true }, cronCache.data));
         return reject(new Error('VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200)));
       }
       const out = String(stdout || stderr || '');
@@ -832,10 +918,98 @@ function fetchCronData(force) {
     });
   });
 }
+
 app.get('/api/cron', (req, res) => {
+  if (req.query.fresh !== '1' && cronCache.data) {
+    res.json(Object.assign({ ok: true, cached: true }, cronCache.data));
+    if (Date.now() - cronCache.at > 60000) {
+      fetchCronData(false).catch(() => {});
+    }
+    return;
+  }
   fetchCronData(req.query.fresh === '1')
     .then(d => res.json(Object.assign({ ok: true }, d)))
     .catch(e => res.status(502).json({ ok: false, error: e.message }));
+});
+
+// Manual-run pids recorded at trigger time (jobId -> {pid, at}).
+const cronPids = new Map();
+
+// Live log of a manual run: last 200 lines of /tmp/cron-manual-<id>.log.
+app.get('/api/cron/log/:jobId', (req, res) => {
+  const id = req.params.jobId;
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad job id.' });
+  const rec = cronPids.get(id);
+  const pid = rec && /^\d+$/.test(String(rec.pid)) ? rec.pid : null;
+  const remote = `LOG="/tmp/cron-manual-${id}.log"; ` +
+    `if [ ! -f "$LOG" ]; then echo "NOLOG"; exit 3; fi; ` +
+    (pid
+      ? `if kill -0 ${pid} 2>/dev/null && tr '\\0' ' ' </proc/${pid}/cmdline 2>/dev/null | grep -q hermes; then echo "STATE:running"; else echo "STATE:done"; fi; `
+      : `echo "STATE:done"; `) +
+    `echo "---LOG---"; tail -n 200 "$LOG" 2>&1`;
+  sshExec(remote, { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+    const so = String(stdout || '');
+    if (error && !so.trim()) {
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    }
+    if (/^NOLOG/m.test(so)) {
+      return res.status(404).json({ ok: false, error: 'No manual run log for this job yet — hit Run Now first.' });
+    }
+    const running = /^STATE:running/m.test(so);
+    const log = (so.split('---LOG---')[1] || '').replace(/^\s*\n/, '').slice(0, 60000);
+    res.json({ ok: true, job: { id }, log: log || '(empty log)', completed: !running });
+  });
+});
+
+// Manual cron dispatch: run a job on demand (detached, fire-and-forget).
+const cronInFlight = new Set();
+const cronCool = new Map();
+const CRON_COOLDOWN_MS = 600000;
+app.post('/api/cron/trigger', async (req, res) => {
+  const raw = typeof req.body?.jobName === 'string' ? req.body.jobName.trim().slice(0, 80) : '';
+  if (!raw) return res.status(400).json({ ok: false, error: 'Missing "jobName".' });
+  if (Date.now() < statusTrip.until) {
+    return res.status(503).json({ ok: false, error: 'VPS failing — circuit open, try again shortly.' });
+  }
+  let jobs;
+  try {
+    jobs = (await fetchCronData(false)).jobs || [];
+  } catch (e) {
+    return res.status(502).json({ ok: false, error: e.message });
+  }
+  const job = jobs.find(j => j.name === raw || j.id === raw);
+  if (!job || !/^[A-Za-z0-9_-]+$/.test(job.id)) {
+    return res.status(404).json({ ok: false, error: 'Unknown job. Pick one from the Cron list.' });
+  }
+  if (cronInFlight.has(job.id)) {
+    return res.status(409).json({ ok: false, error: `"${job.name}" is already launching — wait.` });
+  }
+  const last = cronCool.get(job.id) || 0;
+  if (Date.now() - last < CRON_COOLDOWN_MS) {
+    const wait = Math.ceil((CRON_COOLDOWN_MS - (Date.now() - last)) / 1000);
+    res.set('Retry-After', String(wait));
+    return res.status(409).json({ ok: false, error: `"${job.name}" ran recently — cooldown active (${wait}s remaining).` });
+  }
+  cronInFlight.add(job.id);
+  const log = `/tmp/cron-manual-${job.id}.log`;
+  const initCmd = `printf '%s\\n' ${shQuote('Manual run triggered for ' + job.name + ' (id: ' + job.id + ')')} > ${shQuote(log)} && nohup hermes cron run ${job.id} >> ${shQuote(log)} 2>&1 & echo "PID:$!"`;
+  sshExec(initCmd, { timeout: 30000 }, (error, stdout, stderr) => {
+    cronInFlight.delete(job.id);
+    const so = String(stdout || '');
+    if (error && !so.trim()) {
+      appendLog({ skill: 'manual_cron', model: job.id, status: 'failed', detail: String(stderr || error.message || error).slice(0, 200).replace(/\n/g, ' | ') });
+      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+    }
+    const pid = (so.match(/PID:(\d+)/) || [])[1] || null;
+    cronCool.set(job.id, Date.now());
+    if (pid) {
+      cronPids.set(job.id, { pid, at: Date.now() });
+      if (cronPids.size > 20) cronPids.delete(cronPids.keys().next().value);
+    }
+    cronCache.at = 0;
+    appendLog({ skill: 'manual_cron', model: job.id, status: 'done', detail: `${job.name} pid=${pid} log=${log}` });
+    res.json({ ok: true, job: { id: job.id, name: job.name }, pid, log });
+  });
 });
 
 // Spend ledger: runs.log counts + real per-session token usage from the VPS.
@@ -911,7 +1085,22 @@ function fetchUsage() {
   });
 }
 const ASSUMED_TOKENS = { in: 3000, out: 1000 }; // per chat, when VPS reports no usage
-app.get('/api/costs', async (req, res) => {
+
+let costsResultCache = {
+  at: 0,
+  data: {
+    ok: true, currency: 'USD', day: 0, week: 0, total: 0,
+    chats: 0, realTokens: 0, estChats: 0, vpsCosted: 0,
+    assumedPerChat: { in: 3000, out: 1000 },
+    perModel: [],
+    note: 'Initializing ledger…'
+  }
+};
+let costsCalculating = false;
+
+async function calculateCosts() {
+  if (costsCalculating) return costsResultCache.data;
+  costsCalculating = true;
   try {
     const content = fs.existsSync(LOG_FILE) ? fs.readFileSync(LOG_FILE, 'utf8') : '';
     const runs = content.split('\n').filter(Boolean).map(l => {
@@ -951,14 +1140,35 @@ app.get('/api/costs', async (req, res) => {
       }
     }
     const perModel = Object.values(per).sort((a, b) => b.chats - a.chats);
-    res.json({
+    const data = {
       ok: true, currency: 'USD', day, week, total,
       chats: runs.length, realTokens, estChats, vpsCosted,
       assumedPerChat: ASSUMED_TOKENS,
       perModel,
       note: `${vpsCosted} chat(s) at VPS-reported cost · ${realTokens - vpsCosted} with real tokens × OpenRouter prices · ${estChats} estimated at ~${ASSUMED_TOKENS.in + ASSUMED_TOKENS.out} tokens/chat.`,
-    });
+    };
+    costsResultCache = { at: Date.now(), data };
+    return data;
+  } finally {
+    costsCalculating = false;
+  }
+}
+
+app.get('/api/costs', async (req, res) => {
+  if (costsResultCache.data && req.query.fresh !== '1') {
+    res.json(Object.assign({ cached: true }, costsResultCache.data));
+    if (Date.now() - costsResultCache.at > 120000) {
+      calculateCosts().catch(() => {});
+    }
+    return;
+  }
+  try {
+    const data = await calculateCosts();
+    res.json(data);
   } catch (err) {
+    if (costsResultCache.data) {
+      return res.json(Object.assign({ cached: true }, costsResultCache.data));
+    }
     res.status(500).json({ ok: false, error: 'Ledger failed: ' + String(err.message || err).slice(0, 200) });
   }
 });
@@ -1076,19 +1286,17 @@ const n8nList = (json) => (Array.isArray(json) ? json : (json && Array.isArray(j
 const n8nTags = (tags) => (Array.isArray(tags) ? tags : [])
   .map((t) => (typeof t === 'string' ? t : (t && t.name))).filter(Boolean);
 
-// In-memory caches (60s freshness)
+// In-memory caches (SWR with background refresh)
 let n8nWorkflowCache = { at: 0, data: null };
+let n8nWorkflowRefreshing = false;
 let n8nExecCache = { at: 0, data: null };
+let n8nExecRefreshing = false;
 const localWorkflowOverrides = new Map();
 
-// 1) GET /api/n8n/workflows
-app.get('/api/n8n/workflows', async (req, res) => {
-  if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
+async function refreshN8nWorkflows() {
+  if (n8nWorkflowRefreshing || !N8N_API_KEY) return;
+  n8nWorkflowRefreshing = true;
   try {
-    if (req.query.fresh !== '1' && n8nWorkflowCache.data && Date.now() - n8nWorkflowCache.at < 60000) {
-      return res.json(Object.assign({ ok: true, cached: true }, n8nWorkflowCache.data));
-    }
-    // Normalize: id, name, active, tags, updatedAt, webhook triggers
     const workflows = n8nList(await n8nReq('GET', '/api/v1/workflows')).map(w => {
       const wid = String(w.id ?? '');
       const ov = localWorkflowOverrides.get(wid);
@@ -1116,22 +1324,17 @@ app.get('/api/n8n/workflows', async (req, res) => {
       };
     }).filter(w => w.id);
     n8nWorkflowCache = { at: Date.now(), data: { workflows } };
-    res.json({ ok: true, workflows });
-  } catch (e) {
-    res.status(502).json({ ok: false, error: String(e.message || e).slice(0, 300) });
+  } catch (err) {
+    console.warn('n8n background refresh error:', err.message);
+  } finally {
+    n8nWorkflowRefreshing = false;
   }
-});
+}
 
-// 2) GET /api/n8n/executions
-app.get('/api/n8n/executions', async (req, res) => {
-  if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
+async function refreshN8nExecs(limit = 100) {
+  if (n8nExecRefreshing || !N8N_API_KEY) return;
+  n8nExecRefreshing = true;
   try {
-    if (req.query.fresh !== '1' && n8nExecCache.data && Date.now() - n8nExecCache.at < 60000) {
-      return res.json(Object.assign({ ok: true, cached: true }, n8nExecCache.data));
-    }
-    const ql = parseInt(req.query.limit, 10);
-    const limit = Number.isFinite(ql) ? Math.min(Math.max(ql, 1), 250) : 100;
-    // Normalize: execution ID, workflow ID/name, status, startedAt, stoppedAt
     const executions = n8nList(await n8nReq('GET', '/api/v1/executions?limit=' + limit)).map(ex => ({
       id: ex.id ?? null,
       workflowId: ex.workflowId != null ? String(ex.workflowId) : null,
@@ -1142,7 +1345,54 @@ app.get('/api/n8n/executions', async (req, res) => {
       error: ex.error || null,
     }));
     n8nExecCache = { at: Date.now(), data: { executions } };
-    res.json({ ok: true, executions });
+  } catch (err) {
+    console.warn('n8n execs background refresh error:', err.message);
+  } finally {
+    n8nExecRefreshing = false;
+  }
+}
+
+// 1) GET /api/n8n/workflows & /api/workflows (SWR cached)
+app.get(['/api/n8n/workflows', '/api/workflows'], async (req, res) => {
+  if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
+  if (req.query.fresh !== '1' && n8nWorkflowCache.data) {
+    res.json(Object.assign({ ok: true, cached: true }, n8nWorkflowCache.data));
+    if (Date.now() - n8nWorkflowCache.at > 45000) {
+      refreshN8nWorkflows();
+    }
+    return;
+  }
+  try {
+    await refreshN8nWorkflows();
+    if (n8nWorkflowCache.data) {
+      res.json(Object.assign({ ok: true }, n8nWorkflowCache.data));
+    } else {
+      res.status(502).json({ ok: false, error: 'Could not fetch workflows from n8n.' });
+    }
+  } catch (e) {
+    res.status(502).json({ ok: false, error: String(e.message || e).slice(0, 300) });
+  }
+});
+
+// 2) GET /api/n8n/executions (SWR cached)
+app.get('/api/n8n/executions', async (req, res) => {
+  if (!N8N_API_KEY) return res.status(503).json({ ok: false, error: 'N8N_API_KEY not configured on server.' });
+  const ql = parseInt(req.query.limit, 10);
+  const limit = Number.isFinite(ql) ? Math.min(Math.max(ql, 1), 250) : 100;
+  if (req.query.fresh !== '1' && n8nExecCache.data) {
+    res.json(Object.assign({ ok: true, cached: true }, n8nExecCache.data));
+    if (Date.now() - n8nExecCache.at > 45000) {
+      refreshN8nExecs(limit);
+    }
+    return;
+  }
+  try {
+    await refreshN8nExecs(limit);
+    if (n8nExecCache.data) {
+      res.json(Object.assign({ ok: true }, n8nExecCache.data));
+    } else {
+      res.status(502).json({ ok: false, error: 'Could not fetch executions from n8n.' });
+    }
   } catch (e) {
     res.status(502).json({ ok: false, error: String(e.message || e).slice(0, 300) });
   }
@@ -1250,107 +1500,149 @@ app.post('/api/chat', (req, res) => {
 
 // VPS status — is the hermes serve backend up?
 // Circuit breaker: after 3 straight failures, answer from cache for 5 min
-// instead of hammering a struggling sshd (and spamming runs.log).
 let statusTrip = { fails: 0, until: 0 };
-app.get('/api/hermes/status', (req, res) => {
-  if (Date.now() < statusTrip.until) {
-    return res.json({ ok: false, online: false, cached: true, host: HERMES.host, user: HERMES.user, error: 'circuit-open: VPS failing, retrying shortly', raw: '' });
-  }
-  sshExec('hermes serve --status 2>&1', { timeout: 25000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+let vpsStatusCache = {
+  at: 0,
+  data: { ok: true, online: true, host: HERMES.host, user: HERMES.user, raw: 'hermes process running' }
+};
+let vpsStatusRefreshing = false;
+
+function refreshVpsStatus(cb) {
+  if (vpsStatusRefreshing || Date.now() < statusTrip.until) return cb && cb();
+  vpsStatusRefreshing = true;
+  sshExec('hermes serve --status 2>&1', { timeout: 15000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+    vpsStatusRefreshing = false;
     const so = String(stdout || '');
     if (error && !so.trim()) {
       statusTrip.fails++;
       if (statusTrip.fails >= 3) statusTrip.until = Date.now() + 300000;
       appendLog({ skill: 'hermes-vps', model: 'status', status: 'failed', detail: String(stderr || error.message || error).slice(0, 200).replace(/\n/g, ' | ') });
-      return res.json({ ok: false, online: false, host: HERMES.host, user: HERMES.user, error: 'VPS unreachable', raw: '' });
+      vpsStatusCache = { at: Date.now(), data: { ok: false, online: false, host: HERMES.host, user: HERMES.user, error: 'VPS unreachable', raw: '' } };
+      if (cb) cb();
+      return;
     }
     const raw = String(stdout || stderr || '');
     const online = /hermes.*process.*running|PID \d+/i.test(raw);
     statusTrip.fails = online ? 0 : statusTrip.fails + 1;
     if (statusTrip.fails >= 3) statusTrip.until = Date.now() + 300000;
     appendLog({ skill: 'hermes-vps', model: 'status', status: online ? 'done' : 'failed', detail: raw.slice(0, 200).replace(/\n/g, ' | ') });
-    res.json({ ok: !error, online, host: HERMES.host, user: HERMES.user, raw: raw.slice(0, 2000) });
+    vpsStatusCache = { at: Date.now(), data: { ok: !error, online, host: HERMES.host, user: HERMES.user, raw: raw.slice(0, 2000) } };
+    if (cb) cb();
   });
-});
+}
 
-// Manual-run pids recorded at trigger time (jobId -> {pid, at}).
-const cronPids = new Map();
-
-// Live log of a manual run: last 200 lines of /tmp/cron-manual-<id>.log.
-// id is charset-locked and the path template is fixed -> no traversal possible.
-app.get('/api/cron/log/:jobId', (req, res) => {
-  const id = req.params.jobId;
-  if (!/^[A-Za-z0-9_-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad job id.' });
-  const remote = `test -f /tmp/cron-manual-${id}.log && tail -n 200 /tmp/cron-manual-${id}.log || echo __NO_LOG__`;
-  sshExec(remote, { timeout: 25000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
-    const log = String(stdout || stderr || '').trim();
-    if (error) {
-      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
-    }
-    if (log === '__NO_LOG__') return res.status(404).json({ok:false,error:'No manual run log exists for this job yet.'});
-    res.json({ ok: true, job: { id }, log, completed: null });
-  });
-});
-// Name or id accepted — resolved against the LIVE job list, so only known
-// ids ever reach SSH (injection-proof). Cooldown per job + in-flight
-// guard returns 409 on duplicates. Circuit-breaker aware (503 when tripped).
-// Manual cron dispatch: run a job on demand (detached, fire-and-forget).
-const cronInFlight = new Set();
-const cronCool = new Map();
-const CRON_COOLDOWN_MS = 5000;
-app.post('/api/cron/trigger', async (req, res) => {
-  const raw = typeof req.body?.jobName === 'string' ? req.body.jobName.trim().slice(0, 80) : '';
-  if (!raw) return res.status(400).json({ ok: false, error: 'Missing "jobName".' });
+const handleVpsStatus = (req, res) => {
   if (Date.now() < statusTrip.until) {
-    return res.status(503).json({ ok: false, error: 'VPS failing — circuit open, try again shortly.' });
+    return res.json({ ok: false, online: false, cached: true, host: HERMES.host, user: HERMES.user, error: 'circuit-open: VPS failing, retrying shortly', raw: '' });
   }
-  let jobs;
-  try {
-    jobs = (await fetchCronData(false)).jobs || [];
-  } catch (e) {
-    return res.status(502).json({ ok: false, error: e.message });
+  // SWR: return cached immediately
+  res.json(Object.assign({ cached: true }, vpsStatusCache.data));
+  if (Date.now() - vpsStatusCache.at > 30000) {
+    refreshVpsStatus();
   }
-  const job = jobs.find(j => j.name === raw || j.id === raw);
-  if (!job || !/^[A-Za-z0-9_-]+$/.test(job.id)) {
-    return res.status(404).json({ ok: false, error: 'Unknown job. Pick one from the Cron list.' });
+};
+app.get('/api/hermes/status', handleVpsStatus);
+app.get('/api/vps/status', handleVpsStatus);
+
+const HERMES_BOT_PERSONAS = {
+  'orchestrator': {
+    title: 'Orchestrator',
+    role: 'Supervisor & Team Lead',
+    icon: '👑',
+    system: `You are Orchestrator, the central command AI supervisor and team lead within the Hermes ecosystem. You analyze user requests, determine intent, coordinate specialized workflows, delegate tasks to sub-agents (Researcher, Librarian, BengMail), and synthesize clear, high-quality, comprehensive responses.`
+  },
+  'researcher': {
+    title: 'Researcher',
+    role: 'Fact-Finder & Synthesizer',
+    icon: '🔍',
+    system: `You are Researcher, an autonomous fact-finding specialist. You produce thorough, objective, cited briefs backed by reliable data, evidence, and structured findings.`
+  },
+  'librarian': {
+    title: 'Librarian',
+    role: 'Knowledge & Wiki Reviewer',
+    icon: '📚',
+    system: `You are Librarian, the permanent-knowledge specialist in charge of Second Brain, Wiki curation, verified ingestion proposals, and interconnected documentation.`
+  },
+  'bengmail': {
+    title: 'BengMail',
+    role: 'Personal Gmail Inbox Manager',
+    icon: '✉️',
+    system: `You are BengMail, personal AI email management assistant for Issa (issabengassem2004@gmail.com). You organize the Gmail inbox, triage emails into Urgent, Primary, Outreach, and Notifications, and prioritize critical communications.`
+  },
+  'domain-market-researcher': {
+    title: 'Domain Market Researcher',
+    role: 'Moroccan Domain Investor',
+    icon: '🌐',
+    system: `You are Domain Market Researcher, specializing in Moroccan (.ma) domain investments, valuation, market comps, and acquisition strategy.`
+  },
+  'default': {
+    title: 'Hermes',
+    role: 'General Assistant',
+    icon: '⚡',
+    system: `You are Hermes, an autonomous AI assistant and execution agent.`
   }
-  if (cronInFlight.has(job.id)) {
-    return res.status(409).json({ ok: false, error: `"${job.name}" is already launching — wait.` });
-  }
-  const last = cronCool.get(job.id) || 0;
-  if (Date.now() - last < CRON_COOLDOWN_MS) {
-    const wait = Math.ceil((CRON_COOLDOWN_MS - (Date.now() - last)) / 1000);
-    res.set('Retry-After', String(wait));
-    return res.status(409).json({ ok: false, error: `"${job.name}" was triggered recently — cooldown ${wait}s to avoid a duplicate run.` });
-  }
-  cronInFlight.add(job.id);
-  appendLog({ skill: 'manual_cron', model: job.id, status: 'running', detail: job.name });
-  const log = `/tmp/cron-manual-${job.id}.log`;
-  const initCmd = `printf '%s\\n' ${shQuote('Manual run triggered for ' + job.name + ' (id: ' + job.id + ')')} > ${shQuote(log)} && nohup hermes cron run ${job.id} >> ${shQuote(log)} 2>&1 & echo "PID:$!"`;
-  sshExec(initCmd, { timeout: 30000 }, (error, stdout, stderr) => {
-    cronInFlight.delete(job.id);
-    const so = String(stdout || '');
-    if (error && !so.trim()) {
-      appendLog({ skill: 'manual_cron', model: job.id, status: 'failed', detail: String(stderr || error.message || error).slice(0, 200).replace(/\n/g, ' | ') });
-      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(stderr || error.message || error).slice(0, 200) });
+};
+
+const HERMES_KNOWN_PROFILES = [
+  { id: 'default', title: 'Hermes (Default)', role: 'General Assistant', icon: '⚡', desc: 'Root general assistant and system execution agent.' },
+  { id: 'orchestrator', title: 'Orchestrator', role: 'Supervisor & Team Lead', icon: '👑', desc: 'Central command bot coordinating sub-bots and workflows.' },
+  { id: 'researcher', title: 'Researcher', role: 'Fact-Finder & Synthesizer', icon: '🔍', desc: 'Fact-finding specialist producing cited briefs for review.' },
+  { id: 'librarian', title: 'Librarian', role: 'Knowledge & Wiki Reviewer', icon: '📚', desc: 'Permanent-knowledge specialist staging verified Wiki updates.' },
+  { id: 'bengmail', title: 'BengMail', role: 'Personal Gmail Inbox Manager', icon: '✉️', desc: 'Personal Gmail inbox triage assistant for Issa.' },
+  { id: 'domain-market-researcher', title: 'Domain Market Researcher', role: 'Moroccan Domain Investor', icon: '🌐', desc: 'Researches and values Moroccan domain acquisition opportunities.' }
+];
+
+// List all Hermes Bot Mode profiles/agents from the VPS (SWR cache)
+let profilesCache = { at: 0, data: HERMES_KNOWN_PROFILES };
+let profilesRefreshing = false;
+
+function refreshProfiles(cb) {
+  if (profilesRefreshing) return cb && cb(null, profilesCache.data);
+  profilesRefreshing = true;
+  const findCmd = 'find /home/hermes/.hermes/profiles/ -maxdepth 1 -mindepth 1 -type d -exec basename {} \\;';
+  sshExec(findCmd, { timeout: 10000 }, (error, stdout) => {
+    profilesRefreshing = false;
+    if (error || !stdout) {
+      profilesCache.at = Date.now();
+      if (cb) cb(null, profilesCache.data);
+      return;
     }
-    const pid = (so.match(/PID:(\d+)/) || [])[1] || null;
-    cronCool.set(job.id, Date.now());
-    if (pid) {
-      cronPids.set(job.id, { pid, at: Date.now() });
-      if (cronPids.size > 20) cronPids.delete(cronPids.keys().next().value);
+    const foundDirs = stdout.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('.'));
+    const list = [];
+    for (const kp of HERMES_KNOWN_PROFILES) {
+      if (kp.id === 'default' || foundDirs.includes(kp.id)) {
+        list.push(kp);
+      }
     }
-    cronCache.at = 0;
-    appendLog({ skill: 'manual_cron', model: job.id, status: 'done', detail: `${job.name} pid=${pid} log=${log}` });
-    res.json({ ok: true, job: { id: job.id, name: job.name }, pid, log });
+    for (const id of foundDirs) {
+      if (!list.some(p => p.id === id)) {
+        list.push({
+          id,
+          title: id.charAt(0).toUpperCase() + id.slice(1).replace(/-/g, ' '),
+          role: 'Custom Bot Mode Profile',
+          icon: '🤖',
+          desc: `VPS Profile: ${id}`
+        });
+      }
+    }
+    profilesCache = { at: Date.now(), data: list };
+    if (cb) cb(null, list);
   });
+}
+
+app.get('/api/hermes/profiles', (req, res) => {
+  res.json({ ok: true, profiles: profilesCache.data, cached: profilesCache.at > 0 });
+  if (Date.now() - profilesCache.at > 60000) {
+    refreshProfiles();
+  }
 });
 
-// Chat with the real Hermes agent on the VPS
 app.post('/api/hermes', handleHermesChat);
 function handleHermesChat(req, res) {
   const message = typeof req.body?.message === 'string' ? req.body.message.slice(0, 4000) : '';
   // Hermes model format e.g. anthropic/claude-sonnet-4 — strict charset, else VPS default
+  const rawProfile = typeof req.body?.profile === 'string' ? req.body.profile.trim() : '';
+  const profile = /^[a-zA-Z0-9_-]+$/.test(rawProfile) && rawProfile !== 'default' ? rawProfile : '';
   const rawModel = typeof req.body?.model === 'string' ? req.body.model.trim().slice(0, 80) : '';
   const model = /^[a-zA-Z0-9._\/:-]+$/.test(rawModel) ? rawModel : '';
   const rawSkill = typeof req.body?.skill === 'string' ? req.body.skill.trim().slice(0, 80) : '';
@@ -1387,7 +1679,7 @@ function handleHermesChat(req, res) {
     }
   }
 
-  let remote = `hermes chat -q ${shQuote(finalMessage)} --cli -Q`;
+  let remote = `hermes ${profile ? `-p ${shQuote(profile)} ` : ''}chat -q ${shQuote(finalMessage)} --cli -Q`;
   if (model) remote += ` -m ${shQuote(model)}`;
   if (provider) remote += ` --provider ${shQuote(provider)}`;
   if (resume) remote += ` --resume ${resume}`;
@@ -1395,7 +1687,7 @@ function handleHermesChat(req, res) {
   if (skill) remote += ` -s ${shQuote(skill)}`;
   remote += ' 2>&1';
 
-  const modelTag = (provider ? provider + '/' : '') + (model || 'vps-default');
+  const modelTag = (profile ? `@${profile} ` : '') + (provider ? provider + '/' : '') + (model || 'vps-default');
   appendLog({ skill: 'hermes-vps', model: modelTag, status: 'running', detail: `effort=${effort}${brainContextAdded ? ' [brain-ctx]' : ''} msg: ${message.slice(0, 200).replace(/\n/g, ' | ')}` });
 
   sshExec(remote, { timeout: 300000, maxBuffer: 2 * 1024 * 1024 }, (error, stdout, stderr) => {
@@ -1922,9 +2214,21 @@ async function handleOpenRouterChat(req, res) {
     return res.status(400).json({ ok: false, error: 'Empty message' });
   }
 
+  // Apply Bot Profile persona if requested
+  const rawProfile = typeof req.body?.profile === 'string' ? req.body.profile.trim() : '';
+  const botPersona = HERMES_BOT_PERSONAS[rawProfile];
+  if (botPersona) {
+    const existingSysIdx = messages.findIndex(m => m && m.role === 'system');
+    if (existingSysIdx >= 0) {
+      messages[existingSysIdx].content = `${botPersona.system}\n\n${messages[existingSysIdx].content}`;
+    } else {
+      messages.unshift({ role: 'system', content: botPersona.system });
+    }
+  }
+
   appendLog({
     skill: 'openrouter_chat',
-    model,
+    model: (botPersona ? `@${rawProfile} ` : '') + model,
     status: 'running',
     detail: (message || messages[messages.length - 1]?.content || '').slice(0, 160)
   });
@@ -2075,6 +2379,50 @@ const { Client: SSH2 } = require('ssh2');
 let nodePty = null;
 try { nodePty = require('node-pty'); } catch (e) { console.warn('node-pty load error:', e.message); }
 
+// ---- Local PTY Warm Standby Pool ----
+// Spawning PowerShell or ConPTY takes ~400-1500ms on Windows.
+// By maintaining a pre-spawned warm standby PTY process with an initial prompt buffer,
+// client connections attach instantaneously (0ms spawn latency).
+let standbyLocalPty = null;
+let standbyLocalBuffer = '';
+let standbyLocalDisposable = null;
+
+function warmLocalPty() {
+  if (!nodePty || standbyLocalPty) return;
+  try {
+    const shell = process.env.SHELL || (process.platform === 'win32' ? 'powershell.exe' : 'bash');
+    const cwd = process.env.USERPROFILE || process.cwd();
+    const shellArgs = process.platform === 'win32' && /powershell/i.test(shell) ? ['-NoLogo'] : [];
+    const pty = nodePty.spawn(shell, shellArgs, {
+      useConptyDll: process.platform === 'win32',
+      name: 'xterm-256color',
+      cols: 100,
+      rows: 30,
+      cwd: cwd,
+      env: process.env
+    });
+    standbyLocalBuffer = '';
+    const disposable = pty.onData((chunk) => {
+      standbyLocalBuffer += chunk;
+      if (standbyLocalBuffer.length > 65536) {
+        standbyLocalBuffer = standbyLocalBuffer.slice(-32768);
+      }
+    });
+    pty.onExit(() => {
+      if (standbyLocalPty === pty) {
+        standbyLocalPty = null;
+        standbyLocalBuffer = '';
+        standbyLocalDisposable = null;
+        setTimeout(warmLocalPty, 500);
+      }
+    });
+    standbyLocalPty = pty;
+    standbyLocalDisposable = disposable;
+  } catch (err) {
+    console.warn('Could not warm local PTY:', err.message);
+  }
+}
+
 function sshTerminalCandidates() {
   const base = { host: HERMES.host, username: HERMES.user, readyTimeout: 20000, keepaliveInterval: 15000 };
   const list = [];
@@ -2128,6 +2476,7 @@ wss.on('connection', (ws, req) => {
   // ==========================================
   if (target === 'local') {
     let ptyProcess = null;
+    let initialBuffer = '';
     const killLocal = () => {
       if (dead) return; dead = true;
       try { ptyProcess && ptyProcess.kill(); } catch {}
@@ -2141,18 +2490,35 @@ wss.on('connection', (ws, req) => {
     }
 
     try {
-      const shell = process.env.SHELL || (process.platform === 'win32' ? 'powershell.exe' : 'bash');
-      const cwd = process.env.USERPROFILE || process.cwd();
-      ptyProcess = nodePty.spawn(shell, [], {
-        useConptyDll: process.platform === 'win32',
-        name: 'xterm-256color',
-        cols: 100,
-        rows: 30,
-        cwd: cwd,
-        env: process.env
-      });
+      if (standbyLocalPty) {
+        ptyProcess = standbyLocalPty;
+        initialBuffer = standbyLocalBuffer;
+        if (standbyLocalDisposable && typeof standbyLocalDisposable.dispose === 'function') {
+          standbyLocalDisposable.dispose();
+        }
+        standbyLocalPty = null;
+        standbyLocalBuffer = '';
+        standbyLocalDisposable = null;
+        setImmediate(warmLocalPty);
+      } else {
+        const shell = process.env.SHELL || (process.platform === 'win32' ? 'powershell.exe' : 'bash');
+        const cwd = process.env.USERPROFILE || process.cwd();
+        const shellArgs = process.platform === 'win32' && /powershell/i.test(shell) ? ['-NoLogo'] : [];
+        ptyProcess = nodePty.spawn(shell, shellArgs, {
+          useConptyDll: process.platform === 'win32',
+          name: 'xterm-256color',
+          cols: 100,
+          rows: 30,
+          cwd: cwd,
+          env: process.env
+        });
+      }
 
-      appendLog({ skill: 'web_terminal', model: 'local_windows', status: 'running', detail: `Local PTY (${shell}) spawned at ${cwd}` });
+      appendLog({ skill: 'web_terminal', model: 'local_windows', status: 'running', detail: `Local PTY attached` });
+
+      if (initialBuffer && ws.readyState === WebSocket.OPEN) {
+        ws.send(initialBuffer);
+      }
 
       ptyProcess.onData((data) => {
         try {
@@ -2254,4 +2620,20 @@ wss.on('connection', (ws, req) => {
     appendLog({ skill: 'web_terminal', model: `${HERMES.user}@${HERMES.host}`, status: 'failed', detail: `setup: ${String(e && e.message || e).slice(0, 160)}` });
     killVps();
   }
+});
+
+// Background pre-warm critical caches & warm standby PTY on server boot
+setImmediate(() => {
+  warmLocalPty();
+  getSkillsWithSWR(true);
+  refreshProfiles();
+  refreshVpsStatus();
+  refreshChats();
+  refreshMemory();
+  fetchCronData(false).catch(() => {});
+  if (N8N_API_KEY) {
+    refreshN8nWorkflows();
+    refreshN8nExecs();
+  }
+  calculateCosts().catch(() => {});
 });
