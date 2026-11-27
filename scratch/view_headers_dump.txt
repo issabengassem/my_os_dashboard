@@ -1,0 +1,309 @@
+==================== VIEW: home ====================
+<section id="view-home" class="view on">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex flex-wrap items-center">
+                <span class="text-slate-500 font-medium mr-1.5">◍</span> <span id="greet">Hello, ISSA.</span> <span
+                  class="text-slate-500 font-semibold ml-1.5">Today at a glance.</span>
+                <span id="scorePill"
+                  class="ml-2 align-middle text-[10px] font-mono px-2 py-0.5 rounded-full border border-edge text-slate-400">●
+                  …</span>
+              </h1>
+              <p class="text-xs font-mono text-slate-500 mt-1.5 break-all">● Currently in <span
+                  class="text-slate-300">C:\Bureau\LLMS\OPENCODE\claude_code_os</span> · <span id="sessCount">…</span>
+              </p>
+            </div>
+            <div class="flex gap-1 text-[10px] font-mono flex-wrap" id="rangeBtns">
+              <button class="pillbtn" data-range="1" onclick="setRange(1)">TODAY</button><button class="pillbtn"
+                data-range="7" onclick="setRange(7)">7 DAYS</button><button
+                class="pillbtn on !bg-white !text-black !border-white" data-range="28" onclick="setRange(28)">28
+                DAYS</button>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4 mt-4">
+            <div class="statcard bg-gradient-to-br from-[#2a1608] to-[#120b06]
+==================== VIEW: workflows ====================
+<section id="view-workflows" class="view">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Workflows <span
+                  class="text-xs font-mono text-slate-500">from n8n instance</span></h2>
+              <p id="wfCountSubtitle" class="text-[11px] font-mono text-slate-400 mt-0.5">Showing all workflows</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- Search -->
+              <div class="relative flex items-center">
+                <span class="absolute left-2.5 text-xs text-slate-500">🔍</span>
+                <input id="wfSearchInput" type="text" placeholder="Search workflow name..."
+                  oninput="onWfSearch(this.value)"
+                  class="bg-black/60 border border-edge rounded-lg pl-8 pr-7 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-gold w-44 sm:w-56 placeholder:text-slate-600 transition">
+                <button id="wfSearchClear" class="hidden absolute right-2 text-xs text-slate-500 hover:text-white"
+                  onclick="clearWfSearch()">✕</button>
+              </div>
+              <!-- Filter -->
+              <div class="flex items-center bg-black/60 border border-edge rounded-lg p-0.5">
+                <select id="wfFilterSelect" onchange="onWfFilter(this.value)"
+                  class="bg-transparent text-xs font-mono text-gold px-2 py-1 focus:out
+==================== VIEW: skills ====================
+<section id="view-skills" class="view">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="min-w-0">
+              <h2 class="text-lg font-extrabold text-white">Skills <span class="text-slate-500 font-medium">· executable
+                  AI competencies</span></h2>
+              <p class="text-[11px] font-mono text-slate-500 mt-1 break-all">Discovered in <span id="skillsDirs"
+                  class="text-gold">…</span></p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto">
+              <span class="text-xs font-mono text-slate-400">Runner:</span>
+              <select id="skillRunner"
+                class="flex-1 sm:flex-none max-w-[200px] sm:max-w-none bg-[#0b1211] border border-edge rounded-lg px-2.5 py-1.5 text-xs text-gold font-mono outline-none focus:border-gold/60 min-w-0">
+                <option value="auto" selected>⚡ Auto (Hermes VPS / Claude)</option>
+                <option value="hermes">🤖 Hermes VPS (Online)</option>
+                <option value="claude">💻 Claude CLI (Local)</option>
+              </select>
+              <button class="pillbtn shrink-0" onclick="spinBtn(this,()=>loadSkills())">⟳ REFRESH</button>
+            </div>
+          </div>
+          <div class="card p-4 mt-4">
+            <label for="skillPromptInput" class="block text-xs font-mono tracking-widest text-slate-400 mb-2">RUN SKILL
+              WITH CUSTOM ARGUMENTS</label>
+     
+==================== VIEW: memory ====================
+<section id="view-memory" class="view">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-lg font-extrabold text-white">Memory <span class="text-xs font-mono text-slate-500">live
+                from VPS · built-in + provider</span></h2>
+            <button class="pillbtn shrink-0" onclick="spinBtn(this,()=>loadMemory(true))">⟳ REFRESH</button>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-4 mt-4">
+            <div class="card p-4">
+              <p class="text-[10px] font-mono text-slate-500">PROVIDER</p>
+              <p id="memProvider" class="text-lg font-extrabold text-white">…</p>
+              <p class="text-[10px] font-mono text-slate-500 mt-1">external plugin or built-in</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[10px] font-mono text-slate-500">FILES</p>
+              <div id="memFiles" class="text-sm font-mono text-slate-300 mt-1">…</div>
+            </div>
+            <div class="card p-4">
+              <p class="text-[10px] font-mono text-slate-500">VPS SESSIONS</p>
+              <p id="memSessions" class="text-2xl font-extrabold text-white">…</p>
+              <p class="text-[10px] font-mono text-slate-500 mt-1">in hermes session store</p>
+            </div>
+          </div>
+          <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">CATEGORIES · MEMORY.md</h3>
+          <div id="memSections" class="grid sm:grid-cols-2 gap-3">
+  
+==================== VIEW: brain ====================
+<section id="view-brain" class="view">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-white flex items-center gap-2 flex-wrap">
+                <span>🪐</span>
+                <span>Issa Second Brain</span>
+                <span
+                  class="text-xs font-mono font-normal text-cyan-400 border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 rounded">3D
+                  KNOWLEDGE UNIVERSE</span>
+              </h2>
+              <p class="text-xs font-mono text-slate-400 mt-1">A living knowledge system connecting your business wiki,
+                core context, operating references, studio, and BENGASSEM-EA memory.</p>
+              <p id="brainSyncStatus" class="text-xs font-mono text-slate-400 mt-2" role="status">Checking source files…
+              </p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="rebuildBrainBtn"
+                class="pillbtn !text-gold !border-gold/60 hover:!bg-gold hover:!text-black transition flex items-center gap-1.5"
+                onclick="rebuildSecondBrainAction(this)" title="Scan AI OS markdown files and update 3D graph">
+                <span>🔄</span> <span>SYNC & REBUILD BRAIN</span>
+              </button>
+              <button class="pillbtn !text-cyan-300 !border-cyan-500/50 hover:!bg-cyan-500/20 transition"
+                onclick="refreshSecondBrain()">⟳ REFRESH 3D</button>
+
+==================== VIEW: activity ====================
+<section id="view-activity" class="view">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-white">Activity <span
+                class="text-xs font-mono text-slate-500">/api/logs · runs.log</span></h2>
+            <label class="text-xs font-mono text-slate-400 flex items-center gap-2"><input id="autoRefresh"
+                type="checkbox" checked class="accent-yellow-500"> auto 3s</label>
+          </div>
+          <div class="grid grid-cols-3 gap-4 mt-4">
+            <div class="card p-4">
+              <p class="text-[10px] font-mono text-slate-500">TOTAL</p>
+              <p id="statTotal" class="text-2xl font-extrabold text-white font-mono">0</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[10px] font-mono text-slate-500">DONE</p>
+              <p id="statDone" class="text-2xl font-extrabold text-emerald-300 font-mono">0</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[10px] font-mono text-slate-500">FAILED</p>
+              <p id="statFailed" class="text-2xl font-extrabold text-red-300 font-mono">0</p>
+            </div>
+          </div>
+          <div class="card mt-4 overflow-hidden">
+            <div class="px-4 py-2 border-b border-edge flex justify-between text-[11px] font-mono text-slate-500">
+              <span>● ● ●&nbsp;&nbsp; live activity</span><span id="pollState">polling…</span>
+            </div>
+            <div id="t
+==================== VIEW: cron ====================
+<section id="view-cron" class="view">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-lg font-extrabold text-white">Cron <span class="text-xs font-mono text-slate-500">read-only
+                · live from VPS</span></h2>
+            <button class="pillbtn shrink-0" onclick="spinBtn(this,()=>loadCron(true))">⟳ REFRESH</button>
+          </div>
+          <div id="cronSched" class="card p-4 mt-4 text-sm font-mono text-slate-400">loading…</div>
+          <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">SCHEDULED JOBS</h3>
+          <div id="cronJobs" class="grid gap-3">
+            <div class="text-sm text-slate-600">loading…</div>
+          </div>
+          <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">RECENT RUNS</h3>
+          <div class="card overflow-hidden">
+            <div id="cronRuns" class="p-4 font-mono text-xs leading-relaxed">loading.</div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: WORKFLOWS (n8n Automation Hub) ===== -->
+        <section id="view-workflows" class="view">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Workflows <span
+                  class="text-xs font-mono text-slate-500">from n8n instance</span></h2>
+              <p id="wfCountSubtitle" class="text-[11px] font-mono text-slate-400 mt-0.5">Showing all workflow
+==================== VIEW: terminal ====================
+<section id="view-terminal" class="view">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center bg-black/50 border border-edge p-1 rounded-lg">
+              <button id="termTabLocal"
+                class="px-3 py-1.5 rounded-md text-xs font-mono font-bold transition flex items-center gap-1.5 bg-gold text-black shadow"
+                onclick="switchTermTarget('local')">
+                <span>💻</span>
+                <span>Local Windows</span>
+              </button>
+              <button id="termTabVps"
+                class="px-3 py-1.5 rounded-md text-xs font-mono font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white"
+                onclick="switchTermTarget('vps')">
+                <span>🌐</span>
+                <span>Hermes VPS</span>
+              </button>
+            </div>
+
+            <span id="termState"
+              class="text-[10px] font-mono px-2 py-0.5 rounded border border-edge text-slate-400">…</span>
+            <span id="termTargetLabel" class="text-xs font-mono text-slate-400 break-all">PowerShell · C:\Users\INSPIRON
+              5410</span>
+
+            <div class="ml-auto flex items-center gap-2">
+              <button class="pillbtn" onclick="termReconnect()">⟳ RECONNECT</button>
+              <button class="pillbtn" onclick="termClear()">CLEAR</button>
+            </div>
+          </div>
+
+          <!-- Quick Launchers for Local Windows -->
+          <div id="termChipsLocal" cl
+==================== VIEW: websites ====================
+<section id="view-websites" class="view">
+          <!-- Top Breadcrumb & Status Bar -->
+          <div class="flex items-center justify-between gap-3 mb-3 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-500 font-mono">Agentic OS</span>
+              <span class="text-slate-600">/</span>
+              <span class="text-slate-200 font-semibold">Website OS</span>
+              <span
+                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-300 ml-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Local editor
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="wAiDockBtn" onclick="toggleAiAssistantDock()"
+                class="pillbtn hidden sm:flex items-center gap-1.5 text-[11px]"
+                title="Switch AI Assistant to the Left or Right of preview">
+                <span id="wAiDockIcon">⇋</span>
+                <span id="wAiDockLabel">Dock on Left</span>
+              </button>
+              <button onclick="toggleWebsiteFullscreen()" class="pillbtn flex items-center gap-1 text-[11px]">
+                <span>⛶</span> Full screen
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Sub-Bar: Site Title, Segmented Tabs, Unsaved Status, Open Link -->
+          <div class="card p-3 mb
+==================== VIEW: design ====================
+<section id="view-design" class="view">
+          <!-- Top Sticky Header & Navigation Tabs -->
+          <div id="designHeaderBar"
+            class="sticky top-[53px] z-20 bg-[#0a0e0e]/95 backdrop-blur-md py-3 -mt-2 mb-4 border-b border-white/5 flex flex-wrap items-end justify-between gap-3 shadow-lg">
+            <div>
+              <div class="flex items-center gap-2 text-xs font-mono text-slate-500 mb-1">
+                <span>Agentic</span>
+                <span class="text-slate-600">/</span>
+                <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                  local <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                </span>
+              </div>
+              <h1 class="text-3xl font-extrabold text-white tracking-tight">Design</h1>
+              <p class="text-xs text-slate-400 italic mt-1 font-serif">"Good design is as little design as possible."
+              </p>
+              <p class="text-[10px] text-slate-500 italic">Dieter Rams</p>
+            </div>
+
+            <!-- Sub-tabs: 01 Create | 02 Library | 03 Insights | 04 Studio + Header Icons (Picture 4) -->
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+              <div
+                class="flex items-center gap-3 sm:gap-5 text-xs font-mono text-slate-400 border-b border-white/5 pb-1 flex-1 sm:flex-none overflow-x-auto whitespace-nowrap scrollbar-none"
+                id
+==================== VIEW: chats ====================
+<section id="view-chats" class="view">
+          <div class="grid lg:grid-cols-[210px_1fr] gap-4">
+            <div class="card p-3 h-fit lg:sticky lg:top-[70px] lg:self-start">
+              <div class="flex justify-between items-center px-1 mb-2">
+                <p class="text-[10px] tracking-[.2em] font-mono text-slate-500">CHATS</p><span
+                  class="text-slate-600 text-xs">❐</span>
+              </div>
+              <div id="chatList" class="space-y-1 max-h-44 lg:max-h-[calc(100vh-140px)] overflow-y-auto"></div>
+            </div>
+            <div class="card overflow-hidden">
+              <div class="flex items-center gap-2 px-3 py-2.5 border-b border-edge">
+                <div
+                  class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 grid place-items-center text-xs">
+                  ◍</div>
+                <div class="w-7 h-7 rounded-full border border-edge grid place-items-center text-slate-500 text-xs">∅
+                </div>
+                <div class="relative">
+                  <button id="botProfileBtn" type="button"
+                    class="pillbtn !text-[11px] !border-gold/40 text-gold flex items-center gap-1.5 cursor-pointer">
+                    <span id="curBotIcon">⚡</span>
+                    <span id="curBot">Hermes (Default)</span>
+                    <span class="text-[10px] text-gold/70">▾</span>
+                  </button>
+                  <div id="botDrop"
+                    class="hidden absolu
+==================== VIEW: agent ====================
+<section id="view-agent" class="view">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div class="card p-3 sm:p-3.5">
+              <p class="text-[10px] font-mono text-slate-500">AGENT</p>
+              <p class="font-mono font-bold text-white">hermes-vps</p><span id="agentOnline"
+                class="text-[10px] font-mono px-1.5 py-0.5 rounded border border-edge text-slate-400">● …</span>
+            </div>
+            <div class="card p-3 sm:p-3.5">
+              <p class="text-[10px] font-mono text-slate-500">ACTIVE MODEL</p>
+              <p class="font-bold text-white text-xs sm:text-sm">🟠 <span
+                  class="activeModelLbl break-all">openai/gpt-5.6-luna</span></p>
+              <p class="text-[10px] font-mono text-slate-500 activeModelVia">VIA OPENROUTER · VPS</p>
+            </div>
+            <div class="card p-3.5">
+              <p class="text-[10px] font-mono text-slate-500">RUNS TODAY</p>
+              <p class="font-bold text-white text-lg"><span id="agentToday">…</span></p>
+              <p class="text-[10px] font-mono text-slate-500">runs.log · live</p>
+            </div>
+            <div class="card p-3.5">
+              <p class="text-gold font-extrabold text-lg font-mono"><span id="weekCount2">…</span> <span
+                  class="text-[10px] text-slate-500">THIS WEEK</span></p>
+              <div class="flex items-end gap-1 h-7" id="weekbars2"></div>
+            </div>
+          </div>
+          <div cla

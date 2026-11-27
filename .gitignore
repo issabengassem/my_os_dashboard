@@ -3,6 +3,10 @@ node_modules/
 data/second-brain/
 data/second-brain.staging/
 data/second-brain.previous/
+data/jarvis-state.json
+data/jarvis-drafts.json
+data/jarvis-briefings/
+data/media/voice/
 
 # secrets — never commit keys or tokens
 .env

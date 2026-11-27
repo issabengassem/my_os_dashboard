@@ -1,0 +1,320 @@
+
+=== view-home at line 491 ===
+491:         <section id="view-home" class="view on">
+492:           <div class="flex flex-wrap items-end justify-between gap-3">
+493:             <div>
+494:               <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex flex-wrap items-center">
+495:                 <span class="text-slate-500 font-medium mr-1.5">◍</span> <span id="greet">Hello, ISSA.</span> <span
+496:                   class="text-slate-500 font-semibold ml-1.5">Today at a glance.</span>
+497:                 <span id="scorePill"
+498:                   class="ml-2 align-middle text-[10px] font-mono px-2 py-0.5 rounded-full border border-edge text-slate-400">●
+499:                   …</span>
+500:               </h1>
+501:               <p class="text-xs font-mono text-slate-500 mt-1.5 break-all">● Currently in <span
+502:                   class="text-slate-300">C:\Bureau\LLMS\OPENCODE\claude_code_os</span> · <span id="sessCount">…</span>
+503:               </p>
+504:             </div>
+505:             <div class="flex gap-1 text-[10px] font-mono flex-wrap" id="rangeBtns">
+506:               <button class="pillbtn" data-range="1" onclick="setRange(1)">TODAY</button><button class="pillbtn"
+507:                 data-range="7" onclick="setRange(7)">7 DAYS</button><button
+508:                 class="pillbtn on !bg-white !text-black !border-white" data-range="28" onclick="setRange(28)">28
+509:                 DAYS</button>
+510:             </div>
+511:           </div>
+512: 
+513:           <div class="grid sm:grid-cols-3 gap-4 mt-4">
+514:             <div class="statcard bg-gradient-to-br from-[#2a1608] to-[#120b06]">
+515:               <p class="text-[10px] font-mono tracking-widest text-orange-300/70">⚡ VPS CHATS <span
+516:                   class="float-right text-slate-600">LIVE</span></p>
+517:               <p id="statVps" class="text-4xl font-extrabold text-orange-300 mt-1">…</p>
+518:               <p class="text-[11px] text-slate-500">answered via SSH · live</p>
+519:               <svg id="spark1" viewBox="0 0 200 36" class="absolute bottom-2 left-0 w-full h-9 opacity-80"></svg>
+520:             </div>
+
+=== view-workflows at line 1066 ===
+1066:         <section id="view-workflows" class="view">
+1067:           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+1068:             <div>
+1069:               <h2 class="text-lg font-extrabold text-white">Workflows <span
+1070:                   class="text-xs font-mono text-slate-500">from n8n instance</span></h2>
+1071:               <p id="wfCountSubtitle" class="text-[11px] font-mono text-slate-400 mt-0.5">Showing all workflows</p>
+1072:             </div>
+1073:             <div class="flex items-center gap-2 flex-wrap">
+1074:               <!-- Search -->
+1075:               <div class="relative flex items-center">
+1076:                 <span class="absolute left-2.5 text-xs text-slate-500">🔍</span>
+1077:                 <input id="wfSearchInput" type="text" placeholder="Search workflow name..."
+1078:                   oninput="onWfSearch(this.value)"
+1079:                   class="bg-black/60 border border-edge rounded-lg pl-8 pr-7 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-gold w-44 sm:w-56 placeholder:text-slate-600 transition">
+1080:                 <button id="wfSearchClear" class="hidden absolute right-2 text-xs text-slate-500 hover:text-white"
+1081:                   onclick="clearWfSearch()">✕</button>
+1082:               </div>
+1083:               <!-- Filter -->
+1084:               <div class="flex items-center bg-black/60 border border-edge rounded-lg p-0.5">
+1085:                 <select id="wfFilterSelect" onchange="onWfFilter(this.value)"
+1086:                   class="bg-transparent text-xs font-mono text-gold px-2 py-1 focus:outline-none cursor-pointer">
+1087:                   <option value="all" class="bg-[#0c1312] text-slate-300">Filter: All</option>
+1088:                   <option value="active" class="bg-[#0c1312] text-emerald-300">● Active Only</option>
+1089:                   <option value="inactive" class="bg-[#0c1312] text-gold">○ Inactive Only</option>
+1090:                   <option value="webhook" class="bg-[#0c1312] text-cyan-300">⚡ Webhook Triggers</option>
+1091:                   <option value="internal" class="bg-[#0c1312] text-slate-400">⏱ Internal / Sched</option>
+1092:                 </select>
+1093:               </div>
+1094:               <!-- Sort -->
+1095:               <div class="flex items-center bg-black/60 border border-edge rounded-lg p-0.5">
+
+=== view-skills at line 676 ===
+676:         <section id="view-skills" class="view">
+677:           <div class="flex items-center justify-between flex-wrap gap-3">
+678:             <div class="min-w-0">
+679:               <h2 class="text-lg font-extrabold text-white">Skills <span class="text-slate-500 font-medium">· executable
+680:                   AI competencies</span></h2>
+681:               <p class="text-[11px] font-mono text-slate-500 mt-1 break-all">Discovered in <span id="skillsDirs"
+682:                   class="text-gold">…</span></p>
+683:             </div>
+684:             <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto">
+685:               <span class="text-xs font-mono text-slate-400">Runner:</span>
+686:               <select id="skillRunner"
+687:                 class="flex-1 sm:flex-none max-w-[200px] sm:max-w-none bg-[#0b1211] border border-edge rounded-lg px-2.5 py-1.5 text-xs text-gold font-mono outline-none focus:border-gold/60 min-w-0">
+688:                 <option value="auto" selected>⚡ Auto (Hermes VPS / Claude)</option>
+689:                 <option value="hermes">🤖 Hermes VPS (Online)</option>
+690:                 <option value="claude">💻 Claude CLI (Local)</option>
+691:               </select>
+692:               <button class="pillbtn shrink-0" onclick="spinBtn(this,()=>loadSkills())">⟳ REFRESH</button>
+693:             </div>
+694:           </div>
+695:           <div class="card p-4 mt-4">
+696:             <label for="skillPromptInput" class="block text-xs font-mono tracking-widest text-slate-400 mb-2">RUN SKILL
+697:               WITH CUSTOM ARGUMENTS</label>
+698:             <div class="flex flex-col sm:flex-row gap-2">
+699:               <input id="skillPromptInput"
+700:                 placeholder="Enter custom prompt arguments (e.g. summarize report.md, check disk space)..."
+701:                 class="flex-1 bg-black/40 border border-edge rounded-lg px-3.5 py-2 text-xs text-slate-200 outline-none focus:border-gold/60" />
+702:               <button id="runSkillWithArgsBtn"
+703:                 class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition"
+704:                 onclick="runSkillWithArgs()">⚡ RUN WITH ARGS</button>
+705:             </div>
+
+=== view-memory at line 746 ===
+746:         <section id="view-memory" class="view">
+747:           <div class="flex items-center justify-between flex-wrap gap-2">
+748:             <h2 class="text-lg font-extrabold text-white">Memory <span class="text-xs font-mono text-slate-500">live
+749:                 from VPS · built-in + provider</span></h2>
+750:             <button class="pillbtn shrink-0" onclick="spinBtn(this,()=>loadMemory(true))">⟳ REFRESH</button>
+751:           </div>
+752:           <div class="grid sm:grid-cols-3 gap-4 mt-4">
+753:             <div class="card p-4">
+754:               <p class="text-[10px] font-mono text-slate-500">PROVIDER</p>
+755:               <p id="memProvider" class="text-lg font-extrabold text-white">…</p>
+756:               <p class="text-[10px] font-mono text-slate-500 mt-1">external plugin or built-in</p>
+757:             </div>
+758:             <div class="card p-4">
+759:               <p class="text-[10px] font-mono text-slate-500">FILES</p>
+760:               <div id="memFiles" class="text-sm font-mono text-slate-300 mt-1">…</div>
+761:             </div>
+762:             <div class="card p-4">
+763:               <p class="text-[10px] font-mono text-slate-500">VPS SESSIONS</p>
+764:               <p id="memSessions" class="text-2xl font-extrabold text-white">…</p>
+765:               <p class="text-[10px] font-mono text-slate-500 mt-1">in hermes session store</p>
+766:             </div>
+767:           </div>
+768:           <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">CATEGORIES · MEMORY.md</h3>
+769:           <div id="memSections" class="grid sm:grid-cols-2 gap-3">
+770:             <div class="text-sm text-slate-600">loading…</div>
+771:           </div>
+772:           <div class="card mt-4 overflow-hidden">
+773:             <div class="px-4 py-2.5 border-b border-edge flex items-center gap-2 text-[11px] font-mono text-slate-400">
+774:               <button id="memTabMem" class="pillbtn on" onclick="memFile('memory')">MEMORY.md</button>
+775:               <button id="memTabUser" class="pillbtn" onclick="memFile('user')">USER.md</button>
+
+=== view-brain at line 796 ===
+796:         <section id="view-brain" class="view">
+797:           <div class="flex flex-wrap items-center justify-between gap-3">
+798:             <div>
+799:               <h2 class="text-lg font-extrabold text-white flex items-center gap-2 flex-wrap">
+800:                 <span>🪐</span>
+801:                 <span>Issa Second Brain</span>
+802:                 <span
+803:                   class="text-xs font-mono font-normal text-cyan-400 border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 rounded">3D
+804:                   KNOWLEDGE UNIVERSE</span>
+805:               </h2>
+806:               <p class="text-xs font-mono text-slate-400 mt-1">A living knowledge system connecting your business wiki,
+807:                 core context, operating references, studio, and BENGASSEM-EA memory.</p>
+808:               <p id="brainSyncStatus" class="text-xs font-mono text-slate-400 mt-2" role="status">Checking source files…
+809:               </p>
+810:             </div>
+811:             <div class="flex items-center gap-2 flex-wrap">
+812:               <button id="rebuildBrainBtn"
+813:                 class="pillbtn !text-gold !border-gold/60 hover:!bg-gold hover:!text-black transition flex items-center gap-1.5"
+814:                 onclick="rebuildSecondBrainAction(this)" title="Scan AI OS markdown files and update 3D graph">
+815:                 <span>🔄</span> <span>SYNC & REBUILD BRAIN</span>
+816:               </button>
+817:               <button class="pillbtn !text-cyan-300 !border-cyan-500/50 hover:!bg-cyan-500/20 transition"
+818:                 onclick="refreshSecondBrain()">⟳ REFRESH 3D</button>
+819:               <a href="/second-brain/index.html" target="_blank"
+820:                 class="pillbtn !text-slate-300 !border-edge hover:!border-slate-400 hover:!text-white transition flex items-center gap-1">
+821:                 <span>OPEN FULLSCREEN</span>
+822:                 <span>↗</span>
+823:               </a>
+824:             </div>
+825:           </div>
+
+=== view-activity at line 893 ===
+893:         <section id="view-activity" class="view">
+894:           <div class="flex items-center justify-between">
+895:             <h2 class="text-lg font-extrabold text-white">Activity <span
+896:                 class="text-xs font-mono text-slate-500">/api/logs · runs.log</span></h2>
+897:             <label class="text-xs font-mono text-slate-400 flex items-center gap-2"><input id="autoRefresh"
+898:                 type="checkbox" checked class="accent-yellow-500"> auto 3s</label>
+899:           </div>
+900:           <div class="grid grid-cols-3 gap-4 mt-4">
+901:             <div class="card p-4">
+902:               <p class="text-[10px] font-mono text-slate-500">TOTAL</p>
+903:               <p id="statTotal" class="text-2xl font-extrabold text-white font-mono">0</p>
+904:             </div>
+905:             <div class="card p-4">
+906:               <p class="text-[10px] font-mono text-slate-500">DONE</p>
+907:               <p id="statDone" class="text-2xl font-extrabold text-emerald-300 font-mono">0</p>
+908:             </div>
+909:             <div class="card p-4">
+910:               <p class="text-[10px] font-mono text-slate-500">FAILED</p>
+911:               <p id="statFailed" class="text-2xl font-extrabold text-red-300 font-mono">0</p>
+912:             </div>
+913:           </div>
+914:           <div class="card mt-4 overflow-hidden">
+915:             <div class="px-4 py-2 border-b border-edge flex justify-between text-[11px] font-mono text-slate-500">
+916:               <span>● ● ●&nbsp;&nbsp; live activity</span><span id="pollState">polling…</span>
+917:             </div>
+918:             <div id="terminal" class="p-4 h-80 overflow-y-auto font-mono text-xs leading-relaxed"></div>
+919:           </div>
+920:         </section>
+921: 
+922:         <!-- ===== VIEW: HERMES AGENT ===== -->
+
+=== view-cron at line 1048 ===
+1048:         <section id="view-cron" class="view">
+1049:           <div class="flex items-center justify-between flex-wrap gap-2">
+1050:             <h2 class="text-lg font-extrabold text-white">Cron <span class="text-xs font-mono text-slate-500">read-only
+1051:                 · live from VPS</span></h2>
+1052:             <button class="pillbtn shrink-0" onclick="spinBtn(this,()=>loadCron(true))">⟳ REFRESH</button>
+1053:           </div>
+1054:           <div id="cronSched" class="card p-4 mt-4 text-sm font-mono text-slate-400">loading…</div>
+1055:           <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">SCHEDULED JOBS</h3>
+1056:           <div id="cronJobs" class="grid gap-3">
+1057:             <div class="text-sm text-slate-600">loading…</div>
+1058:           </div>
+1059:           <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">RECENT RUNS</h3>
+1060:           <div class="card overflow-hidden">
+1061:             <div id="cronRuns" class="p-4 font-mono text-xs leading-relaxed">loading.</div>
+1062:           </div>
+1063:         </section>
+1064: 
+1065:         <!-- ===== VIEW: WORKFLOWS (n8n Automation Hub) ===== -->
+1066:         <section id="view-workflows" class="view">
+1067:           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+1068:             <div>
+1069:               <h2 class="text-lg font-extrabold text-white">Workflows <span
+1070:                   class="text-xs font-mono text-slate-500">from n8n instance</span></h2>
+1071:               <p id="wfCountSubtitle" class="text-[11px] font-mono text-slate-400 mt-0.5">Showing all workflows</p>
+1072:             </div>
+1073:             <div class="flex items-center gap-2 flex-wrap">
+1074:               <!-- Search -->
+1075:               <div class="relative flex items-center">
+1076:                 <span class="absolute left-2.5 text-xs text-slate-500">🔍</span>
+1077:                 <input id="wfSearchInput" type="text" placeholder="Search workflow name..."
+
+=== view-terminal at line 1214 ===
+1214:         <section id="view-terminal" class="view">
+1215:           <div class="flex items-center gap-2 flex-wrap">
+1216:             <div class="flex items-center bg-black/50 border border-edge p-1 rounded-lg">
+1217:               <button id="termTabLocal"
+1218:                 class="px-3 py-1.5 rounded-md text-xs font-mono font-bold transition flex items-center gap-1.5 bg-gold text-black shadow"
+1219:                 onclick="switchTermTarget('local')">
+1220:                 <span>💻</span>
+1221:                 <span>Local Windows</span>
+1222:               </button>
+1223:               <button id="termTabVps"
+1224:                 class="px-3 py-1.5 rounded-md text-xs font-mono font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white"
+1225:                 onclick="switchTermTarget('vps')">
+1226:                 <span>🌐</span>
+1227:                 <span>Hermes VPS</span>
+1228:               </button>
+1229:             </div>
+1230: 
+1231:             <span id="termState"
+1232:               class="text-[10px] font-mono px-2 py-0.5 rounded border border-edge text-slate-400">…</span>
+1233:             <span id="termTargetLabel" class="text-xs font-mono text-slate-400 break-all">PowerShell · C:\Users\INSPIRON
+1234:               5410</span>
+1235: 
+1236:             <div class="ml-auto flex items-center gap-2">
+1237:               <button class="pillbtn" onclick="termReconnect()">⟳ RECONNECT</button>
+1238:               <button class="pillbtn" onclick="termClear()">CLEAR</button>
+1239:             </div>
+1240:           </div>
+1241: 
+1242:           <!-- Quick Launchers for Local Windows -->
+1243:           <div id="termChipsLocal" class="flex gap-2 mt-3 flex-wrap">
+
+=== view-websites at line 1303 ===
+1303:         <section id="view-websites" class="view">
+1304:           <!-- Top Breadcrumb & Status Bar -->
+1305:           <div class="flex items-center justify-between gap-3 mb-3 text-xs">
+1306:             <div class="flex items-center gap-2">
+1307:               <span class="text-slate-500 font-mono">Agentic OS</span>
+1308:               <span class="text-slate-600">/</span>
+1309:               <span class="text-slate-200 font-semibold">Website OS</span>
+1310:               <span
+1311:                 class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-300 ml-1">
+1312:                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Local editor
+1313:               </span>
+1314:             </div>
+1315:             <div class="flex items-center gap-2">
+1316:               <button id="wAiDockBtn" onclick="toggleAiAssistantDock()"
+1317:                 class="pillbtn hidden sm:flex items-center gap-1.5 text-[11px]"
+1318:                 title="Switch AI Assistant to the Left or Right of preview">
+1319:                 <span id="wAiDockIcon">⇋</span>
+1320:                 <span id="wAiDockLabel">Dock on Left</span>
+1321:               </button>
+1322:               <button onclick="toggleWebsiteFullscreen()" class="pillbtn flex items-center gap-1 text-[11px]">
+1323:                 <span>⛶</span> Full screen
+1324:               </button>
+1325:             </div>
+1326:           </div>
+1327: 
+1328:           <!-- Main Sub-Bar: Site Title, Segmented Tabs, Unsaved Status, Open Link -->
+1329:           <div class="card p-3 mb-4 flex flex-wrap items-center justify-between gap-3 bg-[#0a0f10] border-edge">
+1330:             <!-- Left: Site Selector & Brand -->
+1331:             <div class="flex items-center gap-3">
+1332:               <div
+
+=== view-chats at line 976 ===
+976:         <section id="view-chats" class="view">
+977:           <div class="grid lg:grid-cols-[210px_1fr] gap-4">
+978:             <div class="card p-3 h-fit lg:sticky lg:top-[70px] lg:self-start">
+979:               <div class="flex justify-between items-center px-1 mb-2">
+980:                 <p class="text-[10px] tracking-[.2em] font-mono text-slate-500">CHATS</p><span
+981:                   class="text-slate-600 text-xs">❐</span>
+982:               </div>
+983:               <div id="chatList" class="space-y-1 max-h-44 lg:max-h-[calc(100vh-140px)] overflow-y-auto"></div>
+984:             </div>
+985:             <div class="card overflow-hidden">
+986:               <div class="flex items-center gap-2 px-3 py-2.5 border-b border-edge">
+987:                 <div
+988:                   class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 grid place-items-center text-xs">
+989:                   ◍</div>
+990:                 <div class="w-7 h-7 rounded-full border border-edge grid place-items-center text-slate-500 text-xs">∅
+991:                 </div>
+992:                 <div class="relative">
+993:                   <button id="botProfileBtn" type="button"
+994:                     class="pillbtn !text-[11px] !border-gold/40 text-gold flex items-center gap-1.5 cursor-pointer">
+995:                     <span id="curBotIcon">⚡</span>
+996:                     <span id="curBot">Hermes (Default)</span>
+997:                     <span class="text-[10px] text-gold/70">▾</span>
+998:                   </button>
+999:                   <div id="botDrop"
+1000:                     class="hidden absolute left-0 top-9 w-72 card !bg-[#0a1110f8] p-1.5 z-50 max-h-96 overflow-y-auto shadow-2xl space-y-1 border border-edge">
+1001:                   </div>
+1002:                 </div>
+1003:                 <div class="relative">
+1004:                   <button id="modelBtn" class="pillbtn !text-[11px]">◍ <span id="curModel">Claude 3.7 Sonnet</span>
+1005:                     ▾</button>

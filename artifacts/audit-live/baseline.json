@@ -49,39 +49,15 @@
   "http_errors": [],
   "failed_requests": [
     {
-      "url": "http://127.0.0.1:3000/media/1790362264816_hf_muhbg.mp4",
+      "url": "http://127.0.0.1:3001/media/1790362466998_hf_muhbl.mp4",
       "reason": "net::ERR_ABORTED"
     },
     {
-      "url": "http://127.0.0.1:3000/media/1790361878856_hf_muhb8.mp4",
+      "url": "http://127.0.0.1:3001/media/1790360768104_hf_muhak.mp4",
       "reason": "net::ERR_ABORTED"
     },
     {
-      "url": "http://127.0.0.1:3000/media/1790361754273_hf_muhb5.mp4",
-      "reason": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3000/media/1790362466998_hf_muhbl.mp4",
-      "reason": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3000/media/1790362058348_hf_muhbc.mp4",
-      "reason": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3000/media/1790362264816_hf_muhbg.mp4",
-      "reason": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3000/media/1790360768104_hf_muhak.mp4",
-      "reason": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3000/media/1790361878856_hf_muhb8.mp4",
-      "reason": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3000/media/1790361754273_hf_muhb5.mp4",
+      "url": "http://127.0.0.1:3001/media/1790362058348_hf_muhbc.mp4",
       "reason": "net::ERR_ABORTED"
     }
   ],
@@ -215,7 +191,7 @@
     {
       "tag": "BUTTON",
       "id": "wGitDeployBtn",
-      "text": "\n                \ud83d\ude80 Deploy Netlify\n              ",
+      "text": "\ud83d\ude80\nDeploy Netlify",
       "onclick": "triggerGitDeploy()",
       "href": null
     },
@@ -327,7 +303,7 @@
     {
       "tag": "BUTTON",
       "id": "subtabBtn-products",
-      "text": "\n                    \ud83d\udce6 Products 10\n                  ",
+      "text": "\ud83d\udce6\nProducts\n10",
       "onclick": "switchCopySubTab('products')",
       "href": null
     },
@@ -544,7 +520,7 @@
     {
       "tag": "A",
       "id": "",
-      "text": "github \u2197",
+      "text": "github\n                              \u2197",
       "onclick": null,
       "href": "https://github.com/ItsssssJack/SlopMonster"
     },
@@ -629,34 +605,6 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\n              \u2191 Replace\n            ",
-      "onclick": "openAssetModal('issa-bengassem', 'replace')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\n              \ud83e\ude84 Regenerate\n            ",
-      "onclick": "openAssetModal('issa-bengassem', 'regenerate')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\n              \u2191 Replace\n            ",
-      "onclick": "openAssetModal('cursor-frame', 'replace')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\n              \ud83e\ude84 Regenerate\n            ",
-      "onclick": "openAssetModal('cursor-frame', 'regenerate')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\n              \u2191 Replace\n            ",
       "onclick": "openAssetModal('claude-sculpture', 'replace')",
       "href": null
     },
@@ -691,7 +639,7 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "Save changes",
+      "text": "Save\n                    changes",
       "onclick": "saveWebsiteChanges()",
       "href": null
     },
@@ -789,7 +737,7 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "Save changes",
+      "text": "Save\n                    changes",
       "onclick": "saveWebsiteChanges()",
       "href": null
     },
@@ -1176,6 +1124,34 @@
       "id": "",
       "text": "\u27f3 Refresh",
       "onclick": "loadMediaLibrary()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"01a1950a-00ef-7371-893d-58e0281f38bb\",\"filename\":\"1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"localPath\":\"/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"url\":\"/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/01a1950a-00ef-7371-893d-58e0281f38bb/f3f25afc-27d2-4c6b-9755-de11081b7a0f.png\",\"prompt\":\"\u0622\u0622\u0622 \u0642\u0645 \u0628\u0625\u0646\u0634\u0627\u0621 \u0635\u0648\u0631\u0629 \u064a\u0638\u0647\u0631 \u0641\u064a\u0647\u0627 \u0627\u0644\u0639\u0644\u0645 \u0627\u0644\u0645\u063a\u0631\u0628\u064a \u0634\u0627\u0645\u062e\u064b\u0627 \u0641\u064a \u0627\u0644\u0635\u062d\u0631\u0627\u0621 \u0627\u0644\u0645\u063a\u0631\u0628\u064a\u0629\u060c \u0622\u0622\u0622 \u0648\u0643\u0623\u0646 \u0647\u0646\u0627\u0643 \u0645\u0639\u0631\u0643\u0629 \u0645\u0627 \u0628\u064a\u0646 \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0645\u063a\u0631\u0628\u064a \u0648\u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u062c\u0632\u0627\u0626\u0631\u064a\u060c \u064a\u0639\u0646\u064a \u0635\u0648\u0631\u0629 \u062e\u064a\u0627\u0644\u064a\u0629. \u0622\u0622\u0622\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-11-01T02:57:33.967Z\"})",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "\u2b07",
+      "onclick": null,
+      "href": "/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10",
+      "onclick": "useLibraryMediaInSite('/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1",
+      "onclick": "deleteMediaFromLibrary('01a1950a-00ef-7371-893d-58e0281f38bb', event)",
       "href": null
     },
     {
@@ -1714,6 +1690,13 @@
       "tag": "BUTTON",
       "id": "",
       "text": "Inspect \ud83c\udfa8",
+      "onclick": "openInStudio({\"id\":\"01a1950a-00ef-7371-893d-58e0281f38bb\",\"filename\":\"1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"localPath\":\"/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"url\":\"/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/01a1950a-00ef-7371-893d-58e0281f38bb/f3f25afc-27d2-4c6b-9755-de11081b7a0f.png\",\"prompt\":\"\u0622\u0622\u0622 \u0642\u0645 \u0628\u0625\u0646\u0634\u0627\u0621 \u0635\u0648\u0631\u0629 \u064a\u0638\u0647\u0631 \u0641\u064a\u0647\u0627 \u0627\u0644\u0639\u0644\u0645 \u0627\u0644\u0645\u063a\u0631\u0628\u064a \u0634\u0627\u0645\u062e\u064b\u0627 \u0641\u064a \u0627\u0644\u0635\u062d\u0631\u0627\u0621 \u0627\u0644\u0645\u063a\u0631\u0628\u064a\u0629\u060c \u0622\u0622\u0622 \u0648\u0643\u0623\u0646 \u0647\u0646\u0627\u0643 \u0645\u0639\u0631\u0643\u0629 \u0645\u0627 \u0628\u064a\u0646 \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0645\u063a\u0631\u0628\u064a \u0648\u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u062c\u0632\u0627\u0626\u0631\u064a\u060c \u064a\u0639\u0646\u064a \u0635\u0648\u0631\u0629 \u062e\u064a\u0627\u0644\u064a\u0629. \u0622\u0622\u0622\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-11-01T02:57:33.967Z\"})",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Inspect \ud83c\udfa8",
       "onclick": "openInStudio({\"id\":\"kie_mulfhrrd\",\"filename\":\"1790610893257_kie_mulf.jpg\",\"localPath\":\"/media/1790610893257_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:54:53.427Z\",\"url\":\"/media/1790610893257_kie_mulf.jpg\"})",
       "href": null
     },
@@ -1776,13 +1759,6 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"09bacc13-b51d-489a-9dd1-119cead92984\",\"filename\":\"1790370060682_09bacc13.jpg\",\"localPath\":\"/media/1790370060682_09bacc13.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/03550f2a-5bc1-457c-b555-6ab8827c6f2a.png\",\"prompt\":\"Golden architectural geometric steps with warm ambient studio lighting, dark obsidian slate floor, Dieter Rams minimalist aesthetics, 8k\",\"provider\":\"higgsfield\",\"model\":\"soul-v2\",\"type\":\"image\",\"createdAt\":\"2026-09-25T21:01:02.375Z\",\"url\":\"/media/1790370060682_09bacc13.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
       "text": "-",
       "onclick": "studioZoom(-0.15)",
       "href": null
@@ -1804,7 +1780,7 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "Go to Create \u2728",
+      "text": "Go to Create\n                        \u2728",
       "onclick": "switchDesignTab('create')",
       "href": null
     },
@@ -1839,14 +1815,14 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udccb Copy",
+      "text": "\ud83d\udccb\n                        Copy",
       "onclick": "copyStudioPrompt()",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\u2728 Remix in Create",
+      "text": "\u2728 Remix in\n                        Create",
       "onclick": "remixStudioPrompt()",
       "href": null
     },
@@ -1890,6 +1866,62 @@
       "id": "runSkillWithArgsBtn",
       "text": "\u26a1 RUN WITH ARGS",
       "onclick": "runSkillWithArgs()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillGenPrompt",
+      "text": "e.g. Reply warmly to Google reviews acknowledging delays and inviting customers back...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf99",
+      "onclick": "jarvisToggleMic('skill-gen')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "skillGenBtn",
+      "text": "\u2728 GENERATE SKILL",
+      "onclick": "jarvisGenerateSkill()",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillGenSlug",
+      "text": "skillGenSlug",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillGenSample",
+      "text": "skillGenSample",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "id": "skillGenMarkdown",
+      "text": "skillGenMarkdown",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "skillTestBtn",
+      "text": "\ud83e\uddea TEST IN SANDBOX",
+      "onclick": "jarvisTestSkill()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcbe SAVE TO ./skills",
+      "onclick": "jarvisSaveSkill()",
       "href": null
     },
     {
@@ -1938,14 +1970,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('slopmonster')",
+      "onclick": "viewSkillDocs('higgsfield-api-skill')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('slopmonster',this)",
+      "onclick": "copySkillCmd('higgsfield-api-skill',this)",
       "href": null
     },
     {
@@ -1966,14 +1998,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('summarize')",
+      "onclick": "viewSkillDocs('slopmonster')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('summarize',this)",
+      "onclick": "copySkillCmd('slopmonster',this)",
       "href": null
     },
     {
@@ -1994,14 +2026,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('3d-brain')",
+      "onclick": "viewSkillDocs('summarize')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('3d-brain',this)",
+      "onclick": "copySkillCmd('summarize',this)",
       "href": null
     },
     {
@@ -2022,14 +2054,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('audit')",
+      "onclick": "viewSkillDocs('3d-brain')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('audit',this)",
+      "onclick": "copySkillCmd('3d-brain',this)",
       "href": null
     },
     {
@@ -2050,14 +2082,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('grill-me')",
+      "onclick": "viewSkillDocs('audit')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('grill-me',this)",
+      "onclick": "copySkillCmd('audit',this)",
       "href": null
     },
     {
@@ -2078,14 +2110,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('level-up')",
+      "onclick": "viewSkillDocs('grill-me')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('level-up',this)",
+      "onclick": "copySkillCmd('grill-me',this)",
       "href": null
     },
     {
@@ -2106,14 +2138,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('link')",
+      "onclick": "viewSkillDocs('level-up')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('link',this)",
+      "onclick": "copySkillCmd('level-up',this)",
       "href": null
     },
     {
@@ -2134,14 +2166,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('onboard')",
+      "onclick": "viewSkillDocs('link')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('onboard',this)",
+      "onclick": "copySkillCmd('link',this)",
       "href": null
     },
     {
@@ -2162,14 +2194,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('find-skills')",
+      "onclick": "viewSkillDocs('onboard')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('find-skills',this)",
+      "onclick": "copySkillCmd('onboard',this)",
       "href": null
     },
     {
@@ -2190,14 +2222,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('gepeto')",
+      "onclick": "viewSkillDocs('find-skills')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('gepeto',this)",
+      "onclick": "copySkillCmd('find-skills',this)",
       "href": null
     },
     {
@@ -2218,14 +2250,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('higgsfield-websites')",
+      "onclick": "viewSkillDocs('gepeto')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('higgsfield-websites',this)",
+      "onclick": "copySkillCmd('gepeto',this)",
       "href": null
     },
     {
@@ -2246,14 +2278,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('html-effectiveness')",
+      "onclick": "viewSkillDocs('higgsfield-websites')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('html-effectiveness',this)",
+      "onclick": "copySkillCmd('higgsfield-websites',this)",
       "href": null
     },
     {
@@ -2274,14 +2306,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('pinokio')",
+      "onclick": "viewSkillDocs('html-effectiveness')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('pinokio',this)",
+      "onclick": "copySkillCmd('html-effectiveness',this)",
       "href": null
     },
     {
@@ -2302,14 +2334,14 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udcd6 DOCS",
-      "onclick": "viewSkillDocs('task-observer')",
+      "onclick": "viewSkillDocs('pinokio')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udccb COPY CLI",
-      "onclick": "copySkillCmd('task-observer',this)",
+      "onclick": "copySkillCmd('pinokio',this)",
       "href": null
     },
     {
@@ -2324,6 +2356,34 @@
       "id": "",
       "text": "\u26a1 RUN SKILL",
       "onclick": "runSkill(15,this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcd6 DOCS",
+      "onclick": "viewSkillDocs('task-observer')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udccb COPY CLI",
+      "onclick": "copySkillCmd('task-observer',this)",
+      "href": null
+    },
+    {
+      "tag": "INPUT",
+      "id": "skillArg-16",
+      "text": "Prompt arguments (optional)...",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u26a1 RUN SKILL",
+      "onclick": "runSkill(16,this)",
       "href": null
     },
     {
@@ -2418,6 +2478,13 @@
       "href": null
     },
     {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udfd9 JARVIS CITY RADAR",
+      "onclick": "show('jarvis')",
+      "href": null
+    },
+    {
       "tag": "A",
       "id": "",
       "text": "OPEN FULLSCREEN\n\u2197",
@@ -2454,8 +2521,15 @@
     },
     {
       "tag": "BUTTON",
+      "id": "botProfileBtn",
+      "text": "\u26a1\nHermes (Default)\n\u25be",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
       "id": "modelBtn",
-      "text": "\u25cd OpenAI: GPT-5.6 Luna \u25be",
+      "text": "\u25cd\nGPT-6-luna\n\u25be",
       "onclick": null,
       "href": null
     },
@@ -2523,6 +2597,27 @@
       "href": null
     },
     {
+      "tag": "SELECT",
+      "id": "chatTtsProvider",
+      "text": "Auto Voice\nLocal Voice\nElevenLabs\nHeyGen (Last)\nEdge TTS\nBrowser",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "chatAutoSpeakBtn",
+      "text": "\ud83d\udd07 AUTO-SPEAK: OFF",
+      "onclick": "toggleChatAutoSpeak()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u23f9",
+      "onclick": "stopJarvisAudio()",
+      "href": null
+    },
+    {
       "tag": "BUTTON",
       "id": "",
       "text": "\u270e ASK",
@@ -2539,8 +2634,15 @@
     {
       "tag": "INPUT",
       "id": "chatInput",
-      "text": "Message Hermes\u2026 (type /sync to update brain)",
+      "text": "Message Hermes (Default)\u2026 (type /sync to update brain)",
       "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "chatMicBtn",
+      "text": "\ud83c\udf99",
+      "onclick": "jarvisToggleMic('chats')",
       "href": null
     },
     {
@@ -2555,34 +2657,6 @@
       "id": "",
       "text": "\u27f3 REFRESH",
       "onclick": "spinBtn(this,()=>loadCron(true))",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 RUN NOW",
-      "onclick": "triggerCron('2941b4f4c56f','AI Freebies quality publisher',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 VIEW LOG",
-      "onclick": "openLogModal('2941b4f4c56f','AI Freebies quality publisher')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 RUN NOW",
-      "onclick": "triggerCron('993e0529e70e','Forsa Zone broadcaster (8h)',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 VIEW LOG",
-      "onclick": "openLogModal('993e0529e70e','Forsa Zone broadcaster (8h)')",
       "href": null
     },
     {
@@ -2602,7 +2676,7 @@
     {
       "tag": "SELECT",
       "id": "wfFilterSelect",
-      "text": "Filter: All (44)\n\u25cf Active Only (7)\n\u25cb Inactive Only (37)\n\u26a1 Webhook Triggers\n\u23f1 Internal / Sc",
+      "text": "Filter: All\n\u25cf Active Only\n\u25cb Inactive Only\n\u26a1 Webhook Triggers\n\u23f1 Internal / Sched",
       "onclick": null,
       "href": null
     },
@@ -2618,1238 +2692,6 @@
       "id": "",
       "text": "\u27f3 REFRESH",
       "onclick": "spinBtn(this,()=>loadWorkflows(true))",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tattoo Marrakech Ink \u2014 WhatsApp Auto-Reply (AI)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/lzdsJnr8T15o3iyJ"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('lzdsJnr8T15o3iyJ','Tattoo Marrakech Ink \u2014 WhatsApp Auto-Reply (AI)','tattoo-whatsapp',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('lzdsJnr8T15o3iyJ','Tattoo Marrakech Ink \u2014 WhatsApp Auto-Reply (AI)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('lzdsJnr8T15o3iyJ','Tattoo Marrakech Ink \u2014 WhatsApp Auto-Reply (AI)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "WhatsApp AI Freebies Broadcaster\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/LBpX9KsUaYA86A8Q"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('LBpX9KsUaYA86A8Q','WhatsApp AI Freebies Broadcaster','whatsapp-ai-post',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u23f9 UNPUBLISH",
-      "onclick": "toggleWf('LBpX9KsUaYA86A8Q','WhatsApp AI Freebies Broadcaster',true,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('LBpX9KsUaYA86A8Q','WhatsApp AI Freebies Broadcaster')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "tuiglo-whatsapp-adapter-image\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/b7sOEiioeRgFyrls"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('b7sOEiioeRgFyrls')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('b7sOEiioeRgFyrls','tuiglo-whatsapp-adapter-image',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('b7sOEiioeRgFyrls','tuiglo-whatsapp-adapter-image')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tattoo \u2014 Owner Confirmation (Telegram reply)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/8YbMbme3JAF4g48F"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('8YbMbme3JAF4g48F','Tattoo \u2014 Owner Confirmation (Telegram reply)','tattoo-owner-reply',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u23f9 UNPUBLISH",
-      "onclick": "toggleWf('8YbMbme3JAF4g48F','Tattoo \u2014 Owner Confirmation (Telegram reply)',true,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('8YbMbme3JAF4g48F','Tattoo \u2014 Owner Confirmation (Telegram reply)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Hermes Test Workflow\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/xbIyrXQO8BjTJ2CY"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('xbIyrXQO8BjTJ2CY','Hermes Test Workflow','hermes-test',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('xbIyrXQO8BjTJ2CY','Hermes Test Workflow',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('xbIyrXQO8BjTJ2CY','Hermes Test Workflow')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Brain TEST - Image Feature\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/hIF0ybBZ9wTaLCZO"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('hIF0ybBZ9wTaLCZO')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u23f9 UNPUBLISH",
-      "onclick": "toggleWf('hIF0ybBZ9wTaLCZO','Tuiglo Brain TEST - Image Feature',true,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('hIF0ybBZ9wTaLCZO','Tuiglo Brain TEST - Image Feature')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo WhatsApp Adapter TEST - Image Route\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/VJzACzRh7iwp2OkL"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('VJzACzRh7iwp2OkL')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u23f9 UNPUBLISH",
-      "onclick": "toggleWf('VJzACzRh7iwp2OkL','Tuiglo WhatsApp Adapter TEST - Image Route',true,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('VJzACzRh7iwp2OkL','Tuiglo WhatsApp Adapter TEST - Image Route')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "webhook1\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/cMLLvPNCsmZhdOFc"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('cMLLvPNCsmZhdOFc','webhook1','external-chatboot',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('cMLLvPNCsmZhdOFc','webhook1',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('cMLLvPNCsmZhdOFc','webhook1')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Brain\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/obmobhRxpCXGuC27"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('obmobhRxpCXGuC27')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('obmobhRxpCXGuC27','Tuiglo Brain',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('obmobhRxpCXGuC27','Tuiglo Brain')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "tuiglo-brain-image-feature\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/Q9q919ARASx7VBVN"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('Q9q919ARASx7VBVN')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('Q9q919ARASx7VBVN','tuiglo-brain-image-feature',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('Q9q919ARASx7VBVN','tuiglo-brain-image-feature')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo WhatsApp Channel Adapter\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/2NIjCgfVuoe8Pdj4"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('2NIjCgfVuoe8Pdj4')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('2NIjCgfVuoe8Pdj4','Tuiglo WhatsApp Channel Adapter',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('2NIjCgfVuoe8Pdj4','Tuiglo WhatsApp Channel Adapter')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo WhatsApp Channel Adapter\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/rk5q0MCcbusof7GK"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('rk5q0MCcbusof7GK')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('rk5q0MCcbusof7GK','Tuiglo WhatsApp Channel Adapter',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('rk5q0MCcbusof7GK','Tuiglo WhatsApp Channel Adapter')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "insta Reels Auto ( Drive + Cloud )\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/51v0qocmOndCnzhQ"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('51v0qocmOndCnzhQ')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('51v0qocmOndCnzhQ','insta Reels Auto ( Drive + Cloud )',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('51v0qocmOndCnzhQ','insta Reels Auto ( Drive + Cloud )')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "facebook feed\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/Ui998z4yMwJSjBiS"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('Ui998z4yMwJSjBiS')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('Ui998z4yMwJSjBiS','facebook feed',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('Ui998z4yMwJSjBiS','facebook feed')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo BusinessInfo - Create & Populate (one-time)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/iictwSetfGA4uETe"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('iictwSetfGA4uETe')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('iictwSetfGA4uETe','Tuiglo BusinessInfo - Create & Populate (one-time)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('iictwSetfGA4uETe','Tuiglo BusinessInfo - Create & Populate (one-time)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Catalog - Add Keyword Columns (one-time)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/DDyjgX618IYvHwiX"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('DDyjgX618IYvHwiX')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('DDyjgX618IYvHwiX','Tuiglo Catalog - Add Keyword Columns (one-time)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('DDyjgX618IYvHwiX','Tuiglo Catalog - Add Keyword Columns (one-time)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "DIAGNOSTIC - Leads schema read-only check (temporary)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/RRk81IlaxEYPlpT6"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('RRk81IlaxEYPlpT6')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('RRk81IlaxEYPlpT6','DIAGNOSTIC - Leads schema read-only check (temporary)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('RRk81IlaxEYPlpT6','DIAGNOSTIC - Leads schema read-only check (temporary)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "DIAGNOSTIC - WhatsApp Phone Number ID Check (read-only, temporary)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/INFKrO2vsvpcz4B7"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('INFKrO2vsvpcz4B7')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('INFKrO2vsvpcz4B7','DIAGNOSTIC - WhatsApp Phone Number ID Check (read-only, temporary)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('INFKrO2vsvpcz4B7','DIAGNOSTIC - WhatsApp Phone Number ID Check (read-only, temporary)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Catalog - Add price Column (one-time)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/uRTMehHXLwQVKWf2"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('uRTMehHXLwQVKWf2')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('uRTMehHXLwQVKWf2','Tuiglo Catalog - Add price Column (one-time)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('uRTMehHXLwQVKWf2','Tuiglo Catalog - Add price Column (one-time)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "WhatsApp Voice Assistant\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/XqT8G3ftMsXoBDE7"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('XqT8G3ftMsXoBDE7')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('XqT8G3ftMsXoBDE7','WhatsApp Voice Assistant',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('XqT8G3ftMsXoBDE7','WhatsApp Voice Assistant')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "whatssap automation\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/HQVx0ad6VL1MlMQk"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('HQVx0ad6VL1MlMQk')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('HQVx0ad6VL1MlMQk','whatssap automation',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('HQVx0ad6VL1MlMQk','whatssap automation')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "My workflow\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/VOh6Ir6TtSgMC8wi"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('VOh6Ir6TtSgMC8wi')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('VOh6Ir6TtSgMC8wi','My workflow',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('VOh6Ir6TtSgMC8wi','My workflow')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Publishing - Prepare & Publish\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/h5TGXep1D8K60TFg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('h5TGXep1D8K60TFg','Tuiglo Publishing - Prepare & Publish','tuiglo-publishing-prepare',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u23f9 UNPUBLISH",
-      "onclick": "toggleWf('h5TGXep1D8K60TFg','Tuiglo Publishing - Prepare & Publish',true,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('h5TGXep1D8K60TFg','Tuiglo Publishing - Prepare & Publish')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Phase B - Add drive_file_id Column (one-time)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/I5mqBV31iZzuVDck"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('I5mqBV31iZzuVDck')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('I5mqBV31iZzuVDck','Tuiglo Phase B - Add drive_file_id Column (one-time)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('I5mqBV31iZzuVDck','Tuiglo Phase B - Add drive_file_id Column (one-time)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Diagnostics - TGL-CNT-001 MP4 Structure Check (temporary)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/ZL5Z8Uape3Gti6nC"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('ZL5Z8Uape3Gti6nC')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('ZL5Z8Uape3Gti6nC','Tuiglo Diagnostics - TGL-CNT-001 MP4 Structure Check (temporary)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('ZL5Z8Uape3Gti6nC','Tuiglo Diagnostics - TGL-CNT-001 MP4 Structure Check (temporary)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Diagnostics - Video Relay HTTP Behavior Check (temporary)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/iiCXoyxiLmTaAPwB"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('iiCXoyxiLmTaAPwB')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('iiCXoyxiLmTaAPwB','Tuiglo Diagnostics - Video Relay HTTP Behavior Check (temporary)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('iiCXoyxiLmTaAPwB','Tuiglo Diagnostics - Video Relay HTTP Behavior Check (temporary)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Diagnostics - Relay Live Check After Fix (temporary)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/PUDskdVMPG4jB4po"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('PUDskdVMPG4jB4po')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('PUDskdVMPG4jB4po','Tuiglo Diagnostics - Relay Live Check After Fix (temporary)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('PUDskdVMPG4jB4po','Tuiglo Diagnostics - Relay Live Check After Fix (temporary)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Video Relay - Direct Public URL for Meta\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/MENnSqE9xPOWiVGV"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('MENnSqE9xPOWiVGV','Tuiglo Video Relay - Direct Public URL for Meta','tuiglo-video-relay',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u23f9 UNPUBLISH",
-      "onclick": "toggleWf('MENnSqE9xPOWiVGV','Tuiglo Video Relay - Direct Public URL for Meta',true,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('MENnSqE9xPOWiVGV','Tuiglo Video Relay - Direct Public URL for Meta')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Content Tracker - Update Status\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/SgZpNIenrQx0fpJU"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('SgZpNIenrQx0fpJU','Tuiglo Content Tracker - Update Status','tuiglo-update-content-status',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('SgZpNIenrQx0fpJU','Tuiglo Content Tracker - Update Status',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('SgZpNIenrQx0fpJU','Tuiglo Content Tracker - Update Status')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Phase B - Update video_location (one-time)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/ccmTrqKdpSU19wTD"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('ccmTrqKdpSU19wTD')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('ccmTrqKdpSU19wTD','Tuiglo Phase B - Update video_location (one-time)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('ccmTrqKdpSU19wTD','Tuiglo Phase B - Update video_location (one-time)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Phase B - Add Content Tracker Columns (one-time)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/manvCyZ5d39U5788"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('manvCyZ5d39U5788')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('manvCyZ5d39U5788','Tuiglo Phase B - Add Content Tracker Columns (one-time)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('manvCyZ5d39U5788','Tuiglo Phase B - Add Content Tracker Columns (one-time)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo - TEMP SA Upload Quota Test\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/sMglweWjglAKTeRi"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('sMglweWjglAKTeRi')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('sMglweWjglAKTeRi','Tuiglo - TEMP SA Upload Quota Test',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('sMglweWjglAKTeRi','Tuiglo - TEMP SA Upload Quota Test')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Phase A - Higgsfield Video to Drive\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/ceosVkRVlLi2Kr51"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('ceosVkRVlLi2Kr51','Tuiglo Phase A - Higgsfield Video to Drive','tuiglo-phase-a-generated-video',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('ceosVkRVlLi2Kr51','Tuiglo Phase A - Higgsfield Video to Drive',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('ceosVkRVlLi2Kr51','Tuiglo Phase A - Higgsfield Video to Drive')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo - TEMP Share Drive File Publicly\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/PyGUeTWRZH7cPtfU"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('PyGUeTWRZH7cPtfU')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('PyGUeTWRZH7cPtfU','Tuiglo - TEMP Share Drive File Publicly',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('PyGUeTWRZH7cPtfU','Tuiglo - TEMP Share Drive File Publicly')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Content Tracker - Log Idea\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/br3CYyEPW1pFieOr"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('br3CYyEPW1pFieOr','Tuiglo Content Tracker - Log Idea','tuiglo-log-idea',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('br3CYyEPW1pFieOr','Tuiglo Content Tracker - Log Idea',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('br3CYyEPW1pFieOr','Tuiglo Content Tracker - Log Idea')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Future tuiglo\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/LJ5DEI8I23yoIbhu"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('LJ5DEI8I23yoIbhu','Future tuiglo','future-tuiglo-lead',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u23f9 UNPUBLISH",
-      "onclick": "toggleWf('LJ5DEI8I23yoIbhu','Future tuiglo',true,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('LJ5DEI8I23yoIbhu','Future tuiglo')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Content Tracker - Log Idea\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/6XOClPbOL0MAJmGz"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('6XOClPbOL0MAJmGz')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('6XOClPbOL0MAJmGz','Tuiglo Content Tracker - Log Idea',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('6XOClPbOL0MAJmGz','Tuiglo Content Tracker - Log Idea')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Orders Tab Setup (one-off)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/CT09UNmtzuZwocq9"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('CT09UNmtzuZwocq9')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('CT09UNmtzuZwocq9','Tuiglo Orders Tab Setup (one-off)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('CT09UNmtzuZwocq9','Tuiglo Orders Tab Setup (one-off)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Tuiglo Catalog Fill (one-off)\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/XGFmG7Wwwlz2oO45"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('XGFmG7Wwwlz2oO45')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('XGFmG7Wwwlz2oO45','Tuiglo Catalog Fill (one-off)',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('XGFmG7Wwwlz2oO45','Tuiglo Catalog Fill (one-off)')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Ai Chatbot Agent ( Ecommerce Store )\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/pupk9DOIvyaFOian"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('pupk9DOIvyaFOian')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('pupk9DOIvyaFOian','Ai Chatbot Agent ( Ecommerce Store )',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('pupk9DOIvyaFOian','Ai Chatbot Agent ( Ecommerce Store )')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "whats with data sheet\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/3ysfNlusywcYkyHL"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('3ysfNlusywcYkyHL','whats with data sheet','whatsapp',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('3ysfNlusywcYkyHL','whats with data sheet',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('3ysfNlusywcYkyHL','whats with data sheet')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "whatssap ai agents\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/7pGZfVZuZYPFokLJ"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('7pGZfVZuZYPFokLJ')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('7pGZfVZuZYPFokLJ','whatssap ai agents',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('7pGZfVZuZYPFokLJ','whatssap ai agents')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Core AI Lead Processor\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/cj1hnhGejUQTXi3B"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u24d8 INTERNAL",
-      "onclick": "showInternalWfInfo('cj1hnhGejUQTXi3B')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('cj1hnhGejUQTXi3B','Core AI Lead Processor',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('cj1hnhGejUQTXi3B','Core AI Lead Processor')",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "Instagram Lead Qualification Agent\n\u2197",
-      "onclick": null,
-      "href": "https://n8n.reservecut.me/workflow/A6QyAHq6Dk0L1S3S"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25b6 TRIGGER",
-      "onclick": "openTriggerModal('A6QyAHq6Dk0L1S3S','Instagram Lead Qualification Agent','instagram-leads',this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\ude80 PUBLISH",
-      "onclick": "toggleWf('A6QyAHq6Dk0L1S3S','Instagram Lead Qualification Agent',false,this)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
-      "onclick": "openPayloadFor('A6QyAHq6Dk0L1S3S','Instagram Lead Qualification Agent')",
       "href": null
     },
     {
@@ -3953,7 +2795,7 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\u26a1 CODEX",
+      "text": "\u2328\ufe0f CODEX",
       "onclick": "termQuick('codex\\r')",
       "href": null
     },
@@ -3974,8 +2816,15 @@
     {
       "tag": "BUTTON",
       "id": "",
+      "text": "\u26a1 HERMES",
+      "onclick": "termQuick('ssh -t hermes \"hermes\"\\r')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
       "text": "\ud83d\udcc1 CD PROJECT",
-      "onclick": "termQuick('cd \\\"c:\\\\Bureau\\\\LLMS\\\\OPENCODE\\\\claude_code_os\\\"\\r')",
+      "onclick": "termQuick('cd \\\"c:\\\\Bureau\\\\LLMS\\\\OPENCODE\\\\agentic_os\\\"\\r')",
       "href": null
     },
     {
@@ -3988,14 +2837,56 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83e\ude7a DOCTOR\n              CHECK",
+      "text": "\u26a1 HERMES",
+      "onclick": "termQuick('hermes\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udc51 ORCHESTRATOR",
+      "onclick": "termQuick('hermes -p orchestrator\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udd0d RESEARCHER",
+      "onclick": "termQuick('hermes -p researcher\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcda LIBRARIAN",
+      "onclick": "termQuick('hermes -p librarian\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u2709\ufe0f BENGMAIL",
+      "onclick": "termQuick('hermes -p bengmail\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83c\udf10 DOMAIN BOT",
+      "onclick": "termQuick('hermes -p domain-market-researcher\\n')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83e\ude7a DOCTOR CHECK",
       "onclick": "termQuick('/opt/hermes/doctor-hermes.sh\\n')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\u25cd HERMES\n              STATUS",
+      "text": "\u25cd HERMES STATUS",
       "onclick": "termQuick('/opt/hermes/status-hermes.sh\\n')",
       "href": null
     },
@@ -4004,13 +2895,6 @@
       "id": "",
       "text": "\ud83d\udcbe MEMORY & DISK",
       "onclick": "termQuick('free -h && df -h\\n')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\udcac HERMES CHAT",
-      "onclick": "termQuick('hermes\\n')",
       "href": null
     },
     {

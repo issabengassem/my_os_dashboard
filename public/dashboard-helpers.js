@@ -30,9 +30,11 @@ function syncStoreOverrides() {
   frame.contentWindow.postMessage({type:'TOGGLE_EDIT_MODE',payload:{enabled:canvasEditMode}},window.storePreviewOrigin);
 }
 function toggleWebsiteInspector() {
-  const panel=$('wWorkspaceContainer').lastElementChild;
+  const panel = $('wInspectorPanel') || $('wWorkspaceContainer')?.lastElementChild;
+  if (!panel) return;
   panel.classList.toggle('inspector-collapsed');
-  toast('Inspector collapsed. Choose Copy, Graphics, Design or AI Assistant to reopen.');
+  const isCollapsed = panel.classList.contains('inspector-collapsed');
+  toast(isCollapsed ? 'Inspector collapsed. Choose Copy, Graphics, Design or AI Assistant to reopen.' : 'Inspector opened.');
 }
 function designCreditEstimate() {
   const item=DESIGN_MODELS[currentDesignProvider]?.[currentDesignMode]?.flatMap(g=>g.items).find(i=>i.val===$('dModelSelect')?.value);
@@ -69,7 +71,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape') { toggleDesignModelMenu(false); $('modelDrop')?.classList.add('hidden'); if(!$('confirmModal')?.classList.contains('hidden')) settleConfirm(false); }
 });
 document.querySelectorAll('iframe').forEach(el=>{if(!el.title) el.title=el.id==='wPreviewIframe'?'Website live preview':'Second Brain knowledge map';});
-document.querySelector('#wPreviewIframe').name=location.origin;
+const pIframe = document.querySelector('#wPreviewIframe'); if (pIframe) pIframe.name = location.origin;
 document.querySelectorAll('input,textarea,select').forEach(el=>{
   if(!el.getAttribute('aria-label') && !el.labels?.length) el.setAttribute('aria-label',el.placeholder||el.id.replace(/[-_]/g,' ')||'Input');
 });

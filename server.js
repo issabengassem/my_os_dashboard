@@ -3,7 +3,7 @@ const path = require('path');
 const os = require('os');
 const fs = require('fs');
 const { createHash } = require('crypto');
-const { exec, execFile } = require('child_process');
+const { exec, execFile, spawn } = require('child_process');
 
 // Zero-dependency .env loader: a local .env file wins when present,
 // process.env is the fallback when it isn't. Never logs values.
@@ -24,6 +24,17 @@ const { exec, execFile } = require('child_process');
 })();
 
 const app = express();
+// Express 4 does not forward rejected async route handlers to error middleware.
+for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+  const register = app[method].bind(app);
+  app[method] = (route, ...handlers) => register(route, ...handlers.map(handler => {
+    if (typeof handler !== 'function') return handler;
+    return (req, res, next) => {
+      try { Promise.resolve(handler(req, res, next)).catch(next); }
+      catch (error) { next(error); }
+    };
+  }));
+}
 const PORT = process.env.DASH_PORT || process.env.PORT || 3000;
 const LOG_FILE = path.join(__dirname, 'runs.log');
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -44,7 +55,7 @@ const HERMES = {
 
 function sshBase() {
   // BatchMode: never prompt for password; key auth only
-  return `ssh -i "${HERMES.key}" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new ${HERMES.user}@${HERMES.host}`;
+  return `ssh -i "${HERMES.key}" -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new ${HERMES.user}@${HERMES.host}`;
 }
 // POSIX single-quote escaping for the remote command argument
 function shQuote(s) {
@@ -59,7 +70,7 @@ function sshExec(remote, opts, cb) {
   const args = [
     '-i', HERMES.key,
     '-o', 'BatchMode=yes',
-    '-o', `ConnectTimeout=${opts.connectTimeout || 15}`,
+    '-o', `ConnectTimeout=${opts.connectTimeout || 8}`,
     '-o', 'StrictHostKeyChecking=accept-new',
     `${HERMES.user}@${HERMES.host}`,
     remote,
@@ -75,6 +86,8 @@ let hermesBusySince = 0;
 
 // ---- middleware ----
 app.use('/api/design/upload-reference', express.json({ limit: '14mb' }));
+app.use('/api/jarvis/stt', express.json({ limit: '16mb' }));
+app.use('/api/jarvis/wake/check', express.json({ limit: '16mb' }));
 app.use(express.json({ limit: '200kb' }));
 app.use(express.static(PUBLIC_DIR));
 app.use('/media', express.static(path.join(__dirname, 'data', 'media')));
@@ -124,14 +137,30 @@ const PREVIEW_ASSET_MAP = require('./public/vendor/site-preview/assets.json');
 app.get('/preview-config.js', (_req,res) => res.type('js').send(`window.storePreviewOrigin = ${JSON.stringify(`http://${BIND_HOST}:${PREVIEW_PORT}`)}; window.previewAssetMap = ${JSON.stringify(PREVIEW_ASSET_MAP)};`));
 require('./lib/tuiglo_proxy')(app,{host:BIND_HOST,port:PREVIEW_PORT,publicDir:PUBLIC_DIR});
 
-// AI Services (OpenRouter, Higgsfield AI, Kie.ai)
+// AI Services (OpenRouter, DeepSeek Official Direct, Higgsfield AI, Kie.ai)
 const openrouterService = require('./lib/openrouter_service');
+const deepseekService = require('./lib/deepseek_service');
 const higgsfieldService = require('./lib/higgsfield_service');
 const kieService = require('./lib/kie_service');
 
 
 // Token gate for all API routes (static HTML has no secrets, stays open).
 // Set DASH_TOKEN env to require header `x-dash-token` on every /api call.
+app.use('/api', (_req, res, next) => {
+  const sendJson = res.json.bind(res);
+  res.json = body => {
+    if (body && typeof body === 'object' && !Array.isArray(body)) {
+      const success = typeof body.success === 'boolean' ? body.success
+        : typeof body.ok === 'boolean' ? body.ok : res.statusCode < 400;
+      const data = { ...body };
+      delete data.success;
+      delete data.error;
+      return sendJson({ ...body, success, ...(success ? { data } : { error: String(body.error || 'Request failed') }) });
+    }
+    return sendJson({ success: res.statusCode < 400, data: body });
+  };
+  next();
+});
 app.use('/api', (req, res, next) => {
   if (req.path === '/config') return next();
   const headerValid = !!DASH_TOKEN && req.headers['x-dash-token'] === DASH_TOKEN;
@@ -165,14 +194,17 @@ app.get('/api/config', (req, res) => {
     host: HERMES.host,
     user: HERMES.user,
     openrouterConfigured: !!process.env.OPENROUTER_API_KEY,
+    deepseekConfigured: !!deepseekService.getApiKey(),
     higgsfieldConfigured: !!(process.env.HIGGSFIELD_API_KEY_ID && process.env.HIGGSFIELD_API_SECRET),
-    kieConfigured: !!process.env.KIE_AI_API_KEY
+    kieConfigured: !!process.env.KIE_AI_API_KEY,
+    elevenlabsConfigured: !!process.env.ELEVENLABS_API_KEY,
+    heygenConfigured: !!process.env.HEYGEN_API_KEY
   });
 });
 
 // Update environment keys in .env and runtime
 app.post('/api/settings/keys', (req, res) => {
-  const { openrouterKey, higgsfieldKeyId, higgsfieldSecret, kieKey } = req.body || {};
+  const { openrouterKey, deepseekKey, higgsfieldKeyId, higgsfieldSecret, kieKey, elevenlabsKey, heygenKey } = req.body || {};
   if (Object.values(req.body).some(v => typeof v !== 'string' || /[\r\n\"']/.test(v) || v.length > 2000)) return res.status(400).json({ok:false,error:'Invalid API key format.'});
   const envPath = path.join(__dirname, '.env');
   let envContent = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf8') : '';
@@ -191,6 +223,9 @@ app.post('/api/settings/keys', (req, res) => {
   if (typeof openrouterKey === 'string') {
     setEnvVar('OPENROUTER_API_KEY', openrouterKey.trim());
   }
+  if (typeof deepseekKey === 'string') {
+    setEnvVar('DEEPSEEK_API_KEY', deepseekKey.trim());
+  }
   if (typeof higgsfieldKeyId === 'string') {
     setEnvVar('HIGGSFIELD_API_KEY_ID', higgsfieldKeyId.trim());
   }
@@ -204,14 +239,23 @@ app.post('/api/settings/keys', (req, res) => {
   if (typeof kieKey === 'string') {
     setEnvVar('KIE_AI_API_KEY', kieKey.trim());
   }
+  if (typeof elevenlabsKey === 'string') {
+    setEnvVar('ELEVENLABS_API_KEY', elevenlabsKey.trim());
+  }
+  if (typeof heygenKey === 'string') {
+    setEnvVar('HEYGEN_API_KEY', heygenKey.trim());
+  }
 
   try {
     fs.writeFileSync(envPath, envContent.trim() + '\n', 'utf8');
     res.json({
       ok: true,
       openrouterConfigured: !!process.env.OPENROUTER_API_KEY,
+      deepseekConfigured: !!deepseekService.getApiKey(),
       higgsfieldConfigured: !!(process.env.HIGGSFIELD_API_KEY_ID && process.env.HIGGSFIELD_API_SECRET),
-      kieConfigured: !!process.env.KIE_AI_API_KEY
+      kieConfigured: !!process.env.KIE_AI_API_KEY,
+      elevenlabsConfigured: !!process.env.ELEVENLABS_API_KEY,
+      heygenConfigured: !!process.env.HEYGEN_API_KEY
     });
   } catch (err) {
     res.status(500).json({ ok: false, error: 'Failed to write .env: ' + err.message });
@@ -261,19 +305,252 @@ function appendLog({ skill, model, status, detail }) {
 
 // ---- Hermes OS data (Hermes-only, no OpenClaw) ----
 
-const MODELS = [  'openai/gpt-5.6-luna', 'deepseek/deepseek-chat', 'deepseek/deepseek-reasoner',
-  'gemini-flash-lite-latest', 'fable-5', 'glm-5.2', 'opus-4.8', 'sonnet-5',
-  'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-lu', 'gpt-5.5',
-  'deepseek-v4-pro', 'grok-4.5', 'grok-4.3',
-  'gemini-3.5-flash', 'minimax-m3', 'qwen3.7-plus'
+const MODELS = [
+  'gpt-6-luna', 'gpt-6-astra', 'gpt-6-sol', 'gpt-5.6-luna',
+  'deepseek-v4-flash', 'gemini-3.6-flash',
+  'deepseek-v4-pro', 'gemini-flash-lite-latest', 'gpt-5.6-sol',
+  'deepseek/deepseek-v4-flash-0731', 'google/gemini-2.5-flash',
+  'deepseek/deepseek-chat', 'deepseek/deepseek-reasoner',
+  'openai/gpt-5.6-luna'
 ];
-// Single source of truth for real VPS models (frontend mirrors via /api/stats).
+// Single source of truth for real VPS + Cloud fallback models.
 const VPS_PROVIDERS = {
-  'openai/gpt-5.6-luna': 'openrouter',
+  'gpt-6-luna': 'openai-codex',
+  'gpt-6-astra': 'openai-codex',
+  'gpt-6-sol': 'openai-codex',
+  'gpt-5.6-luna': 'openai-codex',
+  'gpt-5.6-sol': 'openai-codex',
+  'deepseek-v4-flash': 'deepseek',
+  'deepseek-v4-pro': 'deepseek',
+  'gemini-3.6-flash': 'gemini',
+  'gemini-flash-lite-latest': 'gemini',
+  'deepseek/deepseek-v4-flash-0731': 'openrouter',
+  'google/gemini-2.5-flash': 'openrouter',
   'deepseek/deepseek-chat': 'openrouter',
   'deepseek/deepseek-reasoner': 'openrouter',
-  'gemini-flash-lite-latest': 'gemini',
+  'openai/gpt-5.6-luna': 'openrouter',
 };
+
+const OPENROUTER_FALLBACK_MODELS = [
+  'deepseek/deepseek-v4-flash-0731',
+  'google/gemini-2.5-flash',
+  'openai/gpt-5.6-luna',
+];
+
+function isModelOrLimitError(text) {
+  const s = String(text || '').trim();
+  if (!s) return true;
+  return /^(?:error:|⚠)|gateway disconnected|rate[_\s-]?limit|usage\s*limit|quota\s*exceeded|context[_\s-]?length|maximum context|all providers failed|model[_\s-]?not[_\s-]?found|http\s*(?:401|402|403|429|5\d\d)\b/i.test(s);
+}
+
+function initSse(res) {
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+  return (event, data) => {
+    if (res.writableEnded || res.destroyed) return;
+    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  };
+}
+
+function buildChatMessages({ message = '', messages = [], profile = 'default', useBrain = true } = {}) {
+  const msgs = Array.isArray(messages) ? messages.map(m => ({ role: m.role, content: String(m.content || '') })) : [];
+  const rawProfile = typeof profile === 'string' ? profile.trim() : '';
+  const persona = HERMES_BOT_PERSONAS[rawProfile];
+  if (persona?.system) {
+    const idx = msgs.findIndex(m => m && m.role === 'system');
+    if (idx >= 0) {
+      msgs[idx].content = `${persona.system}\n\n${msgs[idx].content}`;
+    } else {
+      msgs.unshift({ role: 'system', content: persona.system });
+    }
+  }
+  const query = message || (msgs.length > 0 ? msgs[msgs.length - 1].content : '');
+  const brainSnippet = (useBrain && query) ? buildKnowledgeContext(query) : '';
+  if (msgs.filter(m => m.role !== 'system').length === 0 && message) {
+    msgs.push({ role: 'user', content: message + (brainSnippet || '') });
+  } else if (msgs.length > 0 && brainSnippet) {
+    const last = msgs[msgs.length - 1];
+    if (last.role === 'user') last.content += brainSnippet;
+  }
+  return { msgs, grounded: !!brainSnippet };
+}
+
+function buildFallbackCandidates({ preferModel = '', openrouterKey = '', skipDirectDeepSeek = false } = {}) {
+  const out = [];
+  if (!skipDirectDeepSeek && deepseekService.getApiKey()) {
+    out.push({ provider: 'deepseek', model: 'deepseek-v4-flash', via: 'deepseek-api', label: 'DeepSeek V4 Flash Direct' });
+  }
+  if (openrouterService.getApiKey(openrouterKey)) {
+    for (const m of OPENROUTER_FALLBACK_MODELS) {
+      if (m !== preferModel) out.push({ provider: 'openrouter', model: m, via: 'openrouter', label: m });
+    }
+  }
+  return out;
+}
+
+async function runCloudFallback({ messages, preferModel = '', openrouterKey = '', signal = null, timeoutMs = 18000, onToken = null, onStatus = null, skipDirectDeepSeek = false }) {
+  const candidates = buildFallbackCandidates({ preferModel, openrouterKey, skipDirectDeepSeek });
+  if (!candidates.length) {
+    throw new Error('No fallback provider API keys configured (DEEPSEEK_API_KEY / OPENROUTER_API_KEY).');
+  }
+  let lastErr;
+  for (const cand of candidates) {
+    let emitted = 0;
+    try {
+      if (typeof onStatus === 'function') onStatus('fallback', `Streaming via ${cand.label}…`);
+      const emit = onToken ? (tok) => { emitted++; onToken(tok); } : null;
+      const result = cand.provider === 'deepseek'
+        ? await deepseekService.streamChatCompletion({ messages, model: cand.model, signal, timeoutMs, onToken: emit })
+        : await openrouterService.streamChatCompletion({ messages, model: cand.model, apiKey: openrouterKey, signal, timeoutMs, onToken: emit });
+      return { content: result.content, model: result.model, via: cand.via, usage: result.usage };
+    } catch (err) {
+      lastErr = err;
+      if (emitted > 0 || signal?.aborted) throw err;
+    }
+  }
+  throw lastErr || new Error('All cloud fallback models failed.');
+}
+
+function streamHermesVps({ remote, firstTokenTimeoutMs = 20000, totalTimeoutMs = 240000, signal = null, onToken = null, onStatus = null }) {
+  return new Promise((resolve, reject) => {
+    if (hermesBusySince) {
+      const wait = Math.max(1, Math.round((300000 - (Date.now() - hermesBusySince)) / 1000));
+      const busyErr = new Error(`VPS busy — another chat is running (~${wait}s left).`);
+      busyErr.isBusy = true;
+      return reject(busyErr);
+    }
+
+    hermesBusySince = Date.now();
+    let released = false;
+    let settled = false;
+    let hasToken = false;
+    let output = '';
+    let sessionId = null;
+    let buf = '';
+    const nonJsonLines = [];
+    const errChunks = [];
+
+    const release = () => {
+      if (!released) {
+        released = true;
+        hermesBusySince = 0;
+      }
+    };
+
+    const args = [
+      '-i', HERMES.key,
+      '-o', 'BatchMode=yes',
+      '-o', 'ConnectTimeout=6',
+      '-o', 'StrictHostKeyChecking=accept-new',
+      `${HERMES.user}@${HERMES.host}`,
+      remote,
+    ];
+    const child = spawn('ssh', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+
+    let firstTimer = null;
+    let totalTimer = null;
+    const cleanup = () => {
+      if (firstTimer) { clearTimeout(firstTimer); firstTimer = null; }
+      if (totalTimer) { clearTimeout(totalTimer); totalTimer = null; }
+      if (signal && onAbort) { try { signal.removeEventListener('abort', onAbort); } catch {} }
+      release();
+    };
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      try { child.kill(); } catch {}
+      cleanup();
+      reject(err);
+    };
+    const onAbort = () => fail(new Error('Stream aborted by client'));
+    if (signal) {
+      if (signal.aborted) return fail(new Error('Stream aborted by client'));
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+
+    if (typeof onStatus === 'function') onStatus('connecting', 'Connected to Hermes VPS — awaiting first token…');
+
+    if (firstTokenTimeoutMs > 0) {
+      firstTimer = setTimeout(() => {
+        if (!hasToken) fail(new Error(`Hermes VPS first-token timeout after ${Math.round(firstTokenTimeoutMs / 1000)}s`));
+      }, firstTokenTimeoutMs);
+    }
+    if (totalTimeoutMs > 0) {
+      totalTimer = setTimeout(() => {
+        fail(new Error(`Hermes VPS execution timeout after ${Math.round(totalTimeoutMs / 1000)}s`));
+      }, totalTimeoutMs);
+    }
+
+    const handleLine = (rawLine) => {
+      const cleanLine = String(rawLine || '').replace(/\x1B\[[0-9;]*[a-zA-Z]/g, '').trim();
+      if (!cleanLine) return;
+      if (cleanLine.startsWith('{')) {
+        try {
+          const evt = JSON.parse(cleanLine);
+          if (evt.session_id || evt.sessionId) sessionId = evt.session_id || evt.sessionId;
+          const delta = evt.type === 'text' ? evt.text : (typeof evt.delta === 'string' ? evt.delta : '');
+          if (delta) {
+            if (!hasToken) {
+              hasToken = true;
+              if (firstTimer) { clearTimeout(firstTimer); firstTimer = null; }
+              if (typeof onStatus === 'function') onStatus('streaming', 'Streaming from Hermes VPS…');
+            }
+            output += delta;
+            if (typeof onToken === 'function') onToken(delta);
+            return;
+          }
+          if (evt.type === 'result') {
+            const finalText = typeof evt.text === 'string' ? evt.text : (typeof evt.output === 'string' ? evt.output : '');
+            if (!output && finalText) {
+              hasToken = true;
+              if (firstTimer) { clearTimeout(firstTimer); firstTimer = null; }
+              output = finalText;
+              if (typeof onToken === 'function') onToken(finalText);
+            }
+            if (evt.error) errChunks.push(String(evt.error));
+            return;
+          }
+          if (evt.error) errChunks.push(typeof evt.error === 'string' ? evt.error : JSON.stringify(evt.error));
+          return;
+        } catch { /* fall through to plain text */ }
+      }
+      const sidMatch = cleanLine.match(/^session_id:\s*(\S+)/i) || cleanLine.match(/Session:\s*(\S+)/);
+      if (sidMatch) { sessionId = sidMatch[1]; return; }
+      nonJsonLines.push(cleanLine);
+    };
+
+    child.stdout.on('data', (chunk) => {
+      buf += chunk.toString('utf8');
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop() || '';
+      for (const line of lines) handleLine(line);
+    });
+    child.stderr.on('data', (chunk) => {
+      errChunks.push(chunk.toString('utf8').replace(/\x1B\[[0-9;]*[a-zA-Z]/g, ''));
+    });
+    child.on('error', (err) => fail(err));
+    child.on('close', (code) => {
+      if (buf.trim()) handleLine(buf);
+      if (settled) return;
+      settled = true;
+      cleanup();
+      const plainOut = nonJsonLines.filter(l => !/^.+[Rr]esumed session [A-Za-z0-9_-]+/.test(l)).join('\n').trim();
+      const stderrText = errChunks.join('\n').trim();
+      const combined = (output || plainOut).trim();
+      if (!output && plainOut && !isModelOrLimitError(plainOut)) {
+        output = plainOut;
+        if (typeof onToken === 'function') onToken(plainOut);
+      }
+      if ((code !== 0 && !output) || !combined || (!output && isModelOrLimitError(combined || stderrText))) {
+        return reject(new Error((stderrText || combined || `SSH exit ${code}`).slice(0, 800)));
+      }
+      resolve({ output: output || combined, sessionId });
+    });
+  });
+}
 const EFFORTS = ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH', 'XHIGH'];
 // Effort → real VPS knob: max tool-calling iterations per turn.
 const EFFORT_TURNS = { MINIMAL: 10, LOW: 25, MEDIUM: 60, HIGH: 90, XHIGH: 150 };
@@ -494,7 +771,7 @@ function buildKnowledgeContext(userMessage) {
 
 // ---- Second Brain API routes & app hosting ----
 let sbStatsCache = { at: 0, data: null };
-app.get('/api/second-brain/stats', (req, res) => {
+app.get(['/api/second-brain/stats', '/api/brain'], (req, res) => {
   const g = getSecondBrainGraph();
   if (!g) {
     return res.status(404).json({ ok: false, error: 'Second Brain graph.json not found in ' + BRAIN_STATIC });
@@ -590,21 +867,21 @@ app.get('/second-brain/static-bridge.js', (req, res) => {
 // Support direct /api/graph and /api/node queries from static bridge
 app.get(['/api/graph', '/second-brain/api/graph'], (req, res) => {
   const f = path.join(BRAIN_STATIC, 'data', 'graph.json');
-  if (!fs.existsSync(f)) return res.status(404).json({ error: 'Graph not found' });
-  res.sendFile(f);
+  if (!fs.existsSync(f)) return res.status(404).json({ ok: false, error: 'Graph not found' });
+  res.json(JSON.parse(fs.readFileSync(f, 'utf8')));
 });
 
 app.get(['/api/node', '/second-brain/api/node'], (req, res) => {
   const f = path.join(BRAIN_STATIC, 'data', 'notes.json');
-  if (!fs.existsSync(f)) return res.status(404).json({ error: 'Notes not found' });
+  if (!fs.existsSync(f)) return res.status(404).json({ ok: false, error: 'Notes not found' });
   const id = req.query.id;
   try {
     const notes = JSON.parse(fs.readFileSync(f, 'utf8'));
     const note = notes[id];
-    if (!note) return res.status(404).json({ error: 'Unknown note.' });
+    if (!note) return res.status(404).json({ ok: false, error: 'Unknown note.' });
     res.json(note);
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    res.status(500).json({ ok: false, error: e.message });
   }
 });
 
@@ -700,8 +977,11 @@ app.get('/api/stats', (req, res) => {
 let chatsRefreshing = false;
 function refreshChats(cb) {
   if (chatsRefreshing) return cb && cb(null, chatsCache.data);
+  if (typeof statusTrip !== 'undefined' && Date.now() < statusTrip.until) {
+    return cb && cb(new Error('VPS temporarily unreachable (circuit open)'), chatsCache.data);
+  }
   chatsRefreshing = true;
-  sshExec('hermes sessions list --limit 20 2>&1', { timeout: 30000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+  sshExec('hermes sessions list --limit 20 2>&1', { timeout: 22000, connectTimeout: 6, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
     chatsRefreshing = false;
     if (error && !String(stdout || '').trim()) {
       if (cb) cb(error);
@@ -725,7 +1005,7 @@ app.get('/api/chats', (req, res) => {
   }
   refreshChats((error, data) => {
     if (error && (!data || !data.length)) {
-      return res.status(502).json({ ok: false, error: 'VPS unreachable: ' + String(error.message || error).slice(0, 200) });
+      return res.json({ ok: false, offline: true, chats: [], error: 'VPS unreachable: ' + String(error.message || error).slice(0, 200) });
     }
     res.json({ ok: true, chats: chatsCache.data });
   });
@@ -1232,36 +1512,39 @@ const N8N_BASE_URL = (process.env.N8N_BASE_URL || 'https://n8n.reservecut.me').r
 const N8N_API_KEY = process.env.N8N_API_KEY || '';
 
 // Single helper for n8n public-API calls (key header nested correctly).
-function n8nReq(method, apiPath, body) {
-  return new Promise((resolve, reject) => {
-    const data = body ? JSON.stringify(body) : null;
-    const url = new URL(N8N_BASE_URL + apiPath);
-    const req = https.request(url, {
-      method,
-      headers: Object.assign({ 'X-N8N-API-KEY': N8N_API_KEY, 'Accept': 'application/json' },
-        data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}),
-      timeout: 25000,
-    }, (r) => {
-      let raw = '';
-      r.on('data', (c) => { raw += c; if (raw.length > 2 * 1024 * 1024) req.destroy(); });
-      r.on('end', () => {
-        let json = null;
-        try { json = raw ? JSON.parse(raw) : null; }
-        catch { return reject(new Error('n8n returned non-JSON.')); }
-        if (r.statusCode >= 400) {
-          const msg = (json && (json.message || json.error)) || raw.slice(0, 200) || ('HTTP ' + r.statusCode);
-          const err = new Error('n8n: ' + msg);
-          err.status = r.statusCode;
-          return reject(err);
-        }
-        resolve(json);
+async function n8nReq(method, apiPath, body) {
+  const data = body ? JSON.stringify(body) : null;
+  const url = N8N_BASE_URL + apiPath;
+  let r;
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      r = await fetch(url, {
+        method,
+        headers: Object.assign({ 'X-N8N-API-KEY': N8N_API_KEY, 'Accept': 'application/json' },
+          data ? { 'Content-Type': 'application/json' } : {}),
+        body: data || undefined,
+        signal: AbortSignal.timeout(25000),
       });
-    });
-    req.on('error', (e) => reject(new Error('n8n unreachable: ' + e.message)));
-    req.on('timeout', () => req.destroy(new Error('n8n timeout')));
-    if (data) req.write(data);
-    req.end();
-  });
+      lastErr = null;
+      break;
+    } catch (e) {
+      lastErr = (e && e.name === 'TimeoutError') ? new Error('n8n timeout') : new Error('n8n unreachable: ' + e.message);
+      if (attempt === 0) await new Promise(res => setTimeout(res, 300));
+    }
+  }
+  if (lastErr) throw lastErr;
+  const raw = await r.text();
+  let json = null;
+  try { json = raw ? JSON.parse(raw) : null; }
+  catch { throw new Error('n8n returned non-JSON.'); }
+  if (r.status >= 400) {
+    const msg = (json && (json.message || json.error)) || raw.slice(0, 200) || ('HTTP ' + r.status);
+    const err = new Error('n8n: ' + msg);
+    err.status = r.status;
+    throw err;
+  }
+  return json;
 }
 // POST to a production webhook URL (no API key — webhook auth if configured).
 function n8nWebhookPost(hookUrl, payload) {
@@ -1409,11 +1692,11 @@ app.post('/api/n8n/trigger/:id', async (req, res) => {
   const rawInput = (req.body && typeof req.body.payload === 'object' && req.body.payload) ? req.body.payload : (req.body || {});
   const inputPayload = Object.assign({}, rawInput);
   delete inputPayload.payload;
-  const defaultMsg = 'Hello from Claude Code OS Dashboard';
+  const defaultMsg = 'Hello from Agentic OS Dashboard';
   const payload = Object.assign({
     message: typeof inputPayload.message === 'string' && inputPayload.message ? inputPayload.message : defaultMsg,
     chatInput: typeof inputPayload.chatInput === 'string' && inputPayload.chatInput ? inputPayload.chatInput : defaultMsg,
-    source: 'Claude Code OS Dashboard',
+    source: 'Agentic OS Dashboard',
     timestamp: new Date().toISOString()
   }, inputPayload);
   const fail = (code, msg) => {
@@ -1510,7 +1793,7 @@ let vpsStatusRefreshing = false;
 function refreshVpsStatus(cb) {
   if (vpsStatusRefreshing || Date.now() < statusTrip.until) return cb && cb();
   vpsStatusRefreshing = true;
-  sshExec('hermes serve --status 2>&1', { timeout: 15000, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
+  sshExec('hermes serve --status 2>&1', { timeout: 20000, connectTimeout: 8, maxBuffer: 512 * 1024 }, (error, stdout, stderr) => {
     vpsStatusRefreshing = false;
     const so = String(stdout || '');
     if (error && !so.trim()) {
@@ -1690,23 +1973,42 @@ function handleHermesChat(req, res) {
   const modelTag = (profile ? `@${profile} ` : '') + (provider ? provider + '/' : '') + (model || 'vps-default');
   appendLog({ skill: 'hermes-vps', model: modelTag, status: 'running', detail: `effort=${effort}${brainContextAdded ? ' [brain-ctx]' : ''} msg: ${message.slice(0, 200).replace(/\n/g, ' | ')}` });
 
-  sshExec(remote, { timeout: 300000, maxBuffer: 2 * 1024 * 1024 }, (error, stdout, stderr) => {
+  sshExec(remote, { timeout: 300000, maxBuffer: 2 * 1024 * 1024 }, async (error, stdout, stderr) => {
     release();
-    if (error) {
-      const errDetail = (String(stderr || error.message || 'SSH failed')).slice(0, 1000);
+    const rawOut = String(stdout || stderr || '');
+    const cleanOut = rawOut.replace(/^session_id:.*$/gim, '').replace(/^.+[Rr]esumed session [A-Za-z0-9_-]+.*$/m, '').replace(/^\s*\n/, '').trim();
+    const limitOrGatewayErr = isModelOrLimitError(cleanOut);
+    if (error || limitOrGatewayErr) {
+      const errDetail = (error ? String(stderr || error.message || cleanOut || 'SSH failed') : cleanOut).slice(0, 1000);
       appendLog({ skill: 'hermes-vps', model: modelTag, status: 'failed', detail: errDetail.replace(/\n/g, ' | ') });
-      if (req.allowFallback && openrouterService.getApiKey(req.body.apiKey)) {
-        req.wasFallback = true;
-        req.body = {...req.body, model:req.body.fallbackModel || 'openai/gpt-4o-mini'};
-        return handleOpenRouterChat(req,res);
+      if (req.allowFallback && (deepseekService.getApiKey() || openrouterService.getApiKey(req.body.apiKey))) {
+        try {
+          const fb = await runCloudFallback({
+            messages: [{ role: 'user', content: finalMessage }],
+            openrouterKey: req.body?.apiKey,
+            timeoutMs: 18000,
+          });
+          appendLog({ skill: 'cloud_fallback', model: `${modelTag}->${fb.model}`, status: 'done', detail: fb.content.slice(0, 160).replace(/\n/g, ' ') });
+          return res.json({
+            ok: true,
+            via: fb.via,
+            fallback: true,
+            fallbackFrom: modelTag,
+            model: fb.model,
+            session: null,
+            brainContext: brainContextAdded,
+            output: fb.content.slice(0, 8000) || '(empty)',
+          });
+        } catch (fbErr) {
+          return res.status(502).json({ ok: false, via: 'vps', error: 'VPS and cloud fallbacks failed: ' + fbErr.message });
+        }
       }
       return res.status(502).json({ ok: false, via: 'vps', error: 'VPS unreachable: ' + errDetail });
     }
-    const out = String(stdout || stderr || '');
+    const out = rawOut;
     const sessionMatch = out.match(/session_id:\s+(\S+)/i) || out.match(/Session:\s+(\S+)/) || out.match(/--resume\s+(\S+)/);
     const sid = sessionMatch ? sessionMatch[1] : null;
-    // Strip the session_id line + resume notice — kept in `session` field + logs, not shown in chat.
-    const clean = out.replace(/^session_id:.*$/gim, '').replace(/^.+[Rr]esumed session [A-Za-z0-9_-]+.*$/m, '').replace(/^\s*\n/, '').trim();
+    const clean = cleanOut;
     appendLog({ skill: 'hermes-vps', model: modelTag, status: 'done', detail: (sid ? `sid=${sid} :: ` : '') + clean.slice(0, 300).replace(/\n/g, ' | ') });
     // Fresh data next time: new/continued session changed the store.
     chatsCache.at = 0;
@@ -1720,10 +2022,155 @@ function handleHermesChat(req, res) {
   });
 }
 
-app.post('/api/operator/chat', (req,res) => {
-  if (req.body.provider === 'openrouter') return handleOpenRouterChat(req,res);
+app.post('/api/operator/chat', (req, res) => {
+  if (req.body.provider === 'openrouter') return handleOpenRouterChat(req, res);
   req.allowFallback = true;
-  return handleHermesChat(req,res);
+  return handleHermesChat(req, res);
+});
+
+app.post('/api/chat/stream', async (req, res) => {
+  const message = typeof req.body?.message === 'string' ? req.body.message.slice(0, 4000) : '';
+  const rawMessages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+  if (rawMessages.length > 100 || rawMessages.some(m => !m || !['user', 'assistant', 'system'].includes(m.role) || typeof m.content !== 'string' || m.content.length > 20000)) {
+    return res.status(400).json({ ok: false, error: 'Invalid message history.' });
+  }
+  const rawProfile = typeof req.body?.profile === 'string' ? req.body.profile.trim() : '';
+  const profile = /^[a-zA-Z0-9_-]+$/.test(rawProfile) && rawProfile !== 'default' ? rawProfile : '';
+  const rawModel = typeof req.body?.model === 'string' ? req.body.model.trim().slice(0, 120) : '';
+  const model = /^[a-zA-Z0-9._\/:-]+$/.test(rawModel) ? rawModel : '';
+  const rawProvider = typeof req.body?.provider === 'string' ? req.body.provider.trim().slice(0, 40) : '';
+  const provider = /^[a-zA-Z0-9._-]+$/.test(rawProvider) ? rawProvider : '';
+  const rawSkill = typeof req.body?.skill === 'string' ? req.body.skill.trim().slice(0, 80) : '';
+  const skill = /^[a-zA-Z0-9._-]+$/.test(rawSkill) ? rawSkill : '';
+  const rawResume = typeof req.body?.resume === 'string' ? req.body.resume.trim().slice(0, 60) : '';
+  const resume = /^[A-Za-z0-9_-]+$/.test(rawResume) ? rawResume : '';
+  const effortRaw = typeof req.body?.effort === 'string' ? req.body.effort.toUpperCase() : 'HIGH';
+  const effort = EFFORTS.includes(effortRaw) ? effortRaw : 'HIGH';
+  const useBrain = req.body?.useBrain !== false;
+  if (!message.trim() && rawMessages.length === 0) {
+    return res.status(400).json({ ok: false, error: 'Empty message.' });
+  }
+
+  const sendSse = initSse(res);
+  const ac = new AbortController();
+  res.on('close', () => {
+    if (!res.writableEnded) ac.abort();
+  });
+
+  const startedAt = Date.now();
+  let tokensEmitted = 0;
+  const emitToken = (tok) => {
+    if (!tok) return;
+    tokensEmitted++;
+    sendSse('token', { text: tok });
+  };
+  const emitStatus = (stage, label) => sendSse('status', { stage, label });
+
+  const { msgs, grounded } = buildChatMessages({ message, messages: rawMessages, profile: rawProfile, useBrain });
+  const isOpenRouter = provider === 'openrouter' || model.includes('/');
+  const isDirectDeepSeek = provider === 'deepseek' && !resume && !skill && !!deepseekService.getApiKey();
+
+  try {
+    sendSse('meta', { grounded, provider: isDirectDeepSeek ? 'deepseek-api' : (isOpenRouter ? 'openrouter' : (provider || 'openai-codex')), model: model || 'gpt-6-luna' });
+
+    if (isOpenRouter) {
+      const targetModel = model || OPENROUTER_FALLBACK_MODELS[0];
+      emitStatus('connecting', `Streaming from OpenRouter (${targetModel})…`);
+      appendLog({ skill: 'openrouter_stream', model: (profile ? `@${profile} ` : '') + targetModel, status: 'running', detail: (message || '').slice(0, 160) });
+      try {
+        const result = await openrouterService.streamChatCompletion({
+          messages: msgs,
+          model: targetModel,
+          apiKey: req.body?.apiKey,
+          signal: ac.signal,
+          onToken: emitToken,
+        });
+        appendLog({ skill: 'openrouter_stream', model: result.model, status: 'done', detail: result.content.slice(0, 160).replace(/\n/g, ' ') });
+        sendSse('done', { ok: true, via: 'openrouter', model: result.model, output: result.content, grounded, fallback: false, elapsedMs: Date.now() - startedAt });
+      } catch (err) {
+        if (tokensEmitted > 0 || ac.signal.aborted) throw err;
+        emitStatus('fallback', `${targetModel} failed — switching to fallback stream…`);
+        const fb = await runCloudFallback({ messages: msgs, preferModel: targetModel, openrouterKey: req.body?.apiKey, signal: ac.signal, onToken: emitToken, onStatus: emitStatus });
+        appendLog({ skill: 'cloud_fallback_stream', model: `${targetModel}->${fb.model}`, status: 'done', detail: fb.content.slice(0, 160).replace(/\n/g, ' ') });
+        sendSse('done', { ok: true, via: fb.via, model: fb.model, fallback: true, fallbackFrom: targetModel, output: fb.content, grounded, elapsedMs: Date.now() - startedAt });
+      }
+      return;
+    }
+
+    if (isDirectDeepSeek) {
+      const dsModel = model || 'deepseek-v4-flash';
+      emitStatus('connecting', `Streaming directly from DeepSeek Platform (${dsModel})…`);
+      appendLog({ skill: 'deepseek_stream', model: (profile ? `@${profile} ` : '') + dsModel, status: 'running', detail: (message || '').slice(0, 160) });
+      try {
+        const result = await deepseekService.streamChatCompletion({
+          messages: msgs,
+          model: dsModel,
+          signal: ac.signal,
+          onToken: emitToken,
+        });
+        appendLog({ skill: 'deepseek_stream', model: result.model, status: 'done', detail: result.content.slice(0, 160).replace(/\n/g, ' ') });
+        sendSse('done', { ok: true, via: 'deepseek-api', model: result.model, output: result.content, grounded, fallback: false, elapsedMs: Date.now() - startedAt });
+      } catch (err) {
+        if (tokensEmitted > 0 || ac.signal.aborted) throw err;
+        emitStatus('fallback', `DeepSeek direct failed (${err.message}) — failing over…`);
+        const fb = await runCloudFallback({ messages: msgs, skipDirectDeepSeek: true, openrouterKey: req.body?.apiKey, signal: ac.signal, onToken: emitToken, onStatus: emitStatus });
+        appendLog({ skill: 'cloud_fallback_stream', model: `${dsModel}->${fb.model}`, status: 'done', detail: fb.content.slice(0, 160).replace(/\n/g, ' ') });
+        sendSse('done', { ok: true, via: fb.via, model: fb.model, fallback: true, fallbackFrom: dsModel, output: fb.content, grounded, elapsedMs: Date.now() - startedAt });
+      }
+      return;
+    }
+
+    // Hermes VPS live stream (`--format stream-json`) with automatic cloud failover
+    const vpsModel = model || 'gpt-6-luna';
+    const vpsProvider = provider || VPS_PROVIDERS[vpsModel] || 'openai-codex';
+    const modelTag = (profile ? `@${profile} ` : '') + vpsProvider + '/' + vpsModel;
+    const vpsCtx = useBrain ? buildKnowledgeContext(message) : '';
+    const vpsMessage = vpsCtx ? message + vpsCtx : message;
+    let remote = `hermes ${profile ? `-p ${shQuote(profile)} ` : ''}chat -q ${shQuote(vpsMessage)} --format stream-json`;
+    if (vpsModel) remote += ` -m ${shQuote(vpsModel)}`;
+    if (vpsProvider) remote += ` --provider ${shQuote(vpsProvider)}`;
+    if (resume) remote += ` --resume ${resume}`;
+    remote += ` --max-turns ${EFFORT_TURNS[effort]}`;
+    if (skill) remote += ` -s ${shQuote(skill)}`;
+    remote += ' 2>&1';
+
+    const hasFallback = buildFallbackCandidates({ openrouterKey: req.body?.apiKey }).length > 0;
+    appendLog({ skill: 'hermes-vps-stream', model: modelTag, status: 'running', detail: `effort=${effort}${grounded ? ' [brain-ctx]' : ''} msg: ${message.slice(0, 160)}` });
+    emitStatus('connecting', `Connecting to Hermes VPS (${vpsModel})…`);
+
+    try {
+      const vpsRes = await streamHermesVps({
+        remote,
+        firstTokenTimeoutMs: hasFallback ? 22000 : 120000,
+        totalTimeoutMs: 240000,
+        signal: ac.signal,
+        onStatus: emitStatus,
+        onToken: emitToken,
+      });
+      chatsCache.at = 0;
+      if (vpsRes.sessionId) transcriptCache.delete(vpsRes.sessionId);
+      if (vpsRes.sessionId && !resume) {
+        const title = message.replace(/\s+/g, ' ').trim().slice(0, 60) || 'Chat';
+        sshExec(`hermes sessions rename ${vpsRes.sessionId} ${shQuote(title)} 2>&1`, { timeout: 20000 }, () => { chatsCache.at = 0; });
+      }
+      appendLog({ skill: 'hermes-vps-stream', model: modelTag, status: 'done', detail: vpsRes.output.slice(0, 200).replace(/\n/g, ' ') });
+      sendSse('done', { ok: true, via: 'vps', model: modelTag, session: vpsRes.sessionId, output: vpsRes.output, grounded, fallback: false, elapsedMs: Date.now() - startedAt });
+    } catch (vpsErr) {
+      if (tokensEmitted > 0 || ac.signal.aborted || !hasFallback) throw vpsErr;
+      appendLog({ skill: 'hermes-vps-stream', model: modelTag, status: 'failed', detail: vpsErr.message.slice(0, 200) });
+      emitStatus('fallback', `Hermes VPS unavailable/slow — streaming fallback via DeepSeek/OpenRouter…`);
+      const fb = await runCloudFallback({ messages: msgs, openrouterKey: req.body?.apiKey, signal: ac.signal, onToken: emitToken, onStatus: emitStatus });
+      appendLog({ skill: 'cloud_fallback_stream', model: `${modelTag}->${fb.model}`, status: 'done', detail: fb.content.slice(0, 160).replace(/\n/g, ' ') });
+      sendSse('done', { ok: true, via: fb.via, model: fb.model, fallback: true, fallbackFrom: modelTag, output: fb.content, grounded, elapsedMs: Date.now() - startedAt });
+    }
+  } catch (err) {
+    if (!ac.signal.aborted) {
+      appendLog({ skill: 'chat_stream', model: model || 'auto', status: 'failed', detail: err.message.slice(0, 200) });
+      sendSse('error', { ok: false, error: err.message || 'Streaming failed' });
+    }
+  } finally {
+    if (!res.writableEnded) res.end();
+  }
 });
 
 // Read execution log
@@ -2341,6 +2788,115 @@ app.get('/api/design/insights', (req, res) => {
   }
 });
 
+// ==========================================
+// JARVIS OS: Voice (STT/TTS), Focus, Call Prep, Self-Writing Skills & Jarvis City
+// ==========================================
+const voiceService = require('./lib/voice_service').createVoiceService({
+  mediaVoiceDir: path.join(__dirname, 'data', 'media', 'voice')
+});
+
+async function askJarvisBrain({ message, profile = 'default', model = '', provider = '', useBrain = true, maxTurns = 8, timeoutMs = 18000, onToken = null, onStatus = null, signal = null }) {
+  const cleanMsg = String(message || '').slice(0, 8000);
+  const ctx = useBrain ? buildKnowledgeContext(cleanMsg) : '';
+  const finalMessage = ctx ? cleanMsg + ctx : cleanMsg;
+  const safeProfile = /^[a-zA-Z0-9_-]+$/.test(String(profile || '')) && profile !== 'default' ? profile : '';
+  const safeModel = /^[a-zA-Z0-9._\/:-]{1,80}$/.test(String(model || '')) ? model : '';
+  const safeProvider = /^[a-zA-Z0-9._-]{1,40}$/.test(String(provider || '')) ? provider : '';
+  const turns = Math.max(1, Math.min(40, Number(maxTurns) || 8));
+
+  const persona = HERMES_BOT_PERSONAS[safeProfile || 'default'];
+  const msgs = [];
+  if (persona?.system) msgs.push({ role: 'system', content: persona.system });
+  msgs.push({ role: 'user', content: finalMessage });
+
+  if (safeProvider === 'deepseek' && deepseekService.getApiKey()) {
+    const dsModel = (safeModel && !safeModel.includes('/')) ? safeModel : 'deepseek-v4-flash';
+    let emitted = 0;
+    try {
+      if (typeof onStatus === 'function') onStatus('connecting', `Streaming directly from DeepSeek Platform (${dsModel})…`);
+      const r = await deepseekService.streamChatCompletion({
+        messages: msgs,
+        model: dsModel,
+        timeoutMs: 18000,
+        signal,
+        onToken: onToken ? (tok) => { emitted++; onToken(tok); } : null,
+      });
+      return { output: r.content, model: r.model, via: 'deepseek-api' };
+    } catch (err) {
+      if (emitted > 0 || signal?.aborted) throw err;
+      const fb = await runCloudFallback({ messages: msgs, skipDirectDeepSeek: true, signal, timeoutMs: 18000, onToken, onStatus });
+      return { output: fb.content, model: fb.model, via: fb.via, fallback: true };
+    }
+  }
+
+  if (safeProvider === 'openrouter') {
+    const firstModel = (safeModel && safeModel.includes('/')) ? safeModel : OPENROUTER_FALLBACK_MODELS[0];
+    let emitted = 0;
+    try {
+      if (typeof onStatus === 'function') onStatus('connecting', `Streaming via OpenRouter (${firstModel})…`);
+      const r = await openrouterService.streamChatCompletion({
+        messages: msgs,
+        model: firstModel,
+        timeoutMs: 18000,
+        signal,
+        onToken: onToken ? (tok) => { emitted++; onToken(tok); } : null,
+      });
+      return { output: r.content, model: r.model, via: 'openrouter' };
+    } catch (err) {
+      if (emitted > 0 || signal?.aborted) throw err;
+      const fb = await runCloudFallback({ messages: msgs, preferModel: firstModel, signal, timeoutMs: 18000, onToken, onStatus });
+      return { output: fb.content, model: fb.model, via: fb.via, fallback: true };
+    }
+  }
+
+  const jarvisPrimaryModel = safeModel || 'gpt-6-sol';
+  const jarvisPrimaryProvider = safeProvider || VPS_PROVIDERS[jarvisPrimaryModel] || 'openai-codex';
+  const hasFallback = buildFallbackCandidates().length > 0;
+
+  let remote = `hermes ${safeProfile ? `-p ${shQuote(safeProfile)} ` : ''}chat -q ${shQuote(finalMessage)} --format stream-json --max-turns ${turns}`;
+  if (jarvisPrimaryModel) remote += ` -m ${shQuote(jarvisPrimaryModel)}`;
+  if (jarvisPrimaryProvider) remote += ` --provider ${shQuote(jarvisPrimaryProvider)}`;
+  remote += ' 2>&1';
+
+  let vpsEmitted = 0;
+  try {
+    const res = await streamHermesVps({
+      remote,
+      firstTokenTimeoutMs: hasFallback ? Math.min(20000, Math.max(12000, Number(timeoutMs) || 18000)) : Math.max(30000, Number(timeoutMs) || 45000),
+      totalTimeoutMs: 55000,
+      signal,
+      onStatus,
+      onToken: onToken ? (tok) => { vpsEmitted++; onToken(tok); } : null,
+    });
+    return { output: res.output, model: jarvisPrimaryModel, via: 'hermes-vps' };
+  } catch (vpsErr) {
+    if (vpsEmitted > 0 || signal?.aborted || !hasFallback) throw vpsErr;
+    appendLog({ skill: 'jarvis_brain_fallback', model: jarvisPrimaryModel, status: 'failed', detail: vpsErr.message.slice(0, 200) });
+    if (typeof onStatus === 'function') onStatus('fallback', 'Hermes VPS slow/unavailable — streaming fallback via DeepSeek Direct…');
+    const fb = await runCloudFallback({ messages: msgs, signal, timeoutMs: 18000, onToken, onStatus });
+    return { output: fb.content, model: fb.model, via: fb.via, fallback: true };
+  }
+}
+
+require('./lib/jarvis_routes')(app, {
+  root: __dirname,
+  brainStaticDir: BRAIN_STATIC,
+  skillsLocalDir: path.join(__dirname, 'skills'),
+  aiOsDir: AI_OS_DIR,
+  eaDir: process.env.EA_MEMORY_DIR || 'C:\\Bureau\\BENGASSEM-EA',
+  voiceService,
+  searchSecondBrain,
+  getSecondBrainGraph,
+  askBrain: askJarvisBrain,
+  refreshSkillsCache: (force) => getSkillsWithSWR(force),
+  getN8nSnapshot: () => n8nWorkflowCache.data?.workflows || [],
+  log: appendLog,
+});
+
+process.on('exit', () => { try { voiceService.close(); } catch {} });
+process.on('SIGINT', () => { try { voiceService.close(); } catch {} process.exit(0); });
+process.on('SIGTERM', () => { try { voiceService.close(); } catch {} process.exit(0); });
+
 // API/static misses must never return the dashboard inside a script or iframe.
 app.use('/api', (req,res) => res.status(404).json({ok:false,error:'API route not found.'}));
 app.use((err,req,res,next) => {
@@ -2358,6 +2914,12 @@ app.get('*', (req, res) => {
 const http = require('http');
 const server = app.listen(PORT, BIND_HOST, () => {
   console.log(`Agentic OS Dashboard running at http://${BIND_HOST}:${PORT}${DASH_TOKEN ? ' (token auth on)' : ' (no token — localhost only)'}`);
+});
+process.on('unhandledRejection', error => {
+  console.error('Unhandled asynchronous error:', error);
+});
+process.on('uncaughtException', error => {
+  console.error('Uncaught server error:', error);
 });
 
 const ALT_PORT = Number(process.env.DASH_MIRROR_PORT || (Number(PORT) === 3000 ? 3001 : Number(PORT) + 1));
@@ -2410,6 +2972,7 @@ function warmLocalPty() {
     });
     pty.onExit(() => {
       if (standbyLocalPty === pty) {
+        try { disposable.dispose(); } catch {}
         standbyLocalPty = null;
         standbyLocalBuffer = '';
         standbyLocalDisposable = null;
@@ -2424,7 +2987,7 @@ function warmLocalPty() {
 }
 
 function sshTerminalCandidates() {
-  const base = { host: HERMES.host, username: HERMES.user, readyTimeout: 20000, keepaliveInterval: 15000 };
+  const base = { host: HERMES.host, username: HERMES.user, readyTimeout: 8000, keepaliveInterval: 15000 };
   const list = [];
   try {
     list.push(Object.assign({}, base, { privateKey: fs.readFileSync(HERMES.key, 'utf8') }));
@@ -2454,6 +3017,8 @@ if (altServer) {
 }
 
 wss.on('connection', (ws, req) => {
+  // A transport failure may arrive before target-specific listeners are installed.
+  ws.on('error', () => {});
   const remote = req.socket && req.socket.remoteAddress;
   // 1. localhost-only
   if (!LOCAL_IPS.has(remote)) { try { ws.close(4403, 'local only'); } catch {} return; }
@@ -2477,8 +3042,11 @@ wss.on('connection', (ws, req) => {
   if (target === 'local') {
     let ptyProcess = null;
     let initialBuffer = '';
+    let dataListener = null, exitListener = null;
     const killLocal = () => {
       if (dead) return; dead = true;
+      try { dataListener && dataListener.dispose(); } catch {}
+      try { exitListener && exitListener.dispose(); } catch {}
       try { ptyProcess && ptyProcess.kill(); } catch {}
       try { ws.readyState === WebSocket.OPEN && ws.close(); } catch {}
     };
@@ -2520,13 +3088,13 @@ wss.on('connection', (ws, req) => {
         ws.send(initialBuffer);
       }
 
-      ptyProcess.onData((data) => {
+      dataListener = ptyProcess.onData((data) => {
         try {
           if (ws.readyState === WebSocket.OPEN) ws.send(data);
         } catch {}
       });
 
-      ptyProcess.onExit(({ exitCode, signal }) => {
+      exitListener = ptyProcess.onExit(({ exitCode, signal }) => {
         appendLog({ skill: 'web_terminal', model: 'local_windows', status: 'done', detail: `Local PTY exited (code: ${exitCode}, signal: ${signal})` });
         ptyProcess = null;
         killLocal();
@@ -2563,7 +3131,10 @@ wss.on('connection', (ws, req) => {
   let conn = null, stream = null;
   const killVps = () => {
     if (dead) return; dead = true;
+    try { stream && stream.removeAllListeners(); } catch {}
+    try { stream && stream.stderr && stream.stderr.removeAllListeners(); } catch {}
     try { stream && stream.close(); } catch {}
+    try { conn && conn.removeAllListeners('ready'); } catch {}
     try { conn && conn.end(); } catch {}
     try { ws.readyState === WebSocket.OPEN && ws.close(); } catch {}
   };
@@ -2571,6 +3142,7 @@ wss.on('connection', (ws, req) => {
   try {
     conn = new SSH2();
     conn.on('error', (e) => {
+      if (dead) return;
       appendLog({ skill: 'web_terminal', model: `${HERMES.user}@${HERMES.host}`, status: 'failed', detail: `conn: ${String(e && e.message || e).slice(0, 160)}` });
       try { ws.send('\r\n\x1b[31m[ssh error — VPS unreachable]\x1b[0m\r\n'); } catch {}
       killVps();
@@ -2589,7 +3161,9 @@ wss.on('connection', (ws, req) => {
     };
 
     conn.on('ready', () => {
+      if (dead) return;
       conn.shell({ term: 'xterm-256color', cols: 100, rows: 30 }, (err, s) => {
+        if (dead) { try { s && s.close(); } catch {} return; }
         if (err || !s) { try { ws.send('\r\n\x1b[31m[shell failed]\x1b[0m\r\n'); } catch {} killVps(); return; }
         stream = s;
         let pm; while ((pm = pending.shift()) !== undefined) deliver(pm);
