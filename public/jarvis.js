@@ -779,7 +779,7 @@
     if (J.brainMode === 'local-hermes') {
       return { action: 'local_hermes', provider: '', model: '', profile };
     }
-    // J.brainMode === 'hermes' -> default Jarvis to gpt-6-sol via openai-codex (fast codex, never gpt-6-astra or gpt-5.6-luna)
+    // J.brainMode === 'hermes' -> default Jarvis to gpt-6.2-sol via openai-codex (fast codex, never gpt-6-astra or gpt-5.6-luna)
     const vpsProv = (typeof currentVpsProvider === 'string' && currentVpsProvider && currentVpsProvider !== 'openrouter')
       ? currentVpsProvider
       : 'openai-codex';
@@ -788,7 +788,7 @@
       : '';
     const advancedVpsModel = (selectedVpsModel && !/^(?:gpt-5\.|openai\/gpt-5\.)/i.test(selectedVpsModel) && selectedVpsModel !== 'gpt-6-luna' && selectedVpsModel !== 'gpt-6-astra')
       ? selectedVpsModel
-      : 'gpt-6-sol';
+      : 'gpt-6.2-sol';
     return { action: 'auto', provider: vpsProv, model: advancedVpsModel, profile };
   }
 

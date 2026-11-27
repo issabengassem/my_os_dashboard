@@ -185,7 +185,8 @@ test('Jarvis status, voice TTS/STT, focus drift, call prep, self-writing skills,
 test('Server replaces deprecated gpt-4o-mini fallback and configures DeepSeek official client', () => {
   const srvSrc = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.equal(/openai\/gpt-4o-mini/i.test(srvSrc), false, 'server.js must not fall back to deprecated gpt-4o-mini');
-  assert.match(srvSrc, /gpt-6-sol/, 'Jarvis Codex primary must include gpt-6-sol');
+  assert.match(srvSrc, /gpt-6\.2-sol/, 'Jarvis Codex primary must include gpt-6.2-sol');
+  assert.match(srvSrc, /gpt-6\.2-astra/, 'Codex map must include gpt-6.2-astra');
   const ds = require('../lib/deepseek_service');
   assert.equal(typeof ds.streamChatCompletion, 'function');
   assert.equal(typeof ds.chatCompletion, 'function');

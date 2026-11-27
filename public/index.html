@@ -766,7 +766,7 @@
                       <label class="block text-[10px] font-mono text-slate-500 mb-1">BRAIN TARGET</label>
                       <select id="jarvisBrainMode" onchange="setJarvisBrainMode(this.value)"
                         class="w-full px-2.5 py-1.5 text-xs font-mono">
-                        <option value="hermes">Hermes VPS (GPT-6 Sol · Codex Stream)</option>
+                        <option value="hermes">Hermes VPS (GPT-6.2 Sol · Codex Stream)</option>
                         <option value="deepseek">DeepSeek V4 Flash Direct (&lt;1s Instant)</option>
                         <option value="openrouter">OpenRouter Cloud (Stream)</option>
                         <option value="local-hermes">Local Windows Hermes</option>
@@ -3479,7 +3479,11 @@
         badge: 'Codex / ChatGPT',
         models: [
           { id: 'gpt-6-luna', name: 'GPT-6-luna', badge: 'Operator Primary', isPrimary: true },
-          { id: 'gpt-6-sol', name: 'GPT-6-sol', badge: 'Jarvis · Fast Codex' },
+          { id: 'gpt-6.2-sol', name: 'GPT-6.2-sol', badge: 'Jarvis · Fast Codex' },
+          { id: 'gpt-6.2-astra', name: 'GPT-6.2-astra', badge: 'Flagship Reasoning' },
+          { id: 'gpt-6.1-sol', name: 'GPT-6.1-sol', badge: 'Fast' },
+          { id: 'gpt-6.1-terra', name: 'GPT-6.1-terra', badge: 'Grounding' },
+          { id: 'gpt-6-sol', name: 'GPT-6-sol', badge: 'Next-Gen' },
           { id: 'gpt-6-astra', name: 'GPT-6-astra', badge: 'Heavy Reasoning' },
           { id: 'gpt-5.6-luna', name: 'GPT-5.6-luna', badge: 'Legacy' },
           { id: 'gpt-5.6-sol', name: 'GPT-5.6-sol', badge: 'Fast' },

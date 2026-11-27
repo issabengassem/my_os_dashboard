@@ -306,7 +306,8 @@ function appendLog({ skill, model, status, detail }) {
 // ---- Hermes OS data (Hermes-only, no OpenClaw) ----
 
 const MODELS = [
-  'gpt-6-luna', 'gpt-6-astra', 'gpt-6-sol', 'gpt-5.6-luna',
+  'gpt-6-luna', 'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-sol', 'gpt-6.1-terra',
+  'gpt-6-astra', 'gpt-6-sol', 'gpt-5.6-luna',
   'deepseek-v4-flash', 'gemini-3.6-flash',
   'deepseek-v4-pro', 'gemini-flash-lite-latest', 'gpt-5.6-sol',
   'deepseek/deepseek-v4-flash-0731', 'google/gemini-2.5-flash',
@@ -316,6 +317,10 @@ const MODELS = [
 // Single source of truth for real VPS + Cloud fallback models.
 const VPS_PROVIDERS = {
   'gpt-6-luna': 'openai-codex',
+  'gpt-6.2-sol': 'openai-codex',
+  'gpt-6.2-astra': 'openai-codex',
+  'gpt-6.1-sol': 'openai-codex',
+  'gpt-6.1-terra': 'openai-codex',
   'gpt-6-astra': 'openai-codex',
   'gpt-6-sol': 'openai-codex',
   'gpt-5.6-luna': 'openai-codex',
@@ -2849,7 +2854,7 @@ async function askJarvisBrain({ message, profile = 'default', model = '', provid
     }
   }
 
-  const jarvisPrimaryModel = safeModel || 'gpt-6-sol';
+  const jarvisPrimaryModel = safeModel || 'gpt-6.2-sol';
   const jarvisPrimaryProvider = safeProvider || VPS_PROVIDERS[jarvisPrimaryModel] || 'openai-codex';
   const hasFallback = buildFallbackCandidates().length > 0;
 
