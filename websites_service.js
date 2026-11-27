@@ -6,7 +6,11 @@ const higgsfieldService = require('./lib/higgsfield_service');
 
 const WEBSITES_DIR = process.env.WEBSITES_DIR || path.join(__dirname, 'data', 'websites');
 const SLOPMONSTER_SCRIPT = path.join(__dirname, 'lib', 'slopmonster', 'deslop.py');
-const TUIGLO_DIR = 'C:/Bureau/My Business/02-WEBSITE/tuiglo-store';
+const TUIGLO_DIR = process.env.TUIGLO_DIR || [
+  'C:/Bureau/PROJECTS/My Business/02-WEBSITE/tuiglo-store',
+  'C:/Bureau/My Business/02-WEBSITE/tuiglo-store',
+].find(dir => fs.existsSync(path.join(dir, 'data', 'products'))) ||
+  'C:/Bureau/PROJECTS/My Business/02-WEBSITE/tuiglo-store';
 const previewAssets = require('./public/vendor/site-preview/assets.json');
 const escapePreviewText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function escapePreviewTree(value) {
@@ -72,7 +76,6 @@ function getWebsite(id) {
     const raw = fs.readFileSync(filePath, 'utf8');
     const site = JSON.parse(raw);
     if (targetId === 'tuiglo-store') {
-      site.realProducts = getTuigloProducts();
       site.devServerUrl = 'http://127.0.0.1:3002/';
     }
     return site;
@@ -126,9 +129,7 @@ function listWebsites() {
   return list;
 }
 
-// Save / update website
-function saveWebsite(id, updates) {
-  ensureDir();
+function validateWebsiteUpdate(id, updates) {
   if (!/^[a-zA-Z0-9_-]{1,120}$/.test(id) || !updates || typeof updates !== 'object' || Array.isArray(updates)) throw Object.assign(new Error('Invalid website update.'),{status:400});
   for (const key of ['copy','design','seo']) if (updates[key] != null && (typeof updates[key] !== 'object' || Array.isArray(updates[key]))) throw Object.assign(new Error('Invalid '+key+' data.'),{status:400});
   const bad=message=>{throw Object.assign(new Error(message),{status:400});};
@@ -142,6 +143,11 @@ function saveWebsite(id, updates) {
     const overrides=updates.previewOverrides;
     if (!overrides || typeof overrides!=='object' || Array.isArray(overrides) || ['copy','graphics'].some(k=>overrides[k] != null && (typeof overrides[k]!=='object' || Array.isArray(overrides[k]) || Object.values(overrides[k]).some(value=>typeof value!=='string' || value.length>10000 || (k==='graphics' && !/^(\/(?!\/)|https?:\/\/)/.test(value)))))) bad('Invalid preview overrides.');
   }
+}
+
+function saveWebsite(id, updates) {
+  ensureDir();
+  validateWebsiteUpdate(id, updates);
   const existing = getWebsite(id) || { id, name: updates.name || id, version: 1 };
 
   const nextVersion = (existing.version || 0) + 1;
@@ -170,7 +176,7 @@ function saveWebsite(id, updates) {
 
   const filePath = path.join(WEBSITES_DIR, `${id}.json`);
   fs.writeFileSync(filePath, JSON.stringify(merged, null, 2), 'utf8');
-  return id === 'tuiglo-store' ? {...merged,realProducts:getTuigloProducts(),devServerUrl:'http://127.0.0.1:3002/'} : merged;
+  return id === 'tuiglo-store' ? {...merged,devServerUrl:'http://127.0.0.1:3002/'} : merged;
 }
 
 // Real SlopMonster Linter + 3-Pass Cleanse Engine
@@ -312,7 +318,8 @@ function renderTuigloStoreHtml(site) {
   const aboutBody = about.body || 'تويغلو (Tuiglo) علامة مغربية متخصصة في الحقائب الحضرية المصممة لتدوم. نركز على الخفة، والراحة، والأناقة العملية التي ترافقك في العمل والجامعة والسفر.';
   const aboutFounder = about.founder || 'عيسى بن قاسم — مؤسس تويغلو · Casablanca, Morocco';
 
-  const realProducts = getTuigloProducts();
+  let realProducts = [];
+  try { realProducts = getTuigloProducts(); } catch (error) { console.warn('Tuiglo preview catalog:', error.code || error.message); }
 
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -1096,7 +1103,7 @@ function renderTuigloStoreHtml(site) {
           type: el.dataset.type || (el.tagName === 'IMG' ? 'media' : 'text'),
           tag: el.tagName
         }
-      }, location.origin);
+      }, window.origin);
     }
 
     document.addEventListener('click', function(e) {
@@ -1113,7 +1120,7 @@ function renderTuigloStoreHtml(site) {
           selectedEl = null;
         }
         if (bubble) bubble.style.display = 'none';
-        window.parent.postMessage({ type: 'ELEMENT_DESELECTED' }, location.origin);
+        window.parent.postMessage({ type: 'ELEMENT_DESELECTED' }, window.origin);
       }
     });
 
@@ -1124,7 +1131,7 @@ function renderTuigloStoreHtml(site) {
         window.parent.postMessage({
           type: 'ELEMENT_INLINE_EDITED',
           payload: { key, value: val }
-        }, location.origin);
+        }, window.origin);
         positionBubble(e.target);
       }
     });
@@ -1151,7 +1158,7 @@ function renderTuigloStoreHtml(site) {
               text: selectedEl.innerText,
               type: selectedEl.dataset.type || 'text'
             }
-          }, location.origin);
+          }, window.origin);
         }
       };
     }
@@ -1167,7 +1174,7 @@ function renderTuigloStoreHtml(site) {
               label: selectedEl.dataset.label,
               text: selectedEl.innerText
             }
-          }, location.origin);
+          }, window.origin);
         }
       };
     }
@@ -1180,7 +1187,7 @@ function renderTuigloStoreHtml(site) {
 
     // Parent to iframe sync listener
     window.addEventListener('message', function(e) {
-      if (e.source !== window.parent || e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+      if (e.source !== window.parent || e.origin !== window.origin || !e.data || typeof e.data !== 'object') return;
       const { type, payload } = e.data;
       if (type === 'SYNC_COPY' && payload) {
         const { key, value } = payload;
@@ -1934,7 +1941,7 @@ function renderSiteHtml(site) {
           type: el.dataset.type || (el.tagName === 'IMG' ? 'media' : 'text'),
           tag: el.tagName
         }
-      }, location.origin);
+      }, window.origin);
     }
 
     document.addEventListener('click', function(e) {
@@ -1951,7 +1958,7 @@ function renderSiteHtml(site) {
           selectedEl = null;
         }
         if (bubble) bubble.style.display = 'none';
-        window.parent.postMessage({ type: 'ELEMENT_DESELECTED' }, location.origin);
+        window.parent.postMessage({ type: 'ELEMENT_DESELECTED' }, window.origin);
       }
     });
 
@@ -1963,7 +1970,7 @@ function renderSiteHtml(site) {
         window.parent.postMessage({
           type: 'ELEMENT_INLINE_EDITED',
           payload: { key, value: val }
-        }, location.origin);
+        }, window.origin);
         positionBubble(e.target);
       }
     });
@@ -1990,7 +1997,7 @@ function renderSiteHtml(site) {
               text: selectedEl.innerText,
               type: selectedEl.dataset.type || 'text'
             }
-          }, location.origin);
+          }, window.origin);
         }
       };
     }
@@ -2006,7 +2013,7 @@ function renderSiteHtml(site) {
               label: selectedEl.dataset.label,
               text: selectedEl.innerText
             }
-          }, location.origin);
+          }, window.origin);
         }
       };
     }
@@ -2023,7 +2030,7 @@ function renderSiteHtml(site) {
     });
 
     window.addEventListener('message', function(e) {
-      if (e.source !== window.parent || e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+      if (e.source !== window.parent || e.origin !== window.origin || !e.data || typeof e.data !== 'object') return;
       const { type, payload } = e.data;
 
       if (type === 'SYNC_COPY') {
@@ -2128,11 +2135,13 @@ function getTuigloProducts() {
 
   const products = [];
   for (const { cat, nameAr, file } of files) {
-    if (!fs.existsSync(file)) continue;
     const content = fs.readFileSync(file, 'utf8');
     const regex = /\{\s*id:\s*"([^"]+)",\s*slug:\s*"([^"]+)",\s*categoryId:\s*"([^"]+)",\s*name:\s*\{\s*ar:\s*"([^"]+)"\s*\}(?:,\s*shortDescription:\s*\{\s*ar:\s*"([^"]*)"\s*\})?[\s\S]*?price:\s*(\d+)/g;
-    let m;
-    while ((m = regex.exec(content)) !== null) {
+    const matches = [...content.matchAll(regex)];
+    if (!matches.length && !/Product\[\]\s*=\s*\[\s*\]/.test(content)) {
+      throw new Error('The store catalog source format is unsupported.');
+    }
+    for (const m of matches) {
       const slug = m[2];
       let photoUrl = `/tuiglo-assets/products/${slug}/primary.png`;
       const prodDir = path.join(TUIGLO_DIR, 'public', 'products', slug);
@@ -2337,6 +2346,8 @@ async function generateHiggsfieldAsset({ prompt, model = 'higgsfield-ai/marketin
 }
 
 module.exports = {
+  validateWebsiteUpdate,
+  TUIGLO_DIR,
   getWebsite,
   listWebsites,
   saveWebsite,

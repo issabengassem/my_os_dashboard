@@ -56,6 +56,8 @@ async def main():
         await expect(page.locator('#view-jarvis')).to_be_visible()
         await expect(page.locator('#jTelCpu')).not_to_have_text('…', timeout=15000)
         await expect(page.locator('#jarvisReactorCanvas')).to_be_visible()
+        await expect(page.locator('#jarvisBrainMode')).to_have_value('deepseek')
+        await expect(page.locator('#jarvisSttMode')).to_have_value('whisper')
         await expect(page.locator('#jarvisCityCanvas')).to_be_visible()
         await page.wait_for_function("Number(document.getElementById('jCityTotal')?.textContent || '0') > 0", timeout=15000)
 
@@ -81,6 +83,7 @@ async def main():
         await page.locator('#skillGenBtn').click()
         await expect(page.locator('#skillGenPreview')).to_be_visible()
         await expect(page.locator('#skillGenSlug')).to_have_value('browser-check-skill')
+        await expect(page.locator('#skillTestBtn')).to_have_text('Preview output')
         await page.locator('#skillTestBtn').click()
         await expect(page.locator('#skillGenTestOut')).to_contain_text('Sandbox output OK')
 

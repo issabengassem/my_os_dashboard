@@ -5,6 +5,8 @@ data/second-brain.staging/
 data/second-brain.previous/
 data/jarvis-state.json
 data/jarvis-drafts.json
+data/operator-chats.json
+data/operator-chats.json.*.tmp
 data/jarvis-briefings/
 data/media/voice/
 

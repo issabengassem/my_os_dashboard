@@ -6,7 +6,7 @@
     ttsProvider: (_savedProv && _savedProv !== 'kie-elevenlabs') ? _savedProv : 'auto',
     ttsVoice: localStorage.getItem('jarvis_tts_voice') || 'Microsoft David Desktop',
     sttMode: localStorage.getItem('jarvis_stt_mode') || 'whisper', // whisper | browser
-    brainMode: localStorage.getItem('jarvis_brain_mode') || 'hermes', // hermes | openrouter | local-hermes
+    brainMode: localStorage.getItem('jarvis_brain_mode') || 'deepseek', // deepseek | hermes | openrouter | local-hermes
     autoSpeakChat: localStorage.getItem('jarvis_chat_autospeak') === '1',
     wakeActive: false,
     recording: false,
@@ -22,6 +22,8 @@
     focusTick: null,
     lastDriftAt: 0,
     cityTowers: [],
+    cityIndexState: null,
+    cityLoadFailed: false,
     cityFilter: 'all',
     citySelected: null,
     cityHover: null,
@@ -53,18 +55,56 @@
     return fetch(url, { ...opts, headers });
   }
 
-  function setJarvisState(nextState, statusLabel) {
+  function recordVoiceTiming(requestId, stage, durationMs) {
+    jFetch('/api/jarvis/timing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-request-id': requestId },
+      body: JSON.stringify({ stage, durationMs: Math.round(durationMs) }),
+    }).catch(() => {});
+  }
+
+  function syncMicTargetUi(nextState) {
+    const map = {
+      jarvis: el('jarvisMicBtn'),
+      chats: el('chatMicBtn'),
+      'skill-gen': el('skillMicBtn'),
+    };
+    const isListening = nextState === 'listening';
+    const isThinking = nextState === 'thinking' && !!J.activeMicContext;
+    Object.entries(map).forEach(([ctx, btn]) => {
+      if (!btn) return;
+      const activeForCtx = !J.activeMicContext || J.activeMicContext === ctx;
+      btn.classList.toggle('on', isListening && activeForCtx);
+      btn.classList.toggle('mic-listening', isListening && activeForCtx);
+      btn.classList.toggle('mic-thinking', isThinking && J.activeMicContext === ctx);
+    });
+    const chatInp = el('chatInput');
+    if (chatInp) {
+      if (isListening && J.activeMicContext === 'chats') {
+        if (!chatInp.dataset.savedPlaceholder) chatInp.dataset.savedPlaceholder = chatInp.placeholder || 'Message Hermes…';
+        chatInp.placeholder = 'Listening… speak now (click mic to stop)';
+      } else if (isThinking && J.activeMicContext === 'chats') {
+        if (!chatInp.dataset.savedPlaceholder) chatInp.dataset.savedPlaceholder = chatInp.placeholder || 'Message Hermes…';
+        chatInp.placeholder = 'Transcribing speech…';
+      } else if (chatInp.dataset.savedPlaceholder) {
+        chatInp.placeholder = chatInp.dataset.savedPlaceholder;
+        delete chatInp.dataset.savedPlaceholder;
+      }
+    }
+  }
+
+  function setJarvisState(nextState) {
     J.state = nextState;
     const colors = {
-      idle: { text: '#38bdf8', badge: 'STANDBY' },
-      wake: { text: '#f43f5e', badge: 'WAKE ARMED' },
-      listening: { text: '#fb7185', badge: 'LISTENING' },
-      thinking: { text: '#e8b73a', badge: 'THINKING' },
-      speaking: { text: '#10b981', badge: 'SPEAKING' },
+      idle: { text: '#38bdf8', badge: 'Standby' },
+      wake: { text: '#f43f5e', badge: 'Standby' },
+      listening: { text: '#fb7185', badge: 'Listening' },
+      thinking: { text: '#e8b73a', badge: 'Thinking' },
+      speaking: { text: '#10b981', badge: 'Speaking' },
     };
     const cfg = colors[nextState] || colors.idle;
     if (el('jarvisStateBadge')) {
-      el('jarvisStateBadge').textContent = statusLabel || cfg.badge;
+      el('jarvisStateBadge').textContent = cfg.badge;
       el('jarvisStateBadge').style.color = cfg.text;
       el('jarvisStateBadge').style.borderColor = cfg.text + '55';
     }
@@ -76,10 +116,7 @@
       el('jarvisTopDot').style.background = cfg.text;
       el('jarvisTopDot').style.boxShadow = `0 0 8px ${cfg.text}`;
     }
-    const micBtn = el('jarvisMicBtn');
-    if (micBtn) micBtn.classList.toggle('on', nextState === 'listening');
-    const chatMic = el('chatMicBtn');
-    if (chatMic) chatMic.classList.toggle('on', nextState === 'listening');
+    syncMicTargetUi(nextState);
     const wakeBtn = el('jarvisWakeBtn');
     if (wakeBtn) wakeBtn.classList.toggle('on', J.wakeActive);
   }
@@ -87,6 +124,9 @@
   // ---- Reactor Canvas Animation ----
   function startReactorLoop() {
     let phase = 0;
+    let frameId;
+    const reactor = el('jarvisReactorCanvas');
+    if (!reactor) return;
     function frame() {
       phase += J.state === 'thinking' ? 0.08 : J.state === 'speaking' ? 0.06 : 0.025;
       const canvas = el('jarvisReactorCanvas');
@@ -153,14 +193,28 @@
         ctx.arc(cx, cy, baseR * 0.72 + pulse * 0.2, 0, Math.PI * 2);
         ctx.fill();
       }
-      requestAnimationFrame(frame);
+      frameId = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    let visible = false;
+    function syncAnimation() {
+      if (visible && !document.hidden) {
+        if (frameId === undefined) frameId = requestAnimationFrame(frame);
+      } else if (frameId !== undefined) {
+        cancelAnimationFrame(frameId);
+        frameId = undefined;
+      }
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncAnimation();
+    }).observe(reactor);
+    document.addEventListener('visibilitychange', syncAnimation);
   }
 
   // ---- Audio Playback / TTS ----
   window.stopJarvisAudio = function () {
     J.speakSeq = (J.speakSeq || 0) + 1;
+    J.finishPlayback?.();
     if (J.ttsAbort) {
       try { J.ttsAbort.abort(); } catch {}
       J.ttsAbort = null;
@@ -178,6 +232,28 @@
     if (J.state === 'speaking') setJarvisState(J.wakeActive ? 'wake' : 'idle');
   };
 
+  window.stopJarvisVoice = function () {
+    J.turn?.abort();
+    J.capture?.abort();
+    const recognition = J.recognition;
+    J.recognition = null;
+    recognition?.abort();
+    if (J.wakeActive) {
+      J.wakeActive = false;
+      stopWakeMonitor();
+      const wakeButton = el('jarvisWakeBtn');
+      if (wakeButton) wakeButton.textContent = 'Wake Word';
+    }
+    for (const track of J.micStream?.getTracks() || []) track.stop();
+    J.micStream = null;
+    J.audioCtx?.close().catch(() => {});
+    J.audioCtx = null;
+    J.analyser = null;
+    window.stopJarvisAudio();
+    window.abortOperatorChat?.();
+    setJarvisState('idle');
+  };
+
   window.speakJarvisText = async function (text, overrideOpts = {}) {
     const clean = String(text || '').replace(/```[\s\S]*?```/g, ' Code snippet ready. ').replace(/[*#`>-]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!clean) return;
@@ -188,7 +264,7 @@
     const voiceId = overrideOpts.voiceId || J.ttsVoice || '';
 
     if (provider === 'browser' && 'speechSynthesis' in window) {
-      setJarvisState('speaking', 'SPEAKING · BROWSER');
+      setJarvisState('speaking');
       const u = new SpeechSynthesisUtterance(clean.slice(0, 1200));
       u.onend = () => { J.energyLevel = 0; setJarvisState(J.wakeActive ? 'wake' : 'idle'); };
       u.onerror = () => { J.energyLevel = 0; setJarvisState(J.wakeActive ? 'wake' : 'idle'); };
@@ -200,10 +276,11 @@
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     J.ttsAbort = ctrl;
     try {
-      setJarvisState('speaking', `SYNTH · ${provider.toUpperCase()}`);
+      setJarvisState('thinking');
+      const synthesisStarted = performance.now();
       const resp = await jFetch('/api/jarvis/tts', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(overrideOpts.requestId ? { 'x-request-id': overrideOpts.requestId } : {}) },
         signal: ctrl ? ctrl.signal : undefined,
         body: JSON.stringify({ text: clean.slice(0, 2000), provider, voiceId, allowFallback: true }),
       });
@@ -213,14 +290,17 @@
         try { const err = await resp.json(); msg = err.error || msg; } catch {}
         throw new Error(msg);
       }
-      const actualProvider = resp.headers.get('X-Jarvis-Provider') || provider;
       const blob = await resp.blob();
       if (mySeq !== J.speakSeq) return;
       const url = URL.createObjectURL(blob);
       J.currentAudioUrl = url;
       const audio = new Audio(url);
       J.currentAudio = audio;
-      setJarvisState('speaking', `SPEAKING · ${actualProvider.toUpperCase()}`);
+      audio.addEventListener('playing', () => {
+        if (mySeq !== J.speakSeq) return;
+        setJarvisState('speaking');
+        if (overrideOpts.requestId) recordVoiceTiming(overrideOpts.requestId, 'audio_started', performance.now() - synthesisStarted);
+      }, { once: true });
 
       let animMeter = setInterval(() => {
         if (!J.currentAudio || J.currentAudio.paused) {
@@ -232,14 +312,20 @@
       }, 90);
 
       await new Promise((resolve) => {
-        audio.onended = () => { clearInterval(animMeter); resolve(); };
-        audio.onerror = () => { clearInterval(animMeter); resolve(); };
-        audio.play().catch(() => { clearInterval(animMeter); resolve(); });
+        function finishPlayback() {
+          clearInterval(animMeter);
+          if (J.finishPlayback === finishPlayback) J.finishPlayback = null;
+          resolve();
+        }
+        J.finishPlayback = finishPlayback;
+        audio.onended = finishPlayback;
+        audio.onerror = finishPlayback;
+        audio.play().catch(finishPlayback);
       });
     } catch (err) {
       if (err && err.name === 'AbortError') return;
       if (mySeq !== J.speakSeq) return;
-      if (typeof toast === 'function') toast('Voice fallback: ' + err.message);
+      if (typeof toast === 'function') toast('Could not play this voice.');
       if ('speechSynthesis' in window) {
         const u = new SpeechSynthesisUtterance(clean.slice(0, 600));
         window.speechSynthesis.speak(u);
@@ -286,7 +372,8 @@
     const b = el('chatAutoSpeakBtn');
     if (b) {
       b.classList.toggle('on', J.autoSpeakChat);
-      b.textContent = J.autoSpeakChat ? '🔊 AUTO-SPEAK: ON' : '🔇 AUTO-SPEAK: OFF';
+      b.setAttribute('aria-pressed', String(J.autoSpeakChat));
+      setDashboardStatus('chatAutoSpeakBtn', J.autoSpeakChat ? '🔊 AUTO-SPEAK: ON' : '🔇 AUTO-SPEAK: OFF');
     }
     if (!J.autoSpeakChat) window.stopJarvisAudio();
   };
@@ -407,12 +494,13 @@
     return new Blob([buf], { type: 'audio/wav' });
   }
 
-  async function transcribeBlobLocally(blob) {
+  async function transcribeBlobLocally(blob, signal, requestId) {
     const audioBase64 = await blobToBase64(blob);
     const sttModel = J.sttMode === 'whisper-base' ? 'base' : 'tiny';
     const resp = await jFetch('/api/jarvis/stt', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(requestId ? { 'x-request-id': requestId } : {}) },
+      signal,
       body: JSON.stringify({ audioBase64, mimeType: blob.type || 'audio/wav', model: sttModel }),
     });
     const data = await resp.json();
@@ -420,19 +508,24 @@
     return String(data.text || '').trim();
   }
 
-  async function captureMicClip({ maxMs = 15000, silenceMs = 950, statusLabel = 'LISTENING · SPEAK NOW' } = {}) {
+  async function captureMicClip({ maxMs = 15000, silenceMs = 740, signal } = {}) {
     window.stopJarvisAudio();
     const stream = await ensureMicStream();
+    if (signal?.aborted) {
+      stream.getTracks().forEach(track => track.stop());
+      if (J.micStream === stream) J.micStream = null;
+      return null;
+    }
     if (J.audioCtx && J.audioCtx.state === 'suspended') {
       try { await J.audioCtx.resume(); } catch {}
     }
-    if (J.recording) return null;
+    if (J.recording || signal?.aborted) return null;
     J.recording = true;
-    setJarvisState('listening', statusLabel);
+    setJarvisState('listening');
 
     const ctx = J.audioCtx;
     const sourceNode = ctx.createMediaStreamSource(stream);
-    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const proc = ctx.createScriptProcessor(2048, 1, 1);
     const silentGain = ctx.createGain();
     silentGain.gain.value = 0;
     sourceNode.connect(proc);
@@ -455,6 +548,7 @@
         settled = true;
         manualStopped = manual;
         if (monitor) { clearInterval(monitor); monitor = null; }
+        signal?.removeEventListener('abort', abortCapture);
         J.stopActiveCapture = null;
         J.recording = false;
         J.energyLevel = 0;
@@ -462,6 +556,7 @@
         try { sourceNode.disconnect(); } catch {}
         try { silentGain.disconnect(); } catch {}
 
+        if (signal?.aborted) return resolve(null);
         const minSamples = Math.floor((ctx.sampleRate || 48000) * 0.25);
         if (!chunks.length || totalSamples < minSamples || (!manualStopped && !heardSpeech && peakRms < 0.005)) {
           setJarvisState(J.wakeActive ? 'wake' : 'idle');
@@ -470,6 +565,8 @@
         resolve(encodeWav16k(chunks, ctx.sampleRate || 48000));
       };
 
+      const abortCapture = () => finish();
+      signal?.addEventListener('abort', abortCapture, { once: true });
       J.stopActiveCapture = () => finish(true);
 
       proc.onaudioprocess = (ev) => {
@@ -497,7 +594,7 @@
         if ((heardSpeech && Date.now() - lastSoundAt > silenceMs) || elapsed > maxMs) {
           finish(false);
         }
-      }, 90);
+      }, 45);
     });
   }
 
@@ -513,12 +610,14 @@
     return data;
   }
 
-  async function recordOneUtterance({ onTranscript, maxMs = 15000, silenceMs = 950, targetContext = 'jarvis' }) {
-    const blob = await captureMicClip({ maxMs, silenceMs, statusLabel: 'LISTENING · SPEAK NOW' });
-    if (!blob) return '';
-    setJarvisState('thinking', 'TRANSCRIBING (WHISPER)');
-    const text = await transcribeBlobLocally(blob);
-    if (typeof onTranscript === 'function') await onTranscript(text, targetContext);
+  async function recordOneUtterance({ onTranscript, maxMs = 15000, silenceMs = 740, targetContext = 'jarvis', signal, requestId }) {
+    const started = performance.now();
+    const blob = await captureMicClip({ maxMs, silenceMs, signal });
+    if (!blob || signal?.aborted) return '';
+    if (requestId) recordVoiceTiming(requestId, 'capture_finished', performance.now() - started);
+    setJarvisState('thinking');
+    const text = await transcribeBlobLocally(blob, signal, requestId);
+    if (!signal?.aborted && typeof onTranscript === 'function') await onTranscript(text, targetContext, requestId);
     return text;
   }
 
@@ -527,16 +626,20 @@
     if (!SR) return false;
     window.stopJarvisAudio();
     const rec = new SR();
+    J.recognition = rec;
+    rec.onend = () => { if (J.recognition === rec) J.recognition = null; };
     rec.lang = 'en-US';
     rec.interimResults = false;
     rec.maxAlternatives = 1;
-    setJarvisState('listening', 'LISTENING · BROWSER');
+    setJarvisState('listening');
     rec.onresult = async (ev) => {
+      if (J.recognition !== rec) return;
       const txt = ev.results?.[0]?.[0]?.transcript || '';
       await onDone(txt.trim());
     };
     rec.onerror = (ev) => {
-      if (typeof toast === 'function') toast('Browser STT: ' + (ev.error || 'error'));
+      if (ev.error === 'aborted') return;
+      if (typeof toast === 'function') toast('Could not use browser speech recognition.');
       setJarvisState(J.wakeActive ? 'wake' : 'idle');
     };
     rec.start();
@@ -548,25 +651,31 @@
       J.stopActiveCapture();
       return;
     }
+    if (J.capture) return;
+    const capture = new AbortController();
+    const requestId = crypto.randomUUID();
+    J.capture = capture;
+    J.activeMicContext = targetContext;
     try {
-      if (J.sttMode === 'browser' && browserSpeechCapture((txt) => handleCapturedSpeech(txt, targetContext))) {
-        return;
-      }
-      const txt = await recordOneUtterance({
-        targetContext,
-        onTranscript: handleCapturedSpeech,
-      });
-      if (!txt) {
-        if (typeof toast === 'function') toast('No speech detected — speak after clicking the mic');
-      }
+      if (J.sttMode === 'browser' && browserSpeechCapture((txt) => handleCapturedSpeech(txt, targetContext, requestId))) return;
+      const text = await recordOneUtterance({ targetContext, signal: capture.signal, requestId, onTranscript: handleCapturedSpeech });
+      if (!text && !capture.signal.aborted && typeof toast === 'function') toast('No speech detected. Try again.');
     } catch (err) {
-      J.recording = false;
+      if (capture.signal.aborted) return;
+      J.activeMicContext = null;
       setJarvisState(J.wakeActive ? 'wake' : 'idle');
-      if (typeof toast === 'function') toast('Mic error: ' + err.message);
+      if (typeof toast === 'function') toast(err.name === 'NotAllowedError' ? 'Allow microphone access and try again.' : 'Could not capture your voice. Try again.');
+    } finally {
+      if (J.capture === capture) {
+        J.capture = null;
+        J.activeMicContext = null;
+      }
+      if (!J.recording && J.state === 'listening') setJarvisState(J.wakeActive ? 'wake' : 'idle');
     }
   };
 
-  async function handleCapturedSpeech(text, targetContext) {
+  async function handleCapturedSpeech(text, targetContext, requestId) {
+    J.activeMicContext = null;
     if (!text) {
       setJarvisState(J.wakeActive ? 'wake' : 'idle');
       return;
@@ -574,8 +683,14 @@
     if (targetContext === 'chats') {
       const inp = el('chatInput');
       if (inp) {
-        inp.value = text;
-        if (typeof sendChat === 'function') sendChat();
+        const existing = inp.value.trim();
+        inp.value = existing ? `${existing} ${text}` : text;
+        inp.focus({ preventScroll: true });
+        if (typeof inp.setSelectionRange === 'function') {
+          const end = inp.value.length;
+          inp.setSelectionRange(end, end);
+        }
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
       }
       setJarvisState(J.wakeActive ? 'wake' : 'idle');
       return;
@@ -588,7 +703,7 @@
     }
     if (el('jarvisPromptInput')) el('jarvisPromptInput').value = text;
     if (el('jarvisLastHeard')) el('jarvisLastHeard').textContent = text;
-    await window.runJarvisCommand(text);
+    await window.runJarvisCommand(text, requestId);
   }
 
   // ---- Hands-Free Wake Word ("Hey Jarvis" / "Hey Hermes") ----
@@ -616,7 +731,7 @@
         try { await J.audioCtx.resume(); } catch {}
       }
       J.wakeActive = true;
-      setJarvisState('wake', 'WAKE ARMED · "HEY JARVIS"');
+      setJarvisState('wake');
       if (typeof toast === 'function') toast('👂 Listening locally for "Hey Jarvis" or "Hey Hermes"');
       runWakeVadMonitor();
     } catch (err) {
@@ -655,7 +770,7 @@
     const processWakeUtterance = async (wavBlob) => {
       busy = true;
       try {
-        setJarvisState('thinking', 'WAKE CHECK (SHERPA)');
+        setJarvisState('thinking');
         const wakeRes = await checkWakeClip(wavBlob);
         const clean = String(wakeRes.text || '').trim();
         const wakeMatch = clean.match(/^(?:hey\s+|ok\s+|hi\s+)?(?:jarvis|hermes)[,:\s]*(.*)$/i);
@@ -712,7 +827,7 @@
           ring = [];
           captureStartedAt = Date.now();
           lastSoundAt = Date.now();
-          setJarvisState('listening', 'WAKE LISTENING');
+          setJarvisState('listening');
         }
         return;
       }
@@ -779,122 +894,101 @@
     if (J.brainMode === 'local-hermes') {
       return { action: 'local_hermes', provider: '', model: '', profile };
     }
-    // J.brainMode === 'hermes' -> default Jarvis to gpt-6.2-sol via openai-codex (fast codex, never gpt-6-astra or gpt-5.6-luna)
-    const vpsProv = (typeof currentVpsProvider === 'string' && currentVpsProvider && currentVpsProvider !== 'openrouter')
-      ? currentVpsProvider
-      : 'openai-codex';
-    const selectedVpsModel = (typeof curModel === 'string' && typeof VPS_PROVIDERS !== 'undefined' && VPS_PROVIDERS[curModel] && VPS_PROVIDERS[curModel] !== 'openrouter')
-      ? curModel
-      : '';
-    const advancedVpsModel = (selectedVpsModel && !/^(?:gpt-5\.|openai\/gpt-5\.)/i.test(selectedVpsModel) && selectedVpsModel !== 'gpt-6-luna' && selectedVpsModel !== 'gpt-6-astra')
-      ? selectedVpsModel
-      : 'gpt-6.2-sol';
-    return { action: 'auto', provider: vpsProv, model: advancedVpsModel, profile };
+    return { action: 'auto', provider: 'openai-codex', model: 'gpt-6.2-sol', profile };
   }
 
-  window.runJarvisCommand = async function (explicitPrompt) {
-    const inp = el('jarvisPromptInput');
-    const prompt = String(explicitPrompt !== undefined ? explicitPrompt : (inp ? inp.value : '')).trim();
+  window.runJarvisCommand = async function (explicitPrompt, requestId = crypto.randomUUID()) {
+    const input = el('jarvisPromptInput');
+    const prompt = String(explicitPrompt ?? input?.value ?? '').trim();
     if (!prompt) return;
-    if (inp && explicitPrompt === undefined) inp.value = '';
+    J.turn?.abort();
+    window.stopJarvisAudio();
+    const turn = new AbortController();
+    J.turn = turn;
+    if (input && explicitPrompt === undefined) input.value = '';
     if (el('jarvisLastHeard')) el('jarvisLastHeard').textContent = prompt;
+    setJarvisState('thinking');
 
-    setJarvisState('thinking', 'THINKING…');
-    const { action, provider, model, profile } = getBrainTarget();
-    const t0 = Date.now();
     const box = el('jarvisReplyBox');
-    let metaEl = null;
-    let textEl = null;
-    if (box) {
-      box.innerHTML = `<div id="jarvisStreamMeta" class="flex items-center justify-between gap-2 text-[10px] font-mono text-cyan-400 mb-2 pb-1.5 border-b border-white/10">
-          <span>⚡ Connecting to ${esc(provider || action)} (${esc(model || 'auto')}) · 0.0s</span>
-          <button class="pillbtn !py-0.5 !text-[10px]" onclick="speakJarvisText(document.getElementById('jarvisReplyText')?.innerText || '')">🔊 REPLAY</button>
-        </div>
-        <div id="jarvisReplyText" class="text-slate-300"><span class="text-gold font-mono text-xs">Streaming tokens…</span></div>`;
-      metaEl = el('jarvisStreamMeta')?.firstElementChild || null;
-      textEl = el('jarvisReplyText');
+    if (box) box.innerHTML = '<div id="jarvisReplyText" class="md-body text-slate-300" aria-live="polite">Thinking…</div>';
+    const textEl = el('jarvisReplyText');
+    let streamed = '';
+    let spokenPrefix = '';
+    let done;
+    let streamError;
+    let frame;
+    let speech = Promise.resolve();
+
+    function queueSpeech(text) {
+      if (!text.trim()) return;
+      speech = speech.then(() => {
+        if (!turn.signal.aborted) return window.speakJarvisText(text, { requestId });
+      });
     }
-
-    let streamedText = '';
-    let hasFirstToken = false;
-    let donePayload = null;
-    let streamError = null;
-    let lastPaint = 0;
-    let rafId = null;
-
-    const statusTick = setInterval(() => {
-      if (!hasFirstToken && metaEl) {
-        const s = ((Date.now() - t0) / 1000).toFixed(1);
-        metaEl.textContent = `⚡ ${provider || action} (${model || 'auto'}) · ${s}s`;
+    function paint(reply, isFinal = false) {
+      if (textEl) {
+        textEl.innerHTML = typeof renderMarkdown === 'function' ? renderMarkdown(reply) : esc(reply);
+        if (isFinal && typeof window.hydrateMarkdownBlocks === 'function') window.hydrateMarkdownBlocks(textEl);
       }
-    }, 250);
-
-    const paintPartial = (force = false) => {
-      if (!textEl || !streamedText || donePayload) return;
-      const now = Date.now();
-      if (!force && now - lastPaint < 45) {
-        if (!rafId) rafId = requestAnimationFrame(() => { rafId = null; paintPartial(true); });
-        return;
-      }
-      lastPaint = now;
-      const bodyHtml = typeof renderMarkdown === 'function' ? renderMarkdown(streamedText) : esc(streamedText);
-      textEl.innerHTML = bodyHtml + ' <span class="inline-block w-1.5 h-3.5 bg-gold animate-pulse align-middle ml-0.5"></span>';
-    };
-
+    }
     try {
       const resp = await jFetch('/api/jarvis/command/stream', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, prompt, profile, model, provider, useBrain: true }),
+        headers: { 'Content-Type': 'application/json', 'x-request-id': requestId },
+        signal: turn.signal,
+        body: JSON.stringify({ ...getBrainTarget(), prompt, useBrain: true }),
       });
-      const ctype = String(resp.headers.get('content-type') || '');
-      if (resp.ok && ctype.includes('text/event-stream') && resp.body) {
+      if (!resp.ok) throw new Error('Command failed');
+      if (resp.headers.get('content-type')?.includes('text/event-stream') && resp.body) {
         await consumeSseResponse(resp, {
-          onStatus: (ev) => {
-            if (!hasFirstToken && metaEl && ev?.label) metaEl.textContent = `⚡ ${ev.label}`;
+          onToken: (event) => {
+            streamed += event?.text || '';
+            if (frame === undefined) frame = requestAnimationFrame(() => { frame = undefined; paint(streamed); });
+            if (!spokenPrefix && !streamed.includes('```')) {
+              const firstSentence = streamed.match(/^(.{16,220}?[.!?])(?=\s)/s);
+              if (firstSentence) {
+                spokenPrefix = firstSentence[1];
+                queueSpeech(spokenPrefix);
+              }
+            }
           },
-          onToken: (ev) => {
-            const tok = ev?.text || '';
-            if (!tok) return;
-            hasFirstToken = true;
-            streamedText += tok;
-            paintPartial(false);
-          },
-          onDone: (ev) => { donePayload = ev; },
-          onError: (ev) => { streamError = new Error(ev?.error || 'Command failed'); },
+          onDone: event => { done = event; },
+          onError: () => { streamError = new Error('Command failed'); },
         });
-        if (streamError) throw streamError;
       } else {
-        const j = await resp.json();
-        if (!resp.ok || !j.ok) throw new Error(j.error || 'Command failed');
-        donePayload = j;
+        done = await resp.json();
       }
-
-      clearInterval(statusTick);
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      const d = donePayload || { via: provider || action, model, output: streamedText };
-      const replyMd = d.markdown || d.output || streamedText || d.spokenReply || '(done)';
-      const sec = ((d.elapsedMs || (Date.now() - t0)) / 1000).toFixed(1);
-      if (metaEl) {
-        metaEl.textContent = `⚡ ${d.via || action}${d.model ? ' · ' + d.model : ''}${d.fallback ? ' (fallback)' : ''} · ${sec}s${d.briefingPath ? ' · saved briefing' : ''}`;
+      if (streamError || !done?.ok) throw new Error('Command did not complete');
+      if (turn.signal.aborted) return;
+      if (frame !== undefined) { cancelAnimationFrame(frame); frame = undefined; }
+      const reply = done.markdown || done.output || streamed || done.spokenReply || '';
+      paint(reply, true);
+      if (box && reply) {
+        const replay = document.createElement('button');
+        replay.type = 'button';
+        replay.className = 'pillbtn !py-0.5 !text-[10px] mt-2';
+        replay.textContent = 'Replay';
+        replay.onclick = () => window.speakJarvisText(reply);
+        box.appendChild(replay);
       }
-      if (textEl) {
-        textEl.innerHTML = typeof renderMarkdown === 'function' ? renderMarkdown(replyMd) : esc(replyMd);
+      if (done.action === 'call_prep' && el('jarvisCallPrepOutput')) {
+        const output = el('jarvisCallPrepOutput');
+        output.classList.remove('hidden');
+        output.innerHTML = '<div class="text-[10px] font-mono text-emerald-300 mb-1">Briefing saved</div><div class="md-body">' + (typeof renderMarkdown === 'function' ? renderMarkdown(reply) : esc(reply)) + '</div>';
+        if (typeof window.hydrateMarkdownBlocks === 'function') window.hydrateMarkdownBlocks(output);
       }
-
-      if (d.action === 'call_prep' && d.suggestedView && typeof show === 'function') {
-        if (el('jarvisCallPrepOutput')) {
-          el('jarvisCallPrepOutput').classList.remove('hidden');
-          el('jarvisCallPrepOutput').innerHTML = `<div class="text-[10px] font-mono text-emerald-300 mb-1">✓ Briefing saved: ${esc(d.briefingPath || '')}</div>` + (typeof renderMarkdown === 'function' ? renderMarkdown(replyMd) : esc(replyMd));
-        }
+      queueSpeech(spokenPrefix && reply.startsWith(spokenPrefix) ? reply.slice(spokenPrefix.length) : (done.spokenReply || reply));
+      await speech;
+    } catch {
+      if (turn.signal.aborted) paint(streamed || 'Stopped.', true);
+      else if (!streamed) paint('Could not finish this reply. Try again.', true);
+      else paint(streamed + '\n\nReply interrupted. Try again.', true);
+    } finally {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      if (J.turn === turn) {
+        J.turn = null;
+        setJarvisState(J.wakeActive ? 'wake' : 'idle');
       }
-
-      await window.speakJarvisText(d.spokenReply || replyMd);
-    } catch (err) {
-      clearInterval(statusTick);
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      if (box) box.innerHTML = `<span class="text-red-300 font-mono text-xs">${esc(err.message)}</span>`;
-      setJarvisState(J.wakeActive ? 'wake' : 'idle');
     }
   };
 
@@ -909,7 +1003,7 @@
       if (!r.ok || !d.ok) throw new Error(d.error || 'Action failed');
       if (typeof toast === 'function') toast('✓ ' + (d.spokenReply || 'Executed locally'));
     } catch (err) {
-      if (typeof toast === 'function') toast('Local action error: ' + err.message);
+      if (typeof toast === 'function') toast('Could not complete this action. Try again.');
     }
   };
 
@@ -921,7 +1015,7 @@
     const orig = btn ? btn.innerHTML : '';
     if (btn) { btn.disabled = true; btn.innerHTML = '⏳ PREPARING…'; }
     try {
-      setJarvisState('thinking', 'PREPARING CALL…');
+      setJarvisState('thinking');
       const target = getBrainTarget();
       const r = await jFetch('/api/jarvis/command', {
         method: 'POST',
@@ -1069,7 +1163,7 @@
       if (el('skillGenSlug')) el('skillGenSlug').value = d.slug || '';
       if (el('skillGenMarkdown')) el('skillGenMarkdown').value = d.skillMarkdown || '';
       if (el('skillGenSample')) el('skillGenSample').value = d.sampleInput || '';
-      if (el('skillGenTestOut')) el('skillGenTestOut').textContent = 'Ready to test in sandbox.';
+      if (el('skillGenTestOut')) el('skillGenTestOut').textContent = 'Ready to preview.';
       if (typeof toast === 'function') toast(`✦ Generated draft skill /${d.slug}`);
     } catch (err) {
       if (typeof toast === 'function') toast('Skill generation failed: ' + err.message);
@@ -1102,7 +1196,7 @@
       if (!r.ok || !d.ok) throw new Error(d.error || 'Test failed');
       if (el('skillGenTestOut')) el('skillGenTestOut').textContent = d.output || '(no output)';
     } catch (err) {
-      if (el('skillGenTestOut')) el('skillGenTestOut').textContent = 'Sandbox test error: ' + err.message;
+      if (el('skillGenTestOut')) el('skillGenTestOut').textContent = 'Could not preview output. Try again.';
     } finally {
       if (btn) { btn.disabled = false; btn.innerHTML = orig; }
     }
@@ -1135,8 +1229,12 @@
 
   window.setJarvisCityFilter = function (f) {
     J.cityFilter = f || 'all';
-    document.querySelectorAll('.jcity-filter').forEach(b => b.classList.toggle('on', b.dataset.filter === J.cityFilter));
-    drawJarvisCity();
+    document.querySelectorAll('.jcity-filter').forEach(b => {
+      b.classList.toggle('on', b.dataset.filter === J.cityFilter);
+      b.setAttribute('aria-pressed', String(b.dataset.filter === J.cityFilter));
+    });
+    J.cityHover = null;
+    syncCitySelection();
   };
 
   function drawIsoBox(ctx, x, y, w, d, h, topCol, leftCol, rightCol, highlight) {
@@ -1195,7 +1293,7 @@
     if (!towers.length) {
       ctx.fillStyle = '#64748b';
       ctx.font = '12px JetBrains Mono, monospace';
-      ctx.fillText('No Second Brain nodes match this filter. Sync Second Brain first.', 24, H / 2);
+      ctx.fillText(cityEmptyState().message, 16, H / 2, W - 32);
       return;
     }
 
@@ -1269,6 +1367,7 @@
 
   function selectCityTower(t) {
     J.citySelected = t;
+    el('jarvisCityCanvas').setAttribute('aria-label', 'Jarvis City radar');
     drawJarvisCity();
     const box = el('jarvisCityInspector');
     if (!box) return;
@@ -1290,32 +1389,71 @@
     `;
   }
 
+  function cityEmptyState() {
+    if (J.cityTowers.length) return { message: 'No towers match this filter.', action: 'Show all', handler: "setJarvisCityFilter('all')" };
+    if (J.cityLoadFailed) return { message: 'Could not load the radar.', action: 'Retry', handler: 'loadJarvisCity()' };
+    if (!J.cityIndexState) return { message: 'Loading radar…' };
+    if (J.cityIndexState === 'missing' || J.cityIndexState === 'stale') {
+      return {
+        message: J.cityIndexState === 'missing' ? 'Second Brain index is missing.' : 'Second Brain index needs a refresh.',
+        action: 'Open Second Brain to sync', handler: "show('brain')",
+      };
+    }
+    return { message: 'No knowledge towers in the index.', action: 'Open Second Brain', handler: "show('brain')" };
+  }
+
+  function syncCitySelection() {
+    const visible = filteredTowers();
+    const selected = visible.find(tower => tower.id === J.citySelected?.id) ||
+      visible.find(tower => tower.status === 'quiet') || visible[0];
+    if (selected) return selectCityTower(selected);
+    J.citySelected = null;
+    drawJarvisCity();
+    const { message, action, handler } = cityEmptyState();
+    const inspector = el('jarvisCityInspector');
+    if (action) inspector.innerHTML = dashboardEmpty(message, action, handler);
+    else inspector.textContent = message;
+    el('jarvisCityCanvas').setAttribute('aria-label', message);
+  }
+
+  let cityLoading = false;
+  let cityLoaded = false;
   window.loadJarvisCity = async function () {
+    if (cityLoading) return;
+    cityLoading = true;
+    J.cityLoadFailed = false;
+    if (!cityLoaded) syncCitySelection();
     bindCityEvents();
+    if (!cityLoaded) showDashboardSkeleton('jarvisDraftsList', 'Loading follow-up drafts', 'cards', 2);
     try {
       const r = await jFetch('/api/jarvis/city');
       const d = await r.json();
-      if (!d.ok) return;
+      if (!r.ok || !d.ok) throw new Error('Jarvis City unavailable');
       J.cityTowers = d.towers || [];
+      J.cityIndexState = d.indexState || 'current';
       if (el('jCityTotal')) el('jCityTotal').textContent = d.summary?.total ?? 0;
       if (el('jCityActive')) el('jCityActive').textContent = d.summary?.activeCount ?? 0;
       if (el('jCityCooling')) el('jCityCooling').textContent = d.summary?.coolingCount ?? 0;
       if (el('jCityQuiet')) el('jCityQuiet').textContent = d.summary?.quietCount ?? 0;
-      if (!J.citySelected && J.cityTowers.length) {
-        const firstQuiet = J.cityTowers.find(t => t.status === 'quiet') || J.cityTowers[0];
-        selectCityTower(firstQuiet);
-      } else {
-        drawJarvisCity();
-      }
+      syncCitySelection();
       renderCityDrafts(d.drafts || []);
-    } catch {}
+      cityLoaded = true;
+    } catch {
+      J.cityLoadFailed = true;
+      if (!cityLoaded) {
+        syncCitySelection();
+        el('jarvisDraftsList').innerHTML = dashboardEmpty('Could not load Jarvis City.', 'Retry', 'loadJarvisCity()');
+      }
+    } finally {
+      cityLoading = false;
+    }
   };
 
   function renderCityDrafts(drafts) {
     const box = el('jarvisDraftsList');
     if (!box) return;
     if (!drafts.length) {
-      box.innerHTML = '<div class="text-xs font-mono text-slate-500">No follow-up drafts yet. Click any quiet (crimson) tower and hit Draft Follow-Up.</div>';
+      box.innerHTML = dashboardEmpty('No follow-up drafts yet.', 'View quiet towers', "setJarvisCityFilter('quiet')");
       return;
     }
     box.innerHTML = drafts.map(dr => `
@@ -1436,11 +1574,15 @@
   };
 
   // ---- Status / Telemetry Loader ----
+  let telemetryLoaded = false;
   window.loadJarvisView = async function () {
+    loadJarvisCity();
+    const metrics = ['jTelCpu', 'jTelRam', 'jTelAudio'];
+    if (!telemetryLoaded) metrics.forEach(id => showDashboardSkeleton(id, 'Loading Jarvis telemetry', 'metric'));
     try {
       const r = await jFetch('/api/jarvis/status');
       const d = await r.json();
-      if (!d.ok) return;
+      if (!r.ok || !d.ok) throw new Error('Jarvis telemetry unavailable');
       const sys = d.system || {};
       const vc = d.voice || {};
       const mods = vc.modules || {};
@@ -1464,24 +1606,50 @@
       if (el('jarvisBrainMode')) el('jarvisBrainMode').value = J.brainMode;
       if (!J.voicesByProvider[J.ttsProvider]) loadJarvisVoices(J.ttsProvider);
       if (!J.voicesByProvider[el('studioProviderSelect')?.value || 'sapi']) loadStudioVoices();
-      loadJarvisCity();
-    } catch {}
+      telemetryLoaded = true;
+    } catch {
+      if (!telemetryLoaded) metrics.forEach(id => { el(id).textContent = 'Unavailable'; });
+    }
   };
 
   // ---- Operator Chat Integration Hook ----
-  window.onJarvisAssistantReply = function (replyText, cardEl) {
+  window.onJarvisAssistantReply = function (replyText, cardEl, opts = {}) {
     if (cardEl && !cardEl.querySelector('.jarvis-bubble-speak')) {
       const btnWrap = document.createElement('div');
-      btnWrap.className = 'mt-2 pt-2 border-t border-white/5 flex justify-end';
+      btnWrap.className = 'mt-2 pt-2 border-t border-white/5 flex items-center justify-end gap-1.5';
+
+      if (typeof window.setOperatorChatQuote === 'function') {
+        const qBtn = document.createElement('button');
+        qBtn.type = 'button';
+        qBtn.className = 'jarvis-bubble-quote pillbtn !py-0.5 !text-[10px]';
+        qBtn.textContent = '❝ Quote';
+        qBtn.onclick = () => {
+          const sel = window.getSelection ? String(window.getSelection()).trim() : '';
+          const excerpt = (sel && cardEl.contains(window.getSelection()?.anchorNode)) ? sel : String(replyText || '').trim().slice(0, 220);
+          window.setOperatorChatQuote(excerpt);
+        };
+        btnWrap.appendChild(qBtn);
+      }
+
+      if (typeof window.copyDashboardText === 'function') {
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button';
+        cBtn.className = 'jarvis-bubble-copy pillbtn !py-0.5 !text-[10px]';
+        cBtn.textContent = 'Copy';
+        cBtn.onclick = () => window.copyDashboardText(String(replyText || ''), cBtn);
+        btnWrap.appendChild(cBtn);
+      }
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'jarvis-bubble-speak pillbtn !py-0.5 !text-[10px]';
       btn.textContent = '🔊 Speak';
+      btn.setAttribute('aria-label', 'Speak reply');
       btn.onclick = () => window.speakJarvisText(replyText);
       btnWrap.appendChild(btn);
       cardEl.appendChild(btnWrap);
     }
-    if (J.autoSpeakChat && replyText) {
+    if (opts.autoSpeak !== false && J.autoSpeakChat && replyText) {
       window.speakJarvisText(replyText);
     }
   };
@@ -1492,6 +1660,7 @@
     const b = el('chatAutoSpeakBtn');
     if (b) {
       b.classList.toggle('on', J.autoSpeakChat);
+      b.setAttribute('aria-pressed', String(J.autoSpeakChat));
       b.textContent = J.autoSpeakChat ? '🔊 AUTO-SPEAK: ON' : '🔇 AUTO-SPEAK: OFF';
     }
     if (el('chatTtsProvider')) el('chatTtsProvider').value = J.ttsProvider;

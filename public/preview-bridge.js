@@ -68,6 +68,13 @@
     if(type==='SYNC_COPY' && typeof payload.key==='string' && typeof payload.value==='string') {copy.set(payload.key,payload.value);syncCopy(payload.key,payload.value);}
     if(type==='SYNC_GRAPHIC' && typeof payload.url==='string' && /^(\/[^/]|https:\/\/)/.test(payload.url)) {graphics.set(payload.assetId,payload.url);syncGraphic(payload.assetId,payload.url);}
     if(type==='TOGGLE_EDIT_MODE') {editable=!!payload.enabled;document.documentElement.classList.toggle('os-edit',editable);}
+    if(type==='CHECK_STORE_PREVIEW_REVISION') {
+      const applied = (payload.copyKeys || []).every(key => copy.has(key) &&
+        [...document.querySelectorAll('[data-key]')].some(el => el.dataset.key === key && el.textContent === copy.get(key))) &&
+        (payload.graphicIds || []).every(id => graphics.has(id) &&
+          [...document.querySelectorAll('[data-asset-id]')].some(el => el.dataset.assetId === id && el.dataset.osUrl === graphics.get(id)));
+      tellParent('STORE_PREVIEW_REVISION', { nonce: payload.nonce, applied });
+    }
   });
   function start() {
     document.head.append(style);

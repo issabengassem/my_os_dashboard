@@ -16,7 +16,9 @@ async def main():
 
         async def route_api(route):
             request_path = route.request.url.split('/api/', 1)[-1]
-            if request_path.startswith(('second-brain/', 'graph', 'node')):
+            if request_path == 'second-brain/rebuild':
+                await route.fulfill(json={'ok': True, 'notesCount': 0, 'connectionsCount': 0})
+            elif request_path.startswith(('second-brain/', 'graph', 'node')):
                 await route.continue_()
             else:
                 await route.fulfill(json={'ok': True})
@@ -24,16 +26,17 @@ async def main():
         await page.route('**/api/**', route_api)
         await page.goto(BASE, wait_until='domcontentloaded')
         await page.locator('#sidebar [data-view="brain"]').click()
-        await expect(page.locator('#brainSyncStatus')).to_contain_text('Source files are synchronized.')
+        await expect(page.locator('#brainSyncStatus')).to_have_text('Up to date')
         await page.locator('#rebuildBrainBtn').click()
         await expect(page.locator('#rebuildBrainBtn')).to_be_enabled(timeout=30000)
-        await expect(page.locator('#brainSyncStatus')).to_contain_text('Source files are synchronized.')
+        await expect(page.locator('#brainSyncStatus')).to_have_text('Up to date')
         await page.locator('#brainSearchInput').fill('logo_fixed')
         await page.locator('#brainSearchInput').press('Enter')
         await expect(page.locator('#brainSearchResults')).to_contain_text('AI Build Lab')
         response = await page.request.get(BASE + '/api/second-brain/search?q=logo_fixed')
         results = (await response.json())['results']
         assert any(note['source'] == 'executive-assistant' and note['kind'] == 'history' for note in results)
+        await page.locator('#brainIframe').scroll_into_view_if_needed()
         frame = page.frame_locator('#brainIframe')
         await expect(frame.locator('canvas').first).to_be_visible(timeout=30000)
         graph_response = await page.request.get(BASE + '/api/graph')

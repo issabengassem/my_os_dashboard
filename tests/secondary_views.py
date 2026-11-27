@@ -18,10 +18,15 @@ async def main():
         writes.append(path)
         if path=='memory/update': data={'ok':True,'file':'MEMORY.md','size':22,'backup':{'path':'test-backup'}};status=200
         else: data={'ok':False,'error':'Test service unavailable'};status=503
-      elif path=='memory': data={'ok':True,'provider':'fixture','memory':'Saved memory','user':'Saved user','files':[],'sections':[]};status=200
+      elif path=='memory':
+        data={'ok':True,'provider':'fixture','documents':{
+          'MEMORY.md': {'state':'ready','content':'Saved memory','revision':'a'*64,'readAt':1795551765000},
+          'USER.md': {'state':'ready','content':'Saved user','revision':'b'*64,'readAt':1795551765000}
+        },'sections':[]};status=200
       elif path=='cron': data={'ok':True,'scheduler':{'running':True,'summary':['fixture']},'jobs':[{'id':'fixture-job','name':'Fixture job','state':'active','schedule':'every 5m'}],'runs':[]};status=200
       elif path=='n8n/workflows': data={'ok':True,'workflows':[{'id':'fixture-flow','name':'Fixture workflow','active':True,'hasWebhook':True,'webhookPath':'fixture','updatedAt':'2026-09-29T00:00:00Z'},{'id':'internal-flow','name':'Internal workflow','active':False,'hasWebhook':False,'triggers':['schedule']} ]};status=200
       elif path=='n8n/executions': data={'ok':True,'executions':[{'id':'1','workflowId':'fixture-flow','status':'success','startedAt':'2026-09-29T00:00:00Z'},{'id':'2','workflowId':'fixture-flow','status':'failed','startedAt':'2026-09-28T00:00:00Z'}]};status=200
+      elif path=='n8n/executions/1/payload': data={'ok':True,'id':'1','state':'available','payload':{'itemCount':1,'output':[{'json':{'token':'[redacted]'}}]}};status=200
       else: data={'ok':False,'error':'Test service unavailable'};status=503
       await route.fulfill(status=status,json=data)
     await page.route('**/api/memory**',routes)
@@ -52,13 +57,18 @@ async def main():
     await expect(page.locator('#wfGrid')).to_contain_text('Fixture workflow')
     await expect(page.locator('#wfErrorRate')).to_have_text('50%')
     await page.locator('#wfGrid button[onclick^="openPayloadFor"]').first.click()
-    await expect(page.locator('#payloadPre')).to_contain_text('exec 1')
+    await expect(page.locator('#payloadTitle')).to_contain_text('Last execution')
+    await expect(page.locator('#payloadPre')).to_contain_text('Execution 1')
     await page.locator('button[onclick="closePayloadModal()"]:visible').first.click()
     await page.locator('#wfGrid button[onclick^="openTriggerModal"]').click()
     await expect(page.locator('#wfTriggerModal')).to_be_visible()
     await page.locator('#trigModalSubmitBtn').click()
     await expect(page.locator('#toast')).to_contain_text('Test service unavailable')
     assert 'n8n/trigger/fixture-flow' in writes
+    await page.locator('#wfGrid .card').filter(has_text='Fixture workflow').get_by_role('button', name='Redacted payload').click()
+    await expect(page.locator('#payloadPre')).to_contain_text('[redacted]')
+    await expect(page.locator('#payloadPre')).not_to_contain_text('Hello from Agentic OS Dashboard')
+    await page.locator('button[onclick="closePayloadModal()"]:visible').first.click()
     await page.locator('#wfGrid button[onclick^="toggleWf"]').first.click()
     await page.locator('#confirmYes').click()
     await expect(page.locator('#toast')).to_contain_text('Test service unavailable')

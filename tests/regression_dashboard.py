@@ -19,13 +19,14 @@ async def main():
       if req.method=='POST':posts.append({'path':url.split('/api/')[1],'body':req.post_data_json})
       if '/design/generate' in url: data={'ok':True,'taskId':'regression-task','status':'queued'}
       elif '/design/status/' in url: data={'ok':True,'status':'completed','localAsset':{'type':'image','localPath':'/tuiglo-assets/hero/hero_poster.png'}}
-      elif '/chat/openrouter' in url: data={'ok':True,'content':'**Verified**\n```js\nconst value = 1;\n```\n<script>throw 1</script>','model':'test'}
+      elif '/design/upload-reference' in url: data={'ok':True,'url':'/media/references/regression-fixture.png'}
+      elif '/chat/stream' in url: data={'ok':True,'content':'**Verified**\n```js\nconst value = 1;\n```\n<script>throw 1</script>','model':'test'}
       elif '/api/hermes' in url: data={'ok':True,'output':'Hermes **reply**','via':'vps'}
       elif '/settings/keys' in url: data={'ok':True}
       elif '/cron/trigger' in url: data={'ok':False,'error':'Test scheduler unavailable'}
       else: data={'ok':False,'error':'Test workflow unavailable'}
       await route.fulfill(json=data)
-    for glob in ['**/api/design/generate','**/api/design/status/**','**/api/chat/openrouter','**/api/hermes','**/api/settings/keys','**/api/cron/trigger','**/api/n8n/trigger/**','**/api/n8n/toggle/**']:
+    for glob in ['**/api/design/generate','**/api/design/status/**','**/api/design/upload-reference','**/api/chat/stream','**/api/hermes','**/api/settings/keys','**/api/cron/trigger','**/api/n8n/trigger/**','**/api/n8n/toggle/**']:
       await page.route(glob,stub)
     await page.goto(BASE,wait_until='domcontentloaded')
     await page.wait_for_function("typeof designGenerating !== 'undefined'")
@@ -147,7 +148,7 @@ async def main():
     results+=['preview sender validation']
     await page.locator('#sidebar [data-view="terminal"]').click()
     await expect(page.locator('#termBoxLocal .xterm')).to_be_visible()
-    await page.wait_for_function("termSessions.local.ws?.readyState === 1",timeout=15000)
+    await expect(page.locator('#termState')).to_have_text('Shell ready', timeout=15000)
     await page.evaluate("termQuick('Write-Output DASHBOARD_AUDIT_OK\\r')")
     await page.wait_for_function("() => { const b=termSessions.local.obj?.buffer.active; return b && Array.from({length:b.length},(_,i)=>b.getLine(i)?.translateToString()||'').some(x=>x.includes('DASHBOARD_AUDIT_OK')); }",timeout=15000)
     results+=['local xterm and PTY WebSocket']

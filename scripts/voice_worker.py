@@ -53,14 +53,20 @@ def _probe_capabilities() -> dict:
     }
 
 
+from threading import Lock
+
+_WHISPER_LOAD_LOCK = Lock()
+
+
 def _get_whisper_model(model_size: str = "tiny"):
     model_size = (model_size or "tiny").strip()
-    if model_size not in _WHISPER_MODELS:
-        from faster_whisper import WhisperModel
+    with _WHISPER_LOAD_LOCK:
+        if model_size not in _WHISPER_MODELS:
+            from faster_whisper import WhisperModel
 
-        threads = max(2, min(4, os.cpu_count() or 4))
-        _WHISPER_MODELS[model_size] = WhisperModel(model_size, device="cpu", compute_type="int8", cpu_threads=threads)
-    return _WHISPER_MODELS[model_size]
+            threads = max(2, min(4, os.cpu_count() or 4))
+            _WHISPER_MODELS[model_size] = WhisperModel(model_size, device="cpu", compute_type="int8", cpu_threads=threads)
+        return _WHISPER_MODELS[model_size]
 
 
 def _transcribe_file(audio_path: str, model_size: str = "tiny", language: str | None = None) -> dict:
@@ -288,7 +294,11 @@ def _wake_check_file(audio_path: str) -> dict:
 
 def _prewarm_worker() -> None:
     try:
-        _get_whisper_model("tiny")
+        import numpy as np
+
+        model = _get_whisper_model("tiny")
+        segments, _ = model.transcribe(np.zeros(16000, dtype=np.float32), language="en", beam_size=1, without_timestamps=True)
+        list(segments)
     except Exception:
         pass
     try:

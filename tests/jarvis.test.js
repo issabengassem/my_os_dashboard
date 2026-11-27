@@ -28,6 +28,8 @@ function createFixture(t) {
 
   let refreshed = 0;
   const voiceCalls = [];
+  const brainCalls = [];
+  const stages = [];
   const voiceService = {
     getCapabilities: async () => ({ ok: true, modules: { faster_whisper: true, sherpa_onnx: true, edge_tts: true }, whisperBaseCached: true, sherpaModelCached: true, elevenlabsConfigured: true, heygenConfigured: true }),
     listVoices: async (provider) => [{ id: `${provider}-v1`, name: `${provider} Voice 1` }],
@@ -51,7 +53,8 @@ function createFixture(t) {
     voiceService,
     searchSecondBrain: (q) => [{ id: 'n1', source: 'business-wiki', title: 'Tuiglo Store', summary: 'Storefront plan for ' + q }],
     getSecondBrainGraph: () => JSON.parse(fs.readFileSync(path.join(brainStaticDir, 'data', 'graph.json'), 'utf8')),
-    askBrain: async ({ message }) => {
+    askBrain: async ({ message, provider }) => {
+      brainCalls.push(provider);
       if (message.includes('Return ONLY valid JSON')) {
         return {
           via: 'hermes-vps',
@@ -69,6 +72,7 @@ function createFixture(t) {
     refreshSkillsCache: () => { refreshed++; },
     getN8nSnapshot: () => [{ id: '1', name: 'Order Alerts', active: true }],
     log: () => {},
+    logStage: stage => stages.push(stage),
   });
 
   const server = app.listen(0, '127.0.0.1');
@@ -76,11 +80,11 @@ function createFixture(t) {
     server.close();
     fs.rmSync(root, { recursive: true, force: true });
   });
-  return { server, root, skillsLocalDir, voiceCalls, getRefreshed: () => refreshed };
+  return { server, root, skillsLocalDir, voiceCalls, brainCalls, stages, getRefreshed: () => refreshed };
 }
 
 test('Jarvis status, voice TTS/STT, focus drift, call prep, self-writing skills, and Jarvis City work end-to-end', async (t) => {
-  const { server, skillsLocalDir, voiceCalls, getRefreshed } = createFixture(t);
+  const { server, skillsLocalDir, voiceCalls, brainCalls, stages, getRefreshed } = createFixture(t);
   await new Promise(r => server.once('listening', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const jsonReq = async (method, p, body) => {
@@ -168,18 +172,21 @@ test('Jarvis status, voice TTS/STT, focus drift, call prep, self-writing skills,
   const del = await jsonReq('DELETE', `/api/jarvis/city/drafts/${draft.body.draft.id}`);
   assert.equal(del.body.remaining, 0);
 
-  // Jarvis SSE streaming endpoint returns status + token + done frames cleanly
+  // Provider diagnostics stay out of the SSE stream, with DeepSeek as the default.
   const streamResp = await fetch(base + '/api/jarvis/command/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'auto', prompt: 'Hello Jarvis', provider: 'deepseek', model: 'deepseek-v4-flash' }),
+    body: JSON.stringify({ action: 'auto', prompt: 'Hello Jarvis' }),
   });
   assert.equal(streamResp.status, 200);
   assert.match(streamResp.headers.get('content-type') || '', /text\/event-stream/i);
   const sseText = await streamResp.text();
-  assert.match(sseText, /event: status/);
+  assert.doesNotMatch(sseText, /event: status/);
   assert.match(sseText, /event: token/);
   assert.match(sseText, /event: done/);
+  assert.equal(brainCalls.at(-1), 'deepseek');
+  assert.ok(stages.includes('jarvis.connecting'));
+  assert.ok(stages.includes('jarvis.finished'));
 });
 
 test('Server replaces deprecated gpt-4o-mini fallback and configures DeepSeek official client', () => {
@@ -187,6 +194,8 @@ test('Server replaces deprecated gpt-4o-mini fallback and configures DeepSeek of
   assert.equal(/openai\/gpt-4o-mini/i.test(srvSrc), false, 'server.js must not fall back to deprecated gpt-4o-mini');
   assert.match(srvSrc, /gpt-6\.2-sol/, 'Jarvis Codex primary must include gpt-6.2-sol');
   assert.match(srvSrc, /gpt-6\.2-astra/, 'Codex map must include gpt-6.2-astra');
+  assert.match(srvSrc, /shouldInjectKnowledgeContext/, 'server.js must gate Second Brain context against casual greetings');
+  assert.match(srvSrc, /CONCISE_REPLY_RULE/, 'server.js personas must include concise reply discipline');
   const ds = require('../lib/deepseek_service');
   assert.equal(typeof ds.streamChatCompletion, 'function');
   assert.equal(typeof ds.chatCompletion, 'function');
@@ -207,5 +216,7 @@ test('Jarvis Voice service decouples completely from Kie.ai and rejects kie-elev
     const autoOut = await svc.synthesize({ text: 'Jarvis systems online', provider: 'auto' });
     assert.equal(autoOut.provider, 'sapi');
     assert.ok(autoOut.bytes > 1000);
+    const repeat = await svc.synthesize({ text: 'Second voice request', provider: 'sapi' });
+    assert.equal(repeat.buffer.subarray(0, 4).toString(), 'RIFF');
   }
 });

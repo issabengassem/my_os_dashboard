@@ -47,20 +47,7 @@
   ],
   "errors": [],
   "http_errors": [],
-  "failed_requests": [
-    {
-      "url": "http://127.0.0.1:3001/media/1790362058348_hf_muhbc.mp4",
-      "reason": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3001/media/1790362466998_hf_muhbl.mp4",
-      "reason": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3001/media/1790360768104_hf_muhak.mp4",
-      "reason": "net::ERR_ABORTED"
-    }
-  ],
+  "failed_requests": [],
   "controls": [
     {
       "tag": "BUTTON",
@@ -114,22 +101,8 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\u25eb HERMES VPS \u00b7 SSH \u25cf",
-      "onclick": "connPing()",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25eb OPENROUTER \u2713 \u25cf",
-      "onclick": "connPing()",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\u25eb GOOGLE AI STUDIO \u2713 \u25cf",
-      "onclick": "connPing()",
+      "text": "Check Hermes",
+      "onclick": "checkVps(true)",
       "href": null
     },
     {
@@ -842,28 +815,28 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "01\nCreate",
+      "text": "Create",
       "onclick": "switchDesignTab('create')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "02\nLibrary",
+      "text": "Library",
       "onclick": "switchDesignTab('library')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "03\nInsights",
+      "text": "Insights",
       "onclick": "switchDesignTab('insights')",
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "04\nStudio",
+      "text": "Studio",
       "onclick": "switchDesignTab('studio')",
       "href": null
     },
@@ -1877,7 +1850,7 @@
     },
     {
       "tag": "BUTTON",
-      "id": "",
+      "id": "skillMicBtn",
       "text": "\ud83c\udf99",
       "onclick": "jarvisToggleMic('skill-gen')",
       "href": null
@@ -1913,7 +1886,7 @@
     {
       "tag": "BUTTON",
       "id": "skillTestBtn",
-      "text": "\ud83e\uddea TEST IN SANDBOX",
+      "text": "Preview output",
       "onclick": "jarvisTestSkill()",
       "href": null
     },
@@ -2423,6 +2396,20 @@
     },
     {
       "tag": "BUTTON",
+      "id": "",
+      "text": "Refresh",
+      "onclick": "loadMemory(true)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Edit memory",
+      "onclick": "memFile('memory'); memEdit()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
       "id": "memTabMem",
       "text": "MEMORY.md",
       "onclick": "memFile('memory')",
@@ -2495,7 +2482,7 @@
       "tag": "BUTTON",
       "id": "",
       "text": "RELOAD GRAPH",
-      "onclick": "document.getElementById('brainIframe').contentWindow.location.reload()",
+      "onclick": "refreshSecondBrain()",
       "href": null
     },
     {
@@ -2516,6 +2503,76 @@
       "tag": "INPUT",
       "id": "autoRefresh",
       "text": "",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "activityNewer",
+      "text": "Newer",
+      "onclick": "changeActivityPage(-1)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "activityOlder",
+      "text": "Older",
+      "onclick": "changeActivityPage(1)",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "text": "Skip to message composer",
+      "onclick": "focusComposer(event)",
+      "href": "#chatInput"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "chatNewBtn",
+      "text": "+ New Chat",
+      "onclick": "newChat()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "What's the meaning of\n11/27/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "?",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "?",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "How are you\n11/27/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "?",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "?",
       "onclick": null,
       "href": null
     },
@@ -2585,15 +2642,8 @@
     {
       "tag": "BUTTON",
       "id": "brainToggleBtn",
-      "text": "\ud83e\ude90 BRAIN CTX: ON",
+      "text": "\ud83e\ude90 Use Second Brain: ON",
       "onclick": "toggleBrainCtx()",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "chatBrainSyncBtn",
-      "text": "\ud83d\udd04\nSYNC BRAIN",
-      "onclick": "rebuildSecondBrainAction(this)",
       "href": null
     },
     {
@@ -2620,21 +2670,28 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\u270e ASK",
-      "onclick": null,
+      "text": "Write a message",
+      "onclick": "focusComposer()",
       "href": null
     },
     {
       "tag": "BUTTON",
-      "id": "",
-      "text": "\uff0b",
-      "onclick": "newChat()",
+      "id": "chatJumpLatest",
+      "text": "\u2193 Latest",
+      "onclick": "jumpToLatestChat()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "chatQuoteClearBtn",
+      "text": "\u2715",
+      "onclick": "clearChatQuote()",
       "href": null
     },
     {
       "tag": "INPUT",
       "id": "chatInput",
-      "text": "Message Hermes (Default)\u2026 (type /sync to update brain)",
+      "text": "Message Hermes\u2026",
       "onclick": null,
       "href": null
     },
@@ -2643,6 +2700,13 @@
       "id": "chatMicBtn",
       "text": "\ud83c\udf99",
       "onclick": "jarvisToggleMic('chats')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "chatCancelBtn",
+      "text": "Stop",
+      "onclick": "abortOperatorChat()",
       "href": null
     },
     {
@@ -2657,6 +2721,41 @@
       "id": "",
       "text": "\u27f3 REFRESH",
       "onclick": "spinBtn(this,()=>loadCron(true))",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u25b6 RUN NOW",
+      "onclick": "triggerCron('2941b4f4c56f','AI Build Lab quality publisher',this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcc4 VIEW LOG",
+      "onclick": "openLogModal('2941b4f4c56f','AI Build Lab quality publisher')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u25b6 RUN NOW",
+      "onclick": "triggerCron('993e0529e70e','Forsa Zone broadcaster (8h)',this)",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\udcc4 VIEW LOG",
+      "onclick": "openLogModal('993e0529e70e','Forsa Zone broadcaster (8h)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Refresh runs",
+      "onclick": "loadCron(true)",
       "href": null
     },
     {
