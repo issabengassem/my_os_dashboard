@@ -88,7 +88,7 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\u27f3 REFRESH",
-      "onclick": "spinBtn(this,loadStats)",
+      "onclick": "spinBtn(this,()=>loadStats(true))",
       "href": null
     },
     {
@@ -240,8 +240,8 @@
     },
     {
       "tag": "BUTTON",
-      "id": "",
-      "text": "Unsaved preview",
+      "id": "wPreviewDraftBtn",
+      "text": "Preview draft",
       "onclick": "previewChanges(true)",
       "href": null
     },
@@ -261,6 +261,13 @@
     },
     {
       "tag": "BUTTON",
+      "id": "wPreviewRetry",
+      "text": "Retry preview",
+      "onclick": "retryWebsitePreview()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
       "id": "",
       "text": "\u2715",
       "onclick": "toggleWebsiteInspector()",
@@ -276,7 +283,7 @@
     {
       "tag": "BUTTON",
       "id": "subtabBtn-products",
-      "text": "\ud83d\udce6\nProducts\n10",
+      "text": "\ud83d\udce6\nProducts\n\u2014",
       "onclick": "switchCopySubTab('products')",
       "href": null
     },
@@ -298,6 +305,13 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83d\udd04 Refresh",
+      "onclick": "refreshTuigloProducts()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Try loading again",
       "onclick": "refreshTuigloProducts()",
       "href": null
     },
@@ -934,7 +948,7 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udce6\nStore Photo",
+      "text": "\ud83d\udce6\nStore Photo\n\u00b7 Tuiglo",
       "onclick": "attachTuigloProductRef()",
       "href": null
     },
@@ -1102,636 +1116,6 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"01a1950a-00ef-7371-893d-58e0281f38bb\",\"filename\":\"1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"localPath\":\"/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"url\":\"/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/01a1950a-00ef-7371-893d-58e0281f38bb/f3f25afc-27d2-4c6b-9755-de11081b7a0f.png\",\"prompt\":\"\u0622\u0622\u0622 \u0642\u0645 \u0628\u0625\u0646\u0634\u0627\u0621 \u0635\u0648\u0631\u0629 \u064a\u0638\u0647\u0631 \u0641\u064a\u0647\u0627 \u0627\u0644\u0639\u0644\u0645 \u0627\u0644\u0645\u063a\u0631\u0628\u064a \u0634\u0627\u0645\u062e\u064b\u0627 \u0641\u064a \u0627\u0644\u0635\u062d\u0631\u0627\u0621 \u0627\u0644\u0645\u063a\u0631\u0628\u064a\u0629\u060c \u0622\u0622\u0622 \u0648\u0643\u0623\u0646 \u0647\u0646\u0627\u0643 \u0645\u0639\u0631\u0643\u0629 \u0645\u0627 \u0628\u064a\u0646 \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0645\u063a\u0631\u0628\u064a \u0648\u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u062c\u0632\u0627\u0626\u0631\u064a\u060c \u064a\u0639\u0646\u064a \u0635\u0648\u0631\u0629 \u062e\u064a\u0627\u0644\u064a\u0629. \u0622\u0622\u0622\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-11-01T02:57:33.967Z\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('01a1950a-00ef-7371-893d-58e0281f38bb', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"kie_mulfhrrd\",\"filename\":\"1790610893257_kie_mulf.jpg\",\"localPath\":\"/media/1790610893257_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:54:53.427Z\",\"url\":\"/media/1790610893257_kie_mulf.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790610893257_kie_mulf.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790610893257_kie_mulf.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('kie_mulfhrrd', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"kie_mulfenoh\",\"filename\":\"1790610748001_kie_mulf.jpg\",\"localPath\":\"/media/1790610748001_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:52:28.221Z\",\"url\":\"/media/1790610748001_kie_mulf.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790610748001_kie_mulf.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790610748001_kie_mulf.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('kie_mulfenoh', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"kie_mulfcs2s\",\"filename\":\"1790610660389_kie_mulf.jpg\",\"localPath\":\"/media/1790610660389_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:51:00.639Z\",\"url\":\"/media/1790610660389_kie_mulf.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790610660389_kie_mulf.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790610660389_kie_mulf.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('kie_mulfcs2s', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"b5caef4d-d0b1-41ec-a99d-32a3c95500b8\",\"filename\":\"1790609138876_b5caef4d.jpg\",\"localPath\":\"/media/1790609138876_b5caef4d.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/39de57da-e27d-4ebd-829b-d32694f3d29a.png\",\"prompt\":\"Create a picture of an engineer creating or using just his laptop in front of the sea or the piscine \\nof his villa\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:25:39.808Z\",\"url\":\"/media/1790609138876_b5caef4d.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790609138876_b5caef4d.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790609138876_b5caef4d.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('b5caef4d-d0b1-41ec-a99d-32a3c95500b8', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"622936914a95c856fd4001d8db8ba895\",\"filename\":\"1790380376897_62293691.jpg\",\"localPath\":\"/media/1790380376897_62293691.jpg\",\"originalUrl\":\"https://tempfile.aiquickdraw.com/qwen-image/1790380373993-0izvwjt0fcc5.png\",\"prompt\":\"A futuristic obsidian glowing cube\",\"provider\":\"kie.ai\",\"model\":\"qwen/text-to-image\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:52:57.662Z\",\"url\":\"/media/1790380376897_62293691.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790380376897_62293691.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790380376897_62293691.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('622936914a95c856fd4001d8db8ba895', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"3afaf119-3bc4-4990-8cc1-bb869d738713\",\"filename\":\"1790379898095_3afaf119.jpg\",\"localPath\":\"/media/1790379898095_3afaf119.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/c9fc3426-bb02-4033-be48-62e9c05893eb.png\",\"prompt\":\"crystal paperweight\",\"provider\":\"higgsfield\",\"model\":\"marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:44:58.921Z\",\"url\":\"/media/1790379898095_3afaf119.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790379898095_3afaf119.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790379898095_3afaf119.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('3afaf119-3bc4-4990-8cc1-bb869d738713', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"c1ca93fb0c82656c14240ce99be66d33\",\"filename\":\"1790379876984_c1ca93fb.jpg\",\"localPath\":\"/media/1790379876984_c1ca93fb.jpg\",\"originalUrl\":\"https://tempfile.aiquickdraw.com/qwen-image/1790379869349-mrcrd88mv8p.png\",\"prompt\":\"minimalist obsidian coffee cup\",\"provider\":\"kie.ai\",\"model\":\"qwen/text-to-image\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:44:37.588Z\",\"url\":\"/media/1790379876984_c1ca93fb.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790379876984_c1ca93fb.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790379876984_c1ca93fb.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('c1ca93fb0c82656c14240ce99be66d33', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"3a2c7d68-1ad9-4727-abc4-cd7bde6d5d28\",\"filename\":\"1790378984448_3a2c7d68.jpg\",\"localPath\":\"/media/1790378984448_3a2c7d68.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/06a63a3d-b06c-4a35-b844-f1a6410b4d73.png\",\"prompt\":\"create for me a girl in the time when she",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790378984448_3a2c7d68.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790378984448_3a2c7d68.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('3a2c7d68-1ad9-4727-abc4-cd7bde6d5d28', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"a1f1cb9b-b334-4531-8ce3-215274df65a2\",\"filename\":\"1790378768426_a1f1cb9b.jpg\",\"localPath\":\"/media/1790378768426_a1f1cb9b.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/807d6b61-1f9f-461f-bd64-96d552febb0e.png\",\"prompt\":\"create for me a girl in the time when she",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790378768426_a1f1cb9b.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790378768426_a1f1cb9b.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('a1f1cb9b-b334-4531-8ce3-215274df65a2', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"09bacc13-b51d-489a-9dd1-119cead92984\",\"filename\":\"1790370060682_09bacc13.jpg\",\"localPath\":\"/media/1790370060682_09bacc13.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/03550f2a-5bc1-457c-b555-6ab8827c6f2a.png\",\"prompt\":\"Golden architectural geometric steps with warm ambient studio lighting, dark obsidian slate floor, Dieter Rams minimalist aesthetics, 8k\",\"provider\":\"higgsfield\",\"model\":\"soul-v2\",\"type\":\"image\",\"createdAt\":\"2026-09-25T21:01:02.375Z\",\"url\":\"/media/1790370060682_09bacc13.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790370060682_09bacc13.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790370060682_09bacc13.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('09bacc13-b51d-489a-9dd1-119cead92984', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"30339bdf-9ac1-432f-9065-196f5e8d45b6\",\"filename\":\"1790368244597_30339bdf.jpg\",\"localPath\":\"/media/1790368244597_30339bdf.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/2b7ba2bd-514a-4d80-b633-bb7940670b3f.png\",\"prompt\":\"A futuristic obsidian luxury smartwatch on a sleek volcanic slate, warm amber backlight, ultra-sharp studio product photography, 8k resolution\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-25T20:32:01.475Z\",\"url\":\"/media/1790368244597_30339bdf.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790368244597_30339bdf.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790368244597_30339bdf.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('30339bdf-9ac1-432f-9065-196f5e8d45b6', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"34263c91-d542-45e3-a443-06771f0b0c0e\",\"filename\":\"1790367171563_34263c91.jpg\",\"localPath\":\"/media/1790367171563_34263c91.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/78f43383-b827-4181-b01d-78ad1368fe1d.png\",\"prompt\":\"Studio product photography of an obsidian luxury smartwatch with gold accents\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-25T20:12:54.076Z\",\"url\":\"/media/1790367171563_34263c91.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790367171563_34263c91.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790367171563_34263c91.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('34263c91-d542-45e3-a443-06771f0b0c0e', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"hf_muhbl4ty\",\"filename\":\"1790362466998_hf_muhbl.mp4\",\"localPath\":\"/media/1790362466998_hf_muhbl.mp4\",\"originalUrl\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"prompt\":\"Cinematic hyperlapse of skyline with neon light reflections\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:54:27.787Z\",\"url\":\"/media/1790362466998_hf_muhbl.mp4\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790362466998_hf_muhbl.mp4"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790362466998_hf_muhbl.mp4')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('hf_muhbl4ty', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"hf_muhbgstq\",\"filename\":\"1790362264816_hf_muhbg.mp4\",\"localPath\":\"/media/1790362264816_hf_muhbg.mp4\",\"originalUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\",\"prompt\":\"Cinematic hyperlapse of skyline with neon light reflections\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:51:05.441Z\",\"url\":\"/media/1790362264816_hf_muhbg.mp4\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790362264816_hf_muhbg.mp4"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790362264816_hf_muhbg.mp4')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('hf_muhbgstq', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"hf_muhbcdij\",\"filename\":\"1790362058348_hf_muhbc.mp4\",\"localPath\":\"/media/1790362058348_hf_muhbc.mp4\",\"originalUrl\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"prompt\":\"Cinematic drone shot over luxury city skyline\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:47:40.467Z\",\"url\":\"/media/1790362058348_hf_muhbc.mp4\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790362058348_hf_muhbc.mp4"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790362058348_hf_muhbc.mp4')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('hf_muhbcdij', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"hf_muhb8j0m\",\"filename\":\"1790361878856_hf_muhb8.mp4\",\"localPath\":\"/media/1790361878856_hf_muhb8.mp4\",\"originalUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\",\"prompt\":\"Cinematic drone shot over luxury city skyline\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:44:39.187Z\",\"url\":\"/media/1790361878856_hf_muhb8.mp4\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790361878856_hf_muhb8.mp4"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790361878856_hf_muhb8.mp4')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('hf_muhb8j0m', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"hf_muhb5uw0\",\"filename\":\"1790361754273_hf_muhb5.mp4\",\"localPath\":\"/media/1790361754273_hf_muhb5.mp4\",\"originalUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\",\"prompt\":\"Cinematic drone shot over luxury city skyline\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:42:34.480Z\",\"url\":\"/media/1790361754273_hf_muhb5.mp4\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790361754273_hf_muhb5.mp4"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790361754273_hf_muhb5.mp4')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('hf_muhb5uw0', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"hf_muhakpyg\",\"filename\":\"1790360768104_hf_muhak.mp4\",\"localPath\":\"/media/1790360768104_hf_muhak.mp4\",\"originalUrl\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"prompt\":\"Cinematic drone shot over futuristic glass skyscraper at sunset\",\"provider\":\"Higgsfield Citens\",\"model\":\"higgsfield-ai/citens/v2.5\",\"type\":\"video\",\"createdAt\":\"2026-09-25T18:26:08.570Z\",\"url\":\"/media/1790360768104_hf_muhak.mp4\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790360768104_hf_muhak.mp4"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790360768104_hf_muhak.mp4')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('hf_muhakpyg', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"hf_muh8nisd\",\"filename\":\"1790357539550_hf_muh8n.jpg\",\"localPath\":\"/media/1790357539550_hf_muh8n.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"A minimal black futuristic glass sphere with glowing amber filaments in a dark architectural studio\",\"provider\":\"higgsfield (studio render)\",\"model\":\"soul-v2\",\"type\":\"image\",\"createdAt\":\"2026-09-25T17:32:19.681Z\",\"url\":\"/media/1790357539550_hf_muh8n.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "A",
-      "id": "",
-      "text": "\u2b07",
-      "onclick": null,
-      "href": "/media/1790357539550_hf_muh8n.jpg"
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83c\udf10",
-      "onclick": "useLibraryMediaInSite('/media/1790357539550_hf_muh8n.jpg')",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "\ud83d\uddd1",
-      "onclick": "deleteMediaFromLibrary('hf_muh8nisd', event)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"01a1950a-00ef-7371-893d-58e0281f38bb\",\"filename\":\"1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"localPath\":\"/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"url\":\"/media/1793501852375_01a1950a-00ef-7371-893d-58e0281f38bb.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/01a1950a-00ef-7371-893d-58e0281f38bb/f3f25afc-27d2-4c6b-9755-de11081b7a0f.png\",\"prompt\":\"\u0622\u0622\u0622 \u0642\u0645 \u0628\u0625\u0646\u0634\u0627\u0621 \u0635\u0648\u0631\u0629 \u064a\u0638\u0647\u0631 \u0641\u064a\u0647\u0627 \u0627\u0644\u0639\u0644\u0645 \u0627\u0644\u0645\u063a\u0631\u0628\u064a \u0634\u0627\u0645\u062e\u064b\u0627 \u0641\u064a \u0627\u0644\u0635\u062d\u0631\u0627\u0621 \u0627\u0644\u0645\u063a\u0631\u0628\u064a\u0629\u060c \u0622\u0622\u0622 \u0648\u0643\u0623\u0646 \u0647\u0646\u0627\u0643 \u0645\u0639\u0631\u0643\u0629 \u0645\u0627 \u0628\u064a\u0646 \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0645\u063a\u0631\u0628\u064a \u0648\u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u062c\u0632\u0627\u0626\u0631\u064a\u060c \u064a\u0639\u0646\u064a \u0635\u0648\u0631\u0629 \u062e\u064a\u0627\u0644\u064a\u0629. \u0622\u0622\u0622\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-11-01T02:57:33.967Z\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"kie_mulfhrrd\",\"filename\":\"1790610893257_kie_mulf.jpg\",\"localPath\":\"/media/1790610893257_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:54:53.427Z\",\"url\":\"/media/1790610893257_kie_mulf.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"kie_mulfenoh\",\"filename\":\"1790610748001_kie_mulf.jpg\",\"localPath\":\"/media/1790610748001_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:52:28.221Z\",\"url\":\"/media/1790610748001_kie_mulf.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"kie_mulfcs2s\",\"filename\":\"1790610660389_kie_mulf.jpg\",\"localPath\":\"/media/1790610660389_kie_mulf.jpg\",\"originalUrl\":\"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1200&q=80\",\"prompt\":\"Cinematic product video of luxury backpack rotating in 4k studio lighting\",\"provider\":\"kie.ai\",\"model\":\"google/gemini-omni-1.1-flash\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:51:00.639Z\",\"url\":\"/media/1790610660389_kie_mulf.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"b5caef4d-d0b1-41ec-a99d-32a3c95500b8\",\"filename\":\"1790609138876_b5caef4d.jpg\",\"localPath\":\"/media/1790609138876_b5caef4d.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/39de57da-e27d-4ebd-829b-d32694f3d29a.png\",\"prompt\":\"Create a picture of an engineer creating or using just his laptop in front of the sea or the piscine \\nof his villa\",\"provider\":\"higgsfield\",\"model\":\"higgsfield-ai/marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-28T15:25:39.808Z\",\"url\":\"/media/1790609138876_b5caef4d.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"622936914a95c856fd4001d8db8ba895\",\"filename\":\"1790380376897_62293691.jpg\",\"localPath\":\"/media/1790380376897_62293691.jpg\",\"originalUrl\":\"https://tempfile.aiquickdraw.com/qwen-image/1790380373993-0izvwjt0fcc5.png\",\"prompt\":\"A futuristic obsidian glowing cube\",\"provider\":\"kie.ai\",\"model\":\"qwen/text-to-image\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:52:57.662Z\",\"url\":\"/media/1790380376897_62293691.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"3afaf119-3bc4-4990-8cc1-bb869d738713\",\"filename\":\"1790379898095_3afaf119.jpg\",\"localPath\":\"/media/1790379898095_3afaf119.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/c9fc3426-bb02-4033-be48-62e9c05893eb.png\",\"prompt\":\"crystal paperweight\",\"provider\":\"higgsfield\",\"model\":\"marketing-studio\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:44:58.921Z\",\"url\":\"/media/1790379898095_3afaf119.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"c1ca93fb0c82656c14240ce99be66d33\",\"filename\":\"1790379876984_c1ca93fb.jpg\",\"localPath\":\"/media/1790379876984_c1ca93fb.jpg\",\"originalUrl\":\"https://tempfile.aiquickdraw.com/qwen-image/1790379869349-mrcrd88mv8p.png\",\"prompt\":\"minimalist obsidian coffee cup\",\"provider\":\"kie.ai\",\"model\":\"qwen/text-to-image\",\"type\":\"image\",\"createdAt\":\"2026-09-25T23:44:37.588Z\",\"url\":\"/media/1790379876984_c1ca93fb.jpg\"})",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"3a2c7d68-1ad9-4727-abc4-cd7bde6d5d28\",\"filename\":\"1790378984448_3a2c7d68.jpg\",\"localPath\":\"/media/1790378984448_3a2c7d68.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/06a63a3d-b06c-4a35-b844-f1a6410b4d73.png\",\"prompt\":\"create for me a girl in the time when she",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Inspect \ud83c\udfa8",
-      "onclick": "openInStudio({\"id\":\"a1f1cb9b-b334-4531-8ce3-215274df65a2\",\"filename\":\"1790378768426_a1f1cb9b.jpg\",\"localPath\":\"/media/1790378768426_a1f1cb9b.jpg\",\"originalUrl\":\"https://d3u0tzju9qaucj.cloudfront.net/470006d8-1b6c-43ce-b66b-c3a2100db441/807d6b61-1f9f-461f-bd64-96d552febb0e.png\",\"prompt\":\"create for me a girl in the time when she",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
       "text": "-",
       "onclick": "studioZoom(-0.15)",
       "href": null
@@ -1816,7 +1200,7 @@
     {
       "tag": "SELECT",
       "id": "skillRunner",
-      "text": "\u26a1 Auto (Hermes VPS / Claude)\n\ud83e\udd16 Hermes VPS (Online)\n\ud83d\udcbb Claude CLI (Local)",
+      "text": "\u26a1 Auto (Hermes VPS / Claude)\n\ud83e\udd16 Hermes VPS\n\ud83d\udcbb Claude CLI (Local)",
       "onclick": null,
       "href": null
     },
@@ -1824,7 +1208,7 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\u27f3 REFRESH",
-      "onclick": "spinBtn(this,()=>loadSkills())",
+      "onclick": "spinBtn(this,()=>loadSkills(true))",
       "href": null
     },
     {
@@ -2396,20 +1780,6 @@
     },
     {
       "tag": "BUTTON",
-      "id": "",
-      "text": "Refresh",
-      "onclick": "loadMemory(true)",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
-      "id": "",
-      "text": "Edit memory",
-      "onclick": "memFile('memory'); memEdit()",
-      "href": null
-    },
-    {
-      "tag": "BUTTON",
       "id": "memTabMem",
       "text": "MEMORY.md",
       "onclick": "memFile('memory')",
@@ -2427,6 +1797,13 @@
       "id": "memEditBtn",
       "text": "\u270f\ufe0f EDIT",
       "onclick": "memEdit()",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "memRetry",
+      "text": "Retry",
+      "onclick": "loadMemory(true)",
       "href": null
     },
     {
@@ -2468,7 +1845,7 @@
       "tag": "BUTTON",
       "id": "",
       "text": "\ud83c\udfd9 JARVIS CITY RADAR",
-      "onclick": "show('jarvis')",
+      "onclick": "openJarvisCityRadar()",
       "href": null
     },
     {
@@ -2537,6 +1914,153 @@
     {
       "tag": "BUTTON",
       "id": "",
+      "text": "Conversation about hi\n11/29/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u270e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1\ufe0e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "I want ask you about the\n11/29/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u270e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1\ufe0e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "What's 2 plus 2\n11/29/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u270e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1\ufe0e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "How are you\n11/29/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u270e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1\ufe0e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Conversation about hello\n11/29/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u270e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1\ufe0e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Give me a plan to study\n11/27/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u270e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1\ufe0e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Conversation about hello\n11/27/2026",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\u270e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "\ud83d\uddd1\ufe0e",
+      "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
       "text": "What's the meaning of\n11/27/2026",
       "onclick": null,
       "href": null
@@ -2544,14 +2068,14 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "?",
+      "text": "\u270e",
       "onclick": null,
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "?",
+      "text": "\ud83d\uddd1\ufe0e",
       "onclick": null,
       "href": null
     },
@@ -2565,14 +2089,14 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "?",
+      "text": "\u270e",
       "onclick": null,
       "href": null
     },
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "?",
+      "text": "\ud83d\uddd1\ufe0e",
       "onclick": null,
       "href": null
     },
@@ -2637,6 +2161,13 @@
       "id": "",
       "text": "XHIGH",
       "onclick": null,
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "chatFallbackBtn",
+      "text": "\u26a1 Auto-Fallback: OFF",
+      "onclick": "toggleChatAutoFallback()",
       "href": null
     },
     {
@@ -2754,8 +2285,106 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "Refresh runs",
-      "onclick": "loadCron(true)",
+      "text": "View Log",
+      "onclick": "openLogModal('993e0529e70e','Execution','859e1581e34b4695a2fc837618aa92fd')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('2941b4f4c56f','Execution','bd3704d3e2d74287bd1ee9bccd1a8169')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('993e0529e70e','Execution','67fb800febc44518a795e14b7b2333dd')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('2941b4f4c56f','Execution','cddde0f5ba814ee5b55c6de656f8470c')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('993e0529e70e','Execution','92884a38066244a5943555af6a74b215')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('2941b4f4c56f','Execution','9d66cdceeadd49f7a3c5601aac61b1f2')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('993e0529e70e','Execution','2cc7cfd3508142e89b3d04535bd28c24')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('2941b4f4c56f','Execution','7fdc8757ed19490eb4a4de2fc2fbeae0')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('993e0529e70e','Execution','002ef6e479a24e91864222338ce0b63e')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('2941b4f4c56f','Execution','5338c9e7dc42422286998f62bc2b5c59')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('993e0529e70e','Execution','d424bf38d9f9492dba01b5466aa731ce')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('2941b4f4c56f','Execution','1d2b679f83a540a3897190354ff5ae0a')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('993e0529e70e','Execution','31c83585433245189897fa6b6f865af5')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('2941b4f4c56f','Execution','376621da21d14dbbac7287eeb825461e')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "View Log",
+      "onclick": "openLogModal('2941b4f4c56f','Execution','a8bb93f559ca4e619a6c4fdedf1b27a2')",
       "href": null
     },
     {
@@ -2817,8 +2446,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('LBpX9KsUaYA86A8Q','WhatsApp AI Freebies Broadcaster')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('LBpX9KsUaYA86A8Q')",
       "href": null
     },
     {
@@ -2845,8 +2481,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('FQua8GVF9HERId3k','My workflow 2')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('FQua8GVF9HERId3k')",
       "href": null
     },
     {
@@ -2873,8 +2516,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('cMLLvPNCsmZhdOFc','webhook1')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('cMLLvPNCsmZhdOFc')",
       "href": null
     },
     {
@@ -2901,8 +2551,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('HQVx0ad6VL1MlMQk','whatssap automation')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('HQVx0ad6VL1MlMQk')",
       "href": null
     },
     {
@@ -2929,8 +2586,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('lzdsJnr8T15o3iyJ','Tattoo Marrakech Ink \u2014 WhatsApp Auto-Reply (AI)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('lzdsJnr8T15o3iyJ')",
       "href": null
     },
     {
@@ -2957,8 +2621,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('b7sOEiioeRgFyrls','tuiglo-whatsapp-adapter-image')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('b7sOEiioeRgFyrls')",
       "href": null
     },
     {
@@ -2985,8 +2656,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('8YbMbme3JAF4g48F','Tattoo \u2014 Owner Confirmation (Telegram reply)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('8YbMbme3JAF4g48F')",
       "href": null
     },
     {
@@ -3013,8 +2691,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('xbIyrXQO8BjTJ2CY','Hermes Test Workflow')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('xbIyrXQO8BjTJ2CY')",
       "href": null
     },
     {
@@ -3041,8 +2726,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('hIF0ybBZ9wTaLCZO','Tuiglo Brain TEST - Image Feature')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('hIF0ybBZ9wTaLCZO')",
       "href": null
     },
     {
@@ -3069,8 +2761,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('VJzACzRh7iwp2OkL','Tuiglo WhatsApp Adapter TEST - Image Route')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('VJzACzRh7iwp2OkL')",
       "href": null
     },
     {
@@ -3097,8 +2796,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('obmobhRxpCXGuC27','Tuiglo Brain')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('obmobhRxpCXGuC27')",
       "href": null
     },
     {
@@ -3125,8 +2831,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('Q9q919ARASx7VBVN','tuiglo-brain-image-feature')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('Q9q919ARASx7VBVN')",
       "href": null
     },
     {
@@ -3153,8 +2866,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('2NIjCgfVuoe8Pdj4','Tuiglo WhatsApp Channel Adapter')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('2NIjCgfVuoe8Pdj4')",
       "href": null
     },
     {
@@ -3181,8 +2901,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('rk5q0MCcbusof7GK','Tuiglo WhatsApp Channel Adapter')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('rk5q0MCcbusof7GK')",
       "href": null
     },
     {
@@ -3209,8 +2936,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('51v0qocmOndCnzhQ','insta Reels Auto ( Drive + Cloud )')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('51v0qocmOndCnzhQ')",
       "href": null
     },
     {
@@ -3237,8 +2971,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('Ui998z4yMwJSjBiS','facebook feed')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('Ui998z4yMwJSjBiS')",
       "href": null
     },
     {
@@ -3265,8 +3006,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('iictwSetfGA4uETe','Tuiglo BusinessInfo - Create & Populate (one-time)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('iictwSetfGA4uETe')",
       "href": null
     },
     {
@@ -3293,8 +3041,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('DDyjgX618IYvHwiX','Tuiglo Catalog - Add Keyword Columns (one-time)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('DDyjgX618IYvHwiX')",
       "href": null
     },
     {
@@ -3321,8 +3076,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('RRk81IlaxEYPlpT6','DIAGNOSTIC - Leads schema read-only check (temporary)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('RRk81IlaxEYPlpT6')",
       "href": null
     },
     {
@@ -3349,8 +3111,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('INFKrO2vsvpcz4B7','DIAGNOSTIC - WhatsApp Phone Number ID Check (read-only, temporary)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('INFKrO2vsvpcz4B7')",
       "href": null
     },
     {
@@ -3377,8 +3146,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('uRTMehHXLwQVKWf2','Tuiglo Catalog - Add price Column (one-time)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('uRTMehHXLwQVKWf2')",
       "href": null
     },
     {
@@ -3405,8 +3181,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('XqT8G3ftMsXoBDE7','WhatsApp Voice Assistant')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('XqT8G3ftMsXoBDE7')",
       "href": null
     },
     {
@@ -3433,8 +3216,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('VOh6Ir6TtSgMC8wi','My workflow')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('VOh6Ir6TtSgMC8wi')",
       "href": null
     },
     {
@@ -3461,8 +3251,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('h5TGXep1D8K60TFg','Tuiglo Publishing - Prepare & Publish')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('h5TGXep1D8K60TFg')",
       "href": null
     },
     {
@@ -3489,8 +3286,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('I5mqBV31iZzuVDck','Tuiglo Phase B - Add drive_file_id Column (one-time)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('I5mqBV31iZzuVDck')",
       "href": null
     },
     {
@@ -3517,8 +3321,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('ZL5Z8Uape3Gti6nC','Tuiglo Diagnostics - TGL-CNT-001 MP4 Structure Check (temporary)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('ZL5Z8Uape3Gti6nC')",
       "href": null
     },
     {
@@ -3545,8 +3356,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('iiCXoyxiLmTaAPwB','Tuiglo Diagnostics - Video Relay HTTP Behavior Check (temporary)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('iiCXoyxiLmTaAPwB')",
       "href": null
     },
     {
@@ -3573,8 +3391,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('PUDskdVMPG4jB4po','Tuiglo Diagnostics - Relay Live Check After Fix (temporary)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('PUDskdVMPG4jB4po')",
       "href": null
     },
     {
@@ -3601,8 +3426,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('MENnSqE9xPOWiVGV','Tuiglo Video Relay - Direct Public URL for Meta')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('MENnSqE9xPOWiVGV')",
       "href": null
     },
     {
@@ -3629,8 +3461,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('SgZpNIenrQx0fpJU','Tuiglo Content Tracker - Update Status')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('SgZpNIenrQx0fpJU')",
       "href": null
     },
     {
@@ -3657,8 +3496,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('ccmTrqKdpSU19wTD','Tuiglo Phase B - Update video_location (one-time)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('ccmTrqKdpSU19wTD')",
       "href": null
     },
     {
@@ -3685,8 +3531,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('manvCyZ5d39U5788','Tuiglo Phase B - Add Content Tracker Columns (one-time)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('manvCyZ5d39U5788')",
       "href": null
     },
     {
@@ -3713,8 +3566,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('sMglweWjglAKTeRi','Tuiglo - TEMP SA Upload Quota Test')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('sMglweWjglAKTeRi')",
       "href": null
     },
     {
@@ -3741,8 +3601,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('ceosVkRVlLi2Kr51','Tuiglo Phase A - Higgsfield Video to Drive')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('ceosVkRVlLi2Kr51')",
       "href": null
     },
     {
@@ -3769,8 +3636,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('PyGUeTWRZH7cPtfU','Tuiglo - TEMP Share Drive File Publicly')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('PyGUeTWRZH7cPtfU')",
       "href": null
     },
     {
@@ -3797,8 +3671,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('br3CYyEPW1pFieOr','Tuiglo Content Tracker - Log Idea')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('br3CYyEPW1pFieOr')",
       "href": null
     },
     {
@@ -3825,8 +3706,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('LJ5DEI8I23yoIbhu','Future tuiglo')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('LJ5DEI8I23yoIbhu')",
       "href": null
     },
     {
@@ -3853,8 +3741,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('6XOClPbOL0MAJmGz','Tuiglo Content Tracker - Log Idea')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('6XOClPbOL0MAJmGz')",
       "href": null
     },
     {
@@ -3881,8 +3776,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('CT09UNmtzuZwocq9','Tuiglo Orders Tab Setup (one-off)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('CT09UNmtzuZwocq9')",
       "href": null
     },
     {
@@ -3909,8 +3811,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('XGFmG7Wwwlz2oO45','Tuiglo Catalog Fill (one-off)')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('XGFmG7Wwwlz2oO45')",
       "href": null
     },
     {
@@ -3937,8 +3846,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('pupk9DOIvyaFOian','Ai Chatbot Agent ( Ecommerce Store )')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('pupk9DOIvyaFOian')",
       "href": null
     },
     {
@@ -3965,8 +3881,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('3ysfNlusywcYkyHL','whats with data sheet')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('3ysfNlusywcYkyHL')",
       "href": null
     },
     {
@@ -3993,8 +3916,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('7pGZfVZuZYPFokLJ','whatssap ai agents')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('7pGZfVZuZYPFokLJ')",
       "href": null
     },
     {
@@ -4021,8 +3951,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('cj1hnhGejUQTXi3B','Core AI Lead Processor')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('cj1hnhGejUQTXi3B')",
       "href": null
     },
     {
@@ -4049,8 +3986,15 @@
     {
       "tag": "BUTTON",
       "id": "",
-      "text": "\ud83d\udcc4 PAYLOAD",
+      "text": "Last execution",
       "onclick": "openPayloadFor('A6QyAHq6Dk0L1S3S','Instagram Lead Qualification Agent')",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Redacted payload",
+      "onclick": "openRedactedPayload('A6QyAHq6Dk0L1S3S')",
       "href": null
     },
     {

@@ -61,8 +61,15 @@ if (process.env.DASH_AUDIT_FIXTURE) {
     child.stdout = new PassThrough();
     child.stderr = new PassThrough();
     child.kill = () => {};
-    queueMicrotask(() => child.emit('spawn'));
-    // Hermes connects without a reply, taking the real first-token timeout.
+    const remote = String(args.at(-1) || '');
+    queueMicrotask(() => {
+      child.emit('spawn');
+      if (remote.includes('strict-no-fallback')) {
+        child.stderr.write('Simulated VPS failure');
+        child.emit('close', 1);
+      }
+    });
+    // Otherwise Hermes connects without a reply, taking the real first-token timeout.
     return child;
   };
   require('../lib/voice_service').warm = () => {};
@@ -196,13 +203,16 @@ if (process.env.DASH_AUDIT_FIXTURE) {
       fs.unlinkSync(path.join(storeDir, 'data', 'products', 'backpacks.ts'));
       assert.equal((await fetch(base + '/api/websites/tuiglo-store/products')).status, 503);
 
-      const send = (message, provider, signal) => fetch(base + '/api/chat/stream', {
+      const send = (message, provider, signal, extra = {}) => fetch(base + '/api/chat/stream', {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal,
-        body: JSON.stringify({ message, provider, operatorThread: true, useBrain: false }),
+        body: JSON.stringify({ message, provider, operatorThread: true, useBrain: false, ...extra }),
       });
       const fallback = await (await send('Tell me about fixture fallback', 'openai-codex')).text();
       assert.match(fallback, /event: status/);
       assert.match(fallback, /"via":"deepseek-api".*"fallback":true/);
+      const noFallback = await (await send('Check strict-no-fallback path', 'openai-codex', undefined, { allowFallback: false })).text();
+      assert.match(noFallback, /event: error/);
+      assert.doesNotMatch(noFallback, /"via":"deepseek-api"/);
       const failure = await (await send('Provider timeout fixture', 'deepseek')).text();
       assert.match(failure, /event: error/);
       const aborted = new AbortController();

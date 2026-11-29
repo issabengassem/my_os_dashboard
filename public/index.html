@@ -753,8 +753,11 @@
                       <select id="jarvisBrainMode" onchange="setJarvisBrainMode(this.value)"
                         class="w-full px-2.5 py-1.5 text-xs font-mono">
                         <option value="deepseek" selected>DeepSeek Direct</option>
-                        <option value="hermes">Hermes VPS · GPT-6.2 Sol</option>
+                        <option value="nvidia-direct-super">NVIDIA Direct · Nemotron 3.5 Super VL (~1.9s · Free)</option>
+                        <option value="nvidia-direct-ultra">NVIDIA Direct · Nemotron 3 Ultra (~3.3s · Free)</option>
+                        <option value="nvidia-free">NVIDIA Nemotron 3 Ultra (Free · OpenRouter)</option>
                         <option value="openrouter">OpenRouter Cloud (Stream)</option>
+                        <option value="hermes">Hermes VPS · GPT-6.2 Sol</option>
                         <option value="local-hermes">Local Windows Hermes</option>
                       </select>
                     </div>
@@ -1272,6 +1275,9 @@
                     class="hidden absolute left-0 top-9 w-80 dropdown-panel p-1.5 z-50 max-h-96 overflow-y-auto shadow-2xl border border-white/10 rounded-xl">
                   </div>
                 </div>
+                <button id="chatFallbackBtn" type="button" aria-pressed="false" class="pillbtn"
+                  onclick="toggleChatAutoFallback()"
+                  title="OFF: wait for your selected provider without using DeepSeek fallback. ON: switch to DeepSeek/OpenRouter after 4s if VPS stalls.">⚡ Auto-Fallback: OFF</button>
                 <button id="brainToggleBtn" aria-pressed="true"
                   class="pillbtn on !text-cyan-300 !border-cyan-500/50 hover:!bg-cyan-500/10 transition"
                   onclick="toggleBrainCtx()" title="Ground chat queries in AI OS Second Brain knowledge">🪐 Use Second Brain:
@@ -3468,7 +3474,7 @@
       { id: 'openai/gpt-5.6-luna', name: 'OpenAI: GPT-5.6 Luna', badge: 'Agentic Workflows', isDaily: true },
       { id: 'deepseek/deepseek-v4-flash-0731', name: 'DeepSeek: DeepSeek V4 Flash 0731', badge: '13B/284B MoE', isDaily: true },
       { id: 'xiaomi/mimo-v2.6-flash', name: 'Xiaomi: MiMo-V2.6-Flash', badge: '309B/15B MoE', isDaily: true },
-      { id: 'nvidia/nemotron-3-ultra:free', name: 'NVIDIA: Nemotron 3 Ultra (free)', badge: 'Free Tier', isDaily: true },
+      { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', name: 'NVIDIA: Nemotron 3 Ultra (free)', badge: 'Free Tier', isDaily: true },
 
       // Standard Flagships & Fast Models kept below
       { id: 'anthropic/claude-sonnet-5', name: 'Claude Sonnet 5', badge: 'Flagship' },
@@ -3546,21 +3552,22 @@
       },
       {
         provider: 'nvidia',
-        label: 'NVIDIA NIM',
-        badge: 'NIM Models',
+        label: 'NVIDIA NIM (DIRECT .ENV + VPS)',
+        badge: 'NIM Direct · Fast',
         models: [
-          { id: 'nemotron-3-ultra-550b-a55b', name: 'Nemotron 3 Ultra 550b A55b', badge: '550B MoE' },
-          { id: 'nemotron-3-super-120b-a12b', name: 'Nemotron 3 Super 120b A12b', badge: '120B' },
-          { id: 'nemotron-3.5-lightning-30b-a3b', name: 'Nemotron 3.5 Lightning 30b A3b', badge: 'Ultra Fast' },
-          { id: 'nemotron-3-nano-omni-30b-a3b-reasoning', name: 'Nemotron 3 Nano Omni 30b A3b Reasoning', badge: 'Reasoning' },
-          { id: 'glm-5.3', name: 'Glm 5.3', badge: 'Multimodal' },
-          { id: 'glm-5.2', name: 'Glm 5.2', badge: 'Fast' },
-          { id: 'kimi-k2.6', name: 'Kimi K2.6', badge: 'Long Context' },
-          { id: 'minimax-m3', name: 'Minimax M3', badge: 'Agentic' },
-          { id: 'yi-large', name: 'Yi Large', badge: 'General' },
-          { id: 'fuyu-8b', name: 'Fuyu 8b', badge: 'Vision' },
-          { id: 'jamba-1.5-large-instruct', name: 'Jamba 1.5 Large Instruct', badge: 'Mamba/MoE' },
-          { id: 'sea-lion-7b-instruct', name: 'Sea Lion 7b Instruct', badge: 'Specialized' }
+          { id: 'nemotron-3-ultra-550b-a55b', name: 'Nemotron 3 Ultra 550b A55b', badge: '550B MoE · Direct' },
+          { id: 'nemotron-3.5-super-vl-120b-a12b', name: 'Nemotron 3.5 Super VL 120b', badge: '120B · Fastest' },
+          { id: 'nemotron-3.5-lightning-30b-a3b', name: 'Nemotron 3.5 Lightning 30b A3b', badge: 'Ultra Fast · Direct' },
+          { id: 'nemotron-3-nano-omni-30b-a3b-reasoning', name: 'Nemotron 3 Nano Omni 30b A3b Reasoning', badge: 'Reasoning · Direct' },
+          { id: 'glm-5.3-flash', name: 'GLM 5.3 Flash', badge: 'NIM Direct' },
+          { id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', badge: 'Long Context · Direct' },
+          { id: 'minimax-m3.1-flash', name: 'MiniMax M3.1 Flash', badge: 'Agentic · Direct' },
+          { id: 'mistral-large-4-1t-a52b', name: 'Mistral Large 4 1T', badge: 'Flagship · Direct' },
+          { id: 'gemma-3-12b-it', name: 'Gemma 3 12B IT', badge: 'Fast · Direct' },
+          { id: 'yi-large', name: 'Yi Large', badge: 'VPS' },
+          { id: 'fuyu-8b', name: 'Fuyu 8b', badge: 'Vision · VPS' },
+          { id: 'jamba-1.5-large-instruct', name: 'Jamba 1.5 Large Instruct', badge: 'Mamba/MoE · VPS' },
+          { id: 'sea-lion-7b-instruct', name: 'Sea Lion 7b Instruct', badge: 'Specialized · VPS' }
         ]
       },
       {
@@ -4312,8 +4319,26 @@
       toast('Custom model removed');
     }
 
+    let chatAutoFallback = false;
+    try { chatAutoFallback = localStorage.getItem('operator_auto_fallback') === '1'; } catch { }
+    function syncChatFallbackBtn() {
+      const btn = $('chatFallbackBtn');
+      if (!btn) return;
+      btn.classList.toggle('on', chatAutoFallback);
+      btn.setAttribute('aria-pressed', String(chatAutoFallback));
+      btn.textContent = chatAutoFallback ? '⚡ Auto-Fallback: ON' : '⚡ Auto-Fallback: OFF';
+    }
+    function toggleChatAutoFallback() {
+      chatAutoFallback = !chatAutoFallback;
+      try { localStorage.setItem('operator_auto_fallback', chatAutoFallback ? '1' : '0'); } catch { }
+      syncChatFallbackBtn();
+      toast(chatAutoFallback
+        ? 'Auto-Fallback ON — switches to DeepSeek/OpenRouter after 4s if VPS stalls.'
+        : 'Auto-Fallback OFF — waits for your selected provider without spending fallback credits.');
+    }
+
     function syncEffort() {
-      const providerManaged = currentVpsProvider === 'openrouter' || currentVpsProvider === 'deepseek' ||
+      const providerManaged = currentVpsProvider === 'openrouter' || currentVpsProvider === 'deepseek' || currentVpsProvider === 'nvidia' ||
         curModel.includes('/') || OPENROUTER_MODELS.some(model => model.id === curModel);
       const turns = { MINIMAL: 10, LOW: 25, MEDIUM: 60, HIGH: 90, XHIGH: 150 }[curEffort];
       setDashboardStatus('effPill', providerManaged ? 'Provider manages effort' : `▮▮▮ ${curEffort.toLowerCase()} · ${turns} turns`);
@@ -4324,7 +4349,8 @@
       if (!m) return;
       curModel = m;
       try { localStorage.setItem('selected_chat_model', m); } catch { }
-      const isOr = provider === 'openrouter' || m.includes('/') || OPENROUTER_MODELS.some(x => x.id === m);
+      const knownLocal = provider === 'nvidia' || provider === 'deepseek';
+      const isOr = provider === 'openrouter' || (!knownLocal && (m.includes('/') || OPENROUTER_MODELS.some(x => x.id === m)));
       const orObj = OPENROUTER_MODELS.find(x => x.id === m);
       currentVpsProvider = provider || VPS_PROVIDERS[m] || 'openai-codex';
       syncEffort();
@@ -4342,9 +4368,11 @@
         ? `⚡ CLOUD · OPENROUTER · ${displayName.toUpperCase()}`
         : currentVpsProvider === 'deepseek'
           ? `⚡ DIRECT · DEEPSEEK · ${displayName.toUpperCase()}`
-          : `${p.toUpperCase()} · ${displayName.toUpperCase()}`;
+          : currentVpsProvider === 'nvidia'
+            ? `⚡ DIRECT · NVIDIA · ${displayName.toUpperCase()}`
+            : `${p.toUpperCase()} · ${displayName.toUpperCase()}`;
       document.querySelectorAll('.activeModelLbl').forEach(e => e.textContent = displayName);
-      document.querySelectorAll('.activeModelVia').forEach(e => e.textContent = isOr ? 'VIA OPENROUTER · DIRECT' : (currentVpsProvider === 'deepseek' ? 'VIA DEEPSEEK API · DIRECT' : 'VIA ' + p.toUpperCase() + ' · VPS'));
+      document.querySelectorAll('.activeModelVia').forEach(e => e.textContent = isOr ? 'VIA OPENROUTER · DIRECT' : (currentVpsProvider === 'deepseek' ? 'VIA DEEPSEEK API · DIRECT' : (currentVpsProvider === 'nvidia' ? 'VIA NVIDIA NIM · DIRECT' : 'VIA ' + p.toUpperCase() + ' · VPS')));
       const vb = $('vpsBackModel'); if (vb && !isOr) vb.textContent = displayName;
     }
     $('modelBtn').onclick = e => { e.stopPropagation(); if ($('botDrop')) $('botDrop').classList.add('hidden'); $('modelDrop').classList.toggle('hidden'); setTimeout(() => $('modelDropSearch')?.focus(), 50); };
@@ -4642,7 +4670,7 @@
 
     function paintReplyDetails(reply, { via, model, fallback, status, detail } = {}) {
       if (!via && !status) return;
-      const route = { vps: 'Hermes VPS', 'deepseek-api': 'DeepSeek Direct', openrouter: 'OpenRouter' }[via] || via;
+      const route = { vps: 'Hermes VPS', 'deepseek-api': 'DeepSeek Direct', 'nvidia-api': 'NVIDIA Direct', openrouter: 'OpenRouter' }[via] || via;
       const line = document.createElement('div');
       line.className = 'mt-2 text-[11px] ' + (status ? 'text-amber-300' : 'text-slate-400');
       line.textContent = [
@@ -4725,7 +4753,8 @@
             profile: curBot,
             apiKey: localStorage.getItem('openrouter_api_key') || '',
             effort: curEffort,
-            useBrain: brainContextActive
+            useBrain: brainContextActive,
+            allowFallback: chatAutoFallback
           })
         });
 
@@ -5548,7 +5577,8 @@ How to add a Webhook in n8n:
       setDashboardStatus('agentOnline', label);
       setDashboardStatus('connMs', summary);
       const selected = currentVpsProvider === 'openrouter' ? 'OpenRouter' :
-        currentVpsProvider === 'deepseek' ? 'DeepSeek Direct if configured' : 'Hermes VPS';
+        currentVpsProvider === 'deepseek' ? 'DeepSeek Direct if configured' :
+        currentVpsProvider === 'nvidia' ? 'NVIDIA NIM Direct (Hermes VPS fallback)' : 'Hermes VPS';
       $('chatRouteStatus').title = summary;
       setDashboardStatus('chatRouteStatus', 'Configured: ' + selected + ' · Hermes: ' + label +
         (lastSuccessAt ? ' · last reachable ' + new Date(lastSuccessAt).toLocaleTimeString() : '') +
@@ -5562,7 +5592,7 @@ How to add a Webhook in n8n:
       }
       vpsStatusRequest = (async () => {
         try {
-          const response = await api('/api/hermes/status' + (force ? '?fresh=1' : ''), { signal: AbortSignal.timeout(12500) });
+          const response = await api('/api/hermes/status' + (force ? '?fresh=1' : ''), { signal: AbortSignal.timeout(22500) });
           const health = await response.json();
           if (!response.ok || !health.ok || !['ready', 'offline', 'checking'].includes(health.state)) throw new Error();
           hermesHealth = { ...hermesHealth, ...health };
@@ -8981,6 +9011,7 @@ How to add a Webhook in n8n:
     // Stage 0: Synchronous initialization of core controls & visible Home stats
     buildModelDrop();
     buildBotDrop();
+    syncChatFallbackBtn();
     selectBot(curBot, false);
     setModel(curModel);
     loadStats();

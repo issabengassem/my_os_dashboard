@@ -3,7 +3,7 @@ function previewTargetOrigin() { return activeSiteId==='tuiglo-store' && current
 function previewAssetDisplayUrl(url) {
   if (window.previewAssetMap?.[url]) return window.previewAssetMap[url];
   if (url?.startsWith('https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-screens-with-code-31910-large.mp4')) return '/vendor/site-preview/unavailable.svg';
-  if (url?.startsWith('http://127.0.0.1:3001/products/')) return url.replace('http://127.0.0.1:3001/products/','/tuiglo-assets/products/');
+  if (url?.startsWith('http://127.0.0.1:7778/products/')) return url.replace('http://127.0.0.1:7778/products/','/tuiglo-assets/products/');
   return url || '/vendor/site-preview/unavailable.svg';
 }
 function updateDesignSourceVideo() {

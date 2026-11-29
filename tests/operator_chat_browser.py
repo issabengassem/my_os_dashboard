@@ -241,6 +241,20 @@ def check_layout(browser, base, width, height):
         assert captured_requests[-1].get('message') == 'Dictated draft text edited', captured_requests[-1]
         page.evaluate("() => window.setJarvisSttMode('whisper')")
 
+        # Auto-Fallback toggle between model selector and Second Brain button
+        fb_btn = page.locator('#chatFallbackBtn')
+        expect(fb_btn).to_be_visible()
+        expect(fb_btn).to_have_attribute('aria-pressed', 'false')
+        assert 'Auto-Fallback: OFF' in fb_btn.inner_text()
+        assert captured_requests[-1].get('allowFallback') is False, captured_requests[-1]
+        model_box = page.locator('#modelBtn').bounding_box()
+        fb_box = fb_btn.bounding_box()
+        brain_box = page.locator('#brainToggleBtn').bounding_box()
+        assert model_box['x'] < fb_box['x'] < brain_box['x'], (model_box, fb_box, brain_box)
+        fb_btn.click()
+        expect(fb_btn).to_have_attribute('aria-pressed', 'true')
+        assert 'on' in (fb_btn.get_attribute('class') or '').split()
+
         # Rich GFM table, italic emphasis, callout, and local Mermaid diagram SVG rendering
         rich_md = (
             "## Comparison\n\n"
@@ -257,14 +271,21 @@ def check_layout(browser, base, width, height):
             ('token', {'text': rich_md}),
             ('done', {'ok': True, 'via': 'deepseek-api', 'model': 'deepseek-v4-flash', 'output': rich_md}),
         ]
+        rich_reqs = []
         page.unroute('**/api/chat/stream')
-        page.route('**/api/chat/stream', lambda route: route.fulfill(
-            content_type='text/event-stream',
-            body=''.join(f'event: {n}\ndata: {json.dumps(d)}\n\n' for n, d in rich_frames),
-        ))
+        def handle_rich(route):
+            rich_reqs.append(json.loads(route.request.post_data or '{}'))
+            route.fulfill(
+                content_type='text/event-stream',
+                body=''.join(f'event: {n}\ndata: {json.dumps(d)}\n\n' for n, d in rich_frames),
+            )
+        page.route('**/api/chat/stream', handle_rich)
         composer.fill('Show comparison table and schema')
         composer.press('Enter')
         expect(page.locator('#sendBtn')).to_be_enabled(timeout=10000)
+        assert rich_reqs[-1].get('allowFallback') is True, rich_reqs[-1]
+        fb_btn.click()
+        expect(fb_btn).to_have_attribute('aria-pressed', 'false')
         expect(page.locator('#conv table.md-table th')).to_have_count(3)
         expect(page.locator('#conv table.md-table')).to_contain_text('No predefined hypothesis')
         expect(page.locator('#conv em')).to_contain_text("discovering patterns you didn't know to look for")

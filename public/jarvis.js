@@ -1,14 +1,17 @@
 /* public/jarvis.js — Agentic OS Jarvis Voice Core, Focus Lock, Self-Writing Skills & 3D Jarvis City */
 (function () {
   const _savedProv = localStorage.getItem('jarvis_tts_provider');
+  const VALID_BRAIN_MODES = new Set(['deepseek', 'nvidia-direct-super', 'nvidia-direct-ultra', 'nvidia-free', 'openrouter', 'hermes', 'local-hermes']);
+  const _savedBrain = localStorage.getItem('jarvis_brain_mode');
   const J = {
     state: 'idle', // idle | wake | listening | thinking | speaking
     ttsProvider: (_savedProv && _savedProv !== 'kie-elevenlabs') ? _savedProv : 'auto',
     ttsVoice: localStorage.getItem('jarvis_tts_voice') || 'Microsoft David Desktop',
     sttMode: localStorage.getItem('jarvis_stt_mode') || 'whisper', // whisper | browser
-    brainMode: localStorage.getItem('jarvis_brain_mode') || 'deepseek', // deepseek | hermes | openrouter | local-hermes
+    brainMode: (_savedBrain && VALID_BRAIN_MODES.has(_savedBrain)) ? _savedBrain : 'deepseek',
     autoSpeakChat: localStorage.getItem('jarvis_chat_autospeak') === '1',
     wakeActive: false,
+    conversationActive: false,
     recording: false,
     audioCtx: null,
     analyser: null,
@@ -233,8 +236,11 @@
   };
 
   window.stopJarvisVoice = function () {
+    J.conversationActive = false;
     J.turn?.abort();
     J.capture?.abort();
+    J.capture = null;
+    J.activeMicContext = null;
     const recognition = J.recognition;
     J.recognition = null;
     recognition?.abort();
@@ -244,11 +250,7 @@
       const wakeButton = el('jarvisWakeBtn');
       if (wakeButton) wakeButton.textContent = 'Wake Word';
     }
-    for (const track of J.micStream?.getTracks() || []) track.stop();
-    J.micStream = null;
-    J.audioCtx?.close().catch(() => {});
-    J.audioCtx = null;
-    J.analyser = null;
+    releaseMicStream();
     window.stopJarvisAudio();
     window.abortOperatorChat?.();
     setJarvisState('idle');
@@ -266,8 +268,8 @@
     if (provider === 'browser' && 'speechSynthesis' in window) {
       setJarvisState('speaking');
       const u = new SpeechSynthesisUtterance(clean.slice(0, 1200));
-      u.onend = () => { J.energyLevel = 0; setJarvisState(J.wakeActive ? 'wake' : 'idle'); };
-      u.onerror = () => { J.energyLevel = 0; setJarvisState(J.wakeActive ? 'wake' : 'idle'); };
+      u.onend = () => { J.energyLevel = 0; setJarvisState(J.conversationActive ? 'thinking' : J.wakeActive ? 'wake' : 'idle'); };
+      u.onerror = () => { J.energyLevel = 0; setJarvisState(J.conversationActive ? 'thinking' : J.wakeActive ? 'wake' : 'idle'); };
       J.energyLevel = 0.45;
       window.speechSynthesis.speak(u);
       return;
@@ -336,7 +338,7 @@
         J.energyLevel = 0;
         if (J.currentAudioUrl) { try { URL.revokeObjectURL(J.currentAudioUrl); } catch {} J.currentAudioUrl = null; }
         J.currentAudio = null;
-        if (J.state === 'speaking') setJarvisState(J.wakeActive ? 'wake' : 'idle');
+        if (J.state === 'speaking') setJarvisState(J.conversationActive ? 'thinking' : J.wakeActive ? 'wake' : 'idle');
       }
     }
   };
@@ -424,6 +426,17 @@
     return J.micStream;
   }
 
+  function releaseMicStream() {
+    for (const track of J.micStream?.getTracks() || []) {
+      try { track.stop(); } catch {}
+    }
+    J.micStream = null;
+    const ctx = J.audioCtx;
+    J.audioCtx = null;
+    J.analyser = null;
+    if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
+  }
+
   function currentMicRms() {
     if (!J.analyser) return 0;
     const data = new Uint8Array(J.analyser.fftSize);
@@ -508,7 +521,7 @@
     return String(data.text || '').trim();
   }
 
-  async function captureMicClip({ maxMs = 15000, silenceMs = 740, signal } = {}) {
+  async function captureMicClip({ maxMs = 15000, silenceMs = 740, idleTimeoutMs = maxMs, signal } = {}) {
     window.stopJarvisAudio();
     const stream = await ensureMicStream();
     if (signal?.aborted) {
@@ -555,6 +568,7 @@
         try { proc.onaudioprocess = null; proc.disconnect(); } catch {}
         try { sourceNode.disconnect(); } catch {}
         try { silentGain.disconnect(); } catch {}
+        releaseMicStream();
 
         if (signal?.aborted) return resolve(null);
         const minSamples = Math.floor((ctx.sampleRate || 48000) * 0.25);
@@ -591,7 +605,7 @@
       monitor = setInterval(() => {
         if (!J.recording || settled) { finish(false); return; }
         const elapsed = Date.now() - startedAt;
-        if ((heardSpeech && Date.now() - lastSoundAt > silenceMs) || elapsed > maxMs) {
+        if ((!heardSpeech && elapsed > idleTimeoutMs) || (heardSpeech && Date.now() - lastSoundAt > silenceMs) || elapsed > maxMs) {
           finish(false);
         }
       }, 45);
@@ -610,9 +624,9 @@
     return data;
   }
 
-  async function recordOneUtterance({ onTranscript, maxMs = 15000, silenceMs = 740, targetContext = 'jarvis', signal, requestId }) {
+  async function recordOneUtterance({ onTranscript, maxMs = 15000, silenceMs = 740, idleTimeoutMs = maxMs, targetContext = 'jarvis', signal, requestId }) {
     const started = performance.now();
-    const blob = await captureMicClip({ maxMs, silenceMs, signal });
+    const blob = await captureMicClip({ maxMs, silenceMs, idleTimeoutMs, signal });
     if (!blob || signal?.aborted) return '';
     if (requestId) recordVoiceTiming(requestId, 'capture_finished', performance.now() - started);
     setJarvisState('thinking');
@@ -646,7 +660,141 @@
     return true;
   }
 
+  function browserSpeechCaptureForSession(signal) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    return new Promise((resolve, reject) => {
+      const rec = new SR();
+      let settled = false;
+      let transcript = '';
+      let silenceTimer = null;
+      let stopTimer = null;
+      const finish = (value, error) => {
+        if (settled) return;
+        settled = true;
+        if (silenceTimer) clearTimeout(silenceTimer);
+        if (stopTimer) clearTimeout(stopTimer);
+        signal?.removeEventListener('abort', abort);
+        if (J.recognition === rec) J.recognition = null;
+        if (error) reject(error);
+        else resolve(value);
+      };
+      const abort = () => {
+        try { rec.abort(); } catch {}
+        finish(null);
+      };
+
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      J.recognition = rec;
+      setJarvisState('listening');
+      const resetSilenceTimer = () => {
+        if (silenceTimer) clearTimeout(silenceTimer);
+        silenceTimer = setTimeout(() => {
+          try { rec.stop(); } catch {}
+          finish('');
+        }, 8000);
+      };
+      rec.onresult = (ev) => {
+        if (settled || J.recognition !== rec) return;
+        let interim = '';
+        let finalText = '';
+        for (let i = 0; i < (ev.results?.length || 0); i++) {
+          const result = ev.results[i];
+          const value = String(result?.[0]?.transcript || '').trim();
+          if (result?.isFinal) finalText += (finalText ? ' ' : '') + value;
+          else interim += (interim ? ' ' : '') + value;
+        }
+        transcript = (finalText || interim || transcript).trim();
+        if (finalText) {
+          if (silenceTimer) clearTimeout(silenceTimer);
+          setJarvisState('thinking');
+          try {
+            rec.stop();
+            stopTimer = setTimeout(() => finish(transcript), 1500);
+          } catch { finish(transcript); }
+        } else {
+          resetSilenceTimer();
+        }
+      };
+      rec.onerror = (ev) => {
+        if (ev.error === 'aborted' || signal?.aborted) return finish(null);
+        if (ev.error !== 'no-speech' && typeof toast === 'function') toast('Could not use browser speech recognition.');
+        finish('');
+      };
+      rec.onend = () => finish(transcript);
+      signal?.addEventListener('abort', abort, { once: true });
+      resetSilenceTimer();
+      try { rec.start(); }
+      catch (error) { finish(null, error); }
+    });
+  }
+
+  async function startJarvisConversation() {
+    const controller = new AbortController();
+    J.capture = controller;
+    J.conversationActive = true;
+    J.activeMicContext = 'jarvis';
+    if (J.wakeActive) {
+      J.wakeActive = false;
+      stopWakeMonitor();
+      const wakeButton = el('jarvisWakeBtn');
+      if (wakeButton) wakeButton.textContent = 'Wake Word';
+    }
+
+    try {
+      while (J.conversationActive && !controller.signal.aborted) {
+        const requestId = crypto.randomUUID();
+        J.activeMicContext = 'jarvis';
+        setJarvisState('listening');
+        let text;
+        if (J.sttMode === 'browser' && (window.SpeechRecognition || window.webkitSpeechRecognition)) {
+          text = await browserSpeechCaptureForSession(controller.signal);
+          if (controller.signal.aborted) break;
+          if (!text) break;
+          await handleCapturedSpeech(text, 'jarvis', requestId);
+        } else {
+          text = await recordOneUtterance({
+            targetContext: 'jarvis',
+            signal: controller.signal,
+            requestId,
+            maxMs: 60000,
+            idleTimeoutMs: 8000,
+            onTranscript: handleCapturedSpeech,
+          });
+        }
+        if (!text || controller.signal.aborted) break;
+      }
+    } catch (err) {
+      if (!controller.signal.aborted && typeof toast === 'function') {
+        toast(err.name === 'NotAllowedError' ? 'Allow microphone access and try again.' : 'Could not continue voice mode. Try again.');
+      }
+    } finally {
+      if (J.capture === controller) {
+        J.conversationActive = false;
+        J.capture = null;
+        J.activeMicContext = null;
+        const recognition = J.recognition;
+        J.recognition = null;
+        try { recognition?.abort(); } catch {}
+        releaseMicStream();
+        window.stopJarvisAudio();
+        setJarvisState('idle');
+      }
+    }
+  }
+
   window.jarvisToggleMic = async function (targetContext = 'jarvis') {
+    if (targetContext === 'jarvis') {
+      if (J.conversationActive) {
+        window.stopJarvisVoice();
+        return;
+      }
+      if (J.capture) return;
+      await startJarvisConversation();
+      return;
+    }
     if (J.recording && typeof J.stopActiveCapture === 'function') {
       J.stopActiveCapture();
       return;
@@ -674,8 +822,40 @@
     }
   };
 
+  const jarvisChordPressed = new Set();
+  let jarvisChordLatched = false;
+  const jarvisChordKeys = new Set(['Backquote', 'Digit1']);
+  function isJarvisShortcutBlocked(target) {
+    const node = target instanceof Element ? target : target?.parentElement;
+    return !!node?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], #view-terminal, .xterm');
+  }
+  window.addEventListener('keydown', (event) => {
+    if (!jarvisChordKeys.has(event.code)) return;
+    if (!document.hasFocus() || isJarvisShortcutBlocked(event.target) || isJarvisShortcutBlocked(document.activeElement)) {
+      jarvisChordPressed.clear();
+      jarvisChordLatched = false;
+      return;
+    }
+    event.preventDefault();
+    if (event.repeat) return;
+    jarvisChordPressed.add(event.code);
+    if (!jarvisChordLatched && jarvisChordPressed.has('Backquote') && jarvisChordPressed.has('Digit1')) {
+      jarvisChordLatched = true;
+      window.jarvisToggleMic('jarvis');
+    }
+  });
+  window.addEventListener('keyup', (event) => {
+    if (!jarvisChordKeys.has(event.code)) return;
+    jarvisChordPressed.delete(event.code);
+    if (!jarvisChordPressed.has('Backquote') || !jarvisChordPressed.has('Digit1')) jarvisChordLatched = false;
+  });
+  window.addEventListener('blur', () => {
+    jarvisChordPressed.clear();
+    jarvisChordLatched = false;
+  });
+
   async function handleCapturedSpeech(text, targetContext, requestId) {
-    J.activeMicContext = null;
+    J.activeMicContext = J.conversationActive && targetContext === 'jarvis' ? 'jarvis' : null;
     if (!text) {
       setJarvisState(J.wakeActive ? 'wake' : 'idle');
       return;
@@ -886,6 +1066,15 @@
     if (J.brainMode === 'deepseek') {
       return { action: 'auto', provider: 'deepseek', model: 'deepseek-v4-flash', profile };
     }
+    if (J.brainMode === 'nvidia-direct-super') {
+      return { action: 'auto', provider: 'nvidia', model: 'nemotron-3.5-super-vl-120b-a12b', profile };
+    }
+    if (J.brainMode === 'nvidia-direct-ultra') {
+      return { action: 'auto', provider: 'nvidia', model: 'nemotron-3-ultra-550b-a55b', profile };
+    }
+    if (J.brainMode === 'nvidia-free') {
+      return { action: 'auto', provider: 'openrouter', model: 'nvidia/nemotron-3-ultra-550b-a55b:free', profile };
+    }
     if (J.brainMode === 'openrouter') {
       const m = (typeof curModel === 'string' && curModel.includes('/') && curModel !== 'openai/gpt-5.6-luna')
         ? curModel : 'deepseek/deepseek-v4-flash-0731';
@@ -987,7 +1176,7 @@
       if (frame !== undefined) cancelAnimationFrame(frame);
       if (J.turn === turn) {
         J.turn = null;
-        setJarvisState(J.wakeActive ? 'wake' : 'idle');
+        setJarvisState(J.conversationActive ? 'listening' : J.wakeActive ? 'wake' : 'idle');
       }
     }
   };

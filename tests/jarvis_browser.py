@@ -57,6 +57,16 @@ async def main():
         await expect(page.locator('#jTelCpu')).not_to_have_text('…', timeout=15000)
         await expect(page.locator('#jarvisReactorCanvas')).to_be_visible()
         await expect(page.locator('#jarvisBrainMode')).to_have_value('deepseek')
+        opts = await page.locator('#jarvisBrainMode option').evaluate_all('els => els.map(e => e.value)')
+        assert opts == [
+            'deepseek', 'nvidia-direct-super', 'nvidia-direct-ultra',
+            'nvidia-free', 'openrouter', 'hermes', 'local-hermes',
+        ], opts
+        for opt_val in ('nvidia-direct-super', 'nvidia-direct-ultra', 'nvidia-free', 'openrouter', 'hermes', 'local-hermes'):
+            await page.locator('#jarvisBrainMode').select_option(opt_val)
+            await expect(page.locator('#jarvisBrainMode')).to_have_value(opt_val)
+        await page.locator('#jarvisBrainMode').select_option('deepseek')
+        await expect(page.locator('#jarvisBrainMode')).to_have_value('deepseek')
         await expect(page.locator('#jarvisSttMode')).to_have_value('whisper')
         await expect(page.locator('#jarvisCityCanvas')).to_be_visible()
         await page.wait_for_function("Number(document.getElementById('jCityTotal')?.textContent || '0') > 0", timeout=15000)

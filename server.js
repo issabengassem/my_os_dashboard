@@ -35,7 +35,7 @@ for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
     };
   }));
 }
-const PORT = process.env.DASH_PORT || process.env.PORT || 3000;
+const PORT = Number(process.env.DASH_PORT || process.env.PORT || 7777);
 const { AsyncLocalStorage } = require('node:async_hooks');
 const { randomUUID } = require('node:crypto');
 const requestContext = new AsyncLocalStorage();
@@ -78,7 +78,7 @@ function sshExec(remote, opts, cb) {
     `${HERMES.user}@${HERMES.host}`,
     remote,
   ];
-  const child = execFile('ssh', args, { timeout: opts.timeout || 25000, maxBuffer: opts.maxBuffer || 512 * 1024 }, cb);
+  const child = execFile('ssh', args, { windowsHide: true, timeout: opts.timeout || 25000, maxBuffer: opts.maxBuffer || 512 * 1024 }, cb);
   if (opts.input !== undefined) {
     child.stdin.on('error', () => {});
     child.stdin.end(opts.input, 'utf8');
@@ -141,14 +141,15 @@ app.use('/_next', async (req, res) => {
   }
 });
 
-const PREVIEW_PORT = Number(process.env.DASH_PREVIEW_PORT || (Number(PORT) === 3000 ? 3003 : Number(PORT) + 3));
+const PREVIEW_PORT = Number(process.env.DASH_PREVIEW_PORT || 7779);
 const PREVIEW_ASSET_MAP = require('./public/vendor/site-preview/assets.json');
 app.get('/preview-config.js', (_req,res) => res.type('js').send(`window.storePreviewOrigin = ${JSON.stringify(`http://${BIND_HOST}:${PREVIEW_PORT}`)}; window.previewAssetMap = ${JSON.stringify(PREVIEW_ASSET_MAP)};`));
 require('./lib/tuiglo_proxy')(app,{host:BIND_HOST,port:PREVIEW_PORT,publicDir:PUBLIC_DIR});
 
-// AI Services (OpenRouter, DeepSeek Official Direct, Higgsfield AI, Kie.ai)
+// AI Services (OpenRouter, DeepSeek Official Direct, NVIDIA NIM Direct, Higgsfield AI, Kie.ai)
 const openrouterService = require('./lib/openrouter_service');
 const deepseekService = require('./lib/deepseek_service');
+const nvidiaService = require('./lib/nvidia_service');
 const higgsfieldService = require('./lib/higgsfield_service');
 const kieService = require('./lib/kie_service');
 
@@ -482,7 +483,7 @@ function streamHermesVps({ remote, firstTokenTimeoutMs = 20000, totalTimeoutMs =
       `${HERMES.user}@${HERMES.host}`,
       remote,
     ];
-    const child = spawn('ssh', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('ssh', args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     child.once('spawn', () => logStage('hermes.ssh_started'));
     child.stdout.once('data', () => logStage('hermes.first_output'));
 
@@ -1913,13 +1914,15 @@ app.post('/api/chat/stream', async (req, res) => {
     return res.status(400).json({ ok: false, error: 'Empty message.' });
   }
 
-  const isOpenRouter = provider === 'openrouter' || model.includes('/');
+  const vpsModel = model || 'gpt-6-luna';
+  const explicitProvider = provider || VPS_PROVIDERS[vpsModel] || '';
+  const isOpenRouter = explicitProvider === 'openrouter' || (!explicitProvider && model.includes('/'));
   const openRouterModel = model || OPENROUTER_FALLBACK_MODELS[0];
   const deepSeekModel = model || 'deepseek-v4-flash';
-  const vpsModel = model || 'gpt-6-luna';
-  const vpsProvider = provider || VPS_PROVIDERS[vpsModel] || 'openai-codex';
+  const vpsProvider = explicitProvider || 'openai-codex';
   const managed = req.body?.operatorThread === true;
-  const isDirectDeepSeek = provider === 'deepseek' && (managed || !resume) && !skill && !!deepseekService.getApiKey();
+  const isDirectDeepSeek = vpsProvider === 'deepseek' && (managed || !resume) && !skill && !!deepseekService.getApiKey();
+  const isDirectNvidia = !isOpenRouter && vpsProvider === 'nvidia' && (managed || !resume) && !skill && !!nvidiaService.getApiKey() && !!nvidiaService.resolveModel(vpsModel);
   let thread;
   let history = rawMessages;
   let priorMessages = [];
@@ -1998,9 +2001,11 @@ app.post('/api/chat/stream', async (req, res) => {
     sendSse('done', data);
   };
 
+  const allowFallback = req.body?.allowFallback !== false;
+
   try {
     const { msgs, grounded } = buildChatMessages({ message, messages: history, profile: rawProfile, useBrain });
-    sendSse('meta', { threadId: thread?.id, grounded, provider: isDirectDeepSeek ? 'deepseek-api' : (isOpenRouter ? 'openrouter' : vpsProvider), model: thread?.model || vpsModel });
+    sendSse('meta', { threadId: thread?.id, grounded, provider: isDirectNvidia ? 'nvidia-api' : (isDirectDeepSeek ? 'deepseek-api' : (isOpenRouter ? 'openrouter' : vpsProvider)), model: thread?.model || vpsModel });
 
     if (isOpenRouter) {
       servedBy = 'openrouter';
@@ -2018,7 +2023,7 @@ app.post('/api/chat/stream', async (req, res) => {
         appendLog({ skill: 'openrouter_stream', model: result.model, status: 'done', detail: result.content.slice(0, 160).replace(/\n/g, ' ') });
         finish({ ok: true, via: 'openrouter', model: result.model, output: result.content, grounded, fallback: false, elapsedMs: Date.now() - startedAt });
       } catch (err) {
-        if (tokensEmitted > 0 || turnSignal.aborted) throw err;
+        if (!allowFallback || tokensEmitted > 0 || turnSignal.aborted) throw err;
         emitStatus('fallback', `${targetModel} failed — switching to fallback stream…`);
         servedBy = undefined;
         const fb = await runCloudFallback({ messages: msgs, preferModel: targetModel, openrouterKey: req.body?.apiKey, signal: turnSignal, onToken: emitToken, onStatus: emitStatus, onRoute: via => { servedBy = via; } });
@@ -2043,7 +2048,7 @@ app.post('/api/chat/stream', async (req, res) => {
         appendLog({ skill: 'deepseek_stream', model: result.model, status: 'done', detail: result.content.slice(0, 160).replace(/\n/g, ' ') });
         finish({ ok: true, via: 'deepseek-api', model: result.model, output: result.content, grounded, fallback: false, elapsedMs: Date.now() - startedAt });
       } catch (err) {
-        if (tokensEmitted > 0 || turnSignal.aborted) throw err;
+        if (!allowFallback || tokensEmitted > 0 || turnSignal.aborted) throw err;
         emitStatus('fallback', `DeepSeek direct failed (${err.message}) — failing over…`);
         servedBy = undefined;
         const fb = await runCloudFallback({ messages: msgs, skipDirectDeepSeek: true, openrouterKey: req.body?.apiKey, signal: turnSignal, onToken: emitToken, onStatus: emitStatus, onRoute: via => { servedBy = via; } });
@@ -2051,6 +2056,28 @@ app.post('/api/chat/stream', async (req, res) => {
         finish({ ok: true, via: fb.via, model: fb.model, fallback: true, fallbackFrom: dsModel, output: fb.content, grounded, elapsedMs: Date.now() - startedAt });
       }
       return;
+    }
+
+    if (isDirectNvidia) {
+      servedBy = 'nvidia-api';
+      const nvModel = nvidiaService.resolveModel(vpsModel);
+      emitStatus('connecting', `Streaming directly from NVIDIA NIM (${nvModel})…`);
+      appendLog({ skill: 'nvidia_stream', model: (profile ? `@${profile} ` : '') + nvModel, status: 'running', detail: (message || '').slice(0, 160) });
+      try {
+        const result = await nvidiaService.streamChatCompletion({
+          messages: msgs,
+          model: nvModel,
+          signal: turnSignal,
+          onToken: emitToken,
+        });
+        appendLog({ skill: 'nvidia_stream', model: result.model, status: 'done', detail: result.content.slice(0, 160).replace(/\n/g, ' ') });
+        finish({ ok: true, via: 'nvidia-api', model: result.model, output: result.content, grounded, fallback: false, elapsedMs: Date.now() - startedAt });
+        return;
+      } catch (err) {
+        if (tokensEmitted > 0 || turnSignal.aborted) throw err;
+        emitStatus('fallback', `NVIDIA direct failed (${err.message}) — falling back to Hermes VPS…`);
+        servedBy = undefined;
+      }
     }
 
     // Hermes VPS live stream (`--format stream-json`) with automatic cloud failover
@@ -2069,7 +2096,7 @@ app.post('/api/chat/stream', async (req, res) => {
     if (skill) remote += ` -s ${shQuote(skill)}`;
     remote += ' 2>&1';
 
-    const hasFallback = buildFallbackCandidates({ openrouterKey: req.body?.apiKey }).length > 0;
+    const hasFallback = allowFallback && buildFallbackCandidates({ openrouterKey: req.body?.apiKey }).length > 0;
     appendLog({ skill: 'hermes-vps-stream', model: modelTag, status: 'running', detail: `effort=${effort}${grounded ? ' [brain-ctx]' : ''} msg: ${message.slice(0, 160)}` });
     emitStatus('connecting', `Connecting to Hermes VPS (${vpsModel})…`);
 
@@ -2847,6 +2874,25 @@ async function askJarvisBrain({ message, profile = 'default', model = '', provid
     }
   }
 
+  if (safeProvider === 'nvidia' && nvidiaService.getApiKey() && nvidiaService.resolveModel(safeModel)) {
+    const nvModel = nvidiaService.resolveModel(safeModel);
+    let emitted = 0;
+    try {
+      if (typeof onStatus === 'function') onStatus('connecting', `Streaming directly from NVIDIA NIM (${nvModel})…`);
+      const r = await nvidiaService.streamChatCompletion({
+        messages: msgs,
+        model: nvModel,
+        timeoutMs: 18000,
+        signal,
+        onToken: onToken ? (tok) => { emitted++; onToken(tok); } : null,
+      });
+      return { output: r.content, model: r.model, via: 'nvidia-api' };
+    } catch (err) {
+      if (emitted > 0 || signal?.aborted) throw err;
+      if (typeof onStatus === 'function') onStatus('fallback', `NVIDIA Direct failed (${err.message}) — trying Hermes VPS…`);
+    }
+  }
+
   if (safeProvider === 'openrouter') {
     const firstModel = (safeModel && safeModel.includes('/')) ? safeModel : OPENROUTER_FALLBACK_MODELS[0];
     let emitted = 0;
@@ -2947,7 +2993,7 @@ process.on('uncaughtException', error => {
   console.error('Uncaught server error:', error);
 });
 
-const ALT_PORT = Number(process.env.DASH_MIRROR_PORT || (Number(PORT) === 3000 ? 3001 : Number(PORT) + 1));
+const ALT_PORT = Number(process.env.DASH_MIRROR_PORT || 7778);
 server.on('error', err => { console.error('Dashboard could not start:', err.code); process.exitCode = 1; });
 let altServer = null;
 try {
