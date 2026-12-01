@@ -130,6 +130,7 @@
     let frameId;
     const reactor = el('jarvisReactorCanvas');
     if (!reactor) return;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     function frame() {
       phase += J.state === 'thinking' ? 0.08 : J.state === 'speaking' ? 0.06 : 0.025;
       const canvas = el('jarvisReactorCanvas');
@@ -200,7 +201,7 @@
     }
     let visible = false;
     function syncAnimation() {
-      if (visible && !document.hidden) {
+      if (visible && !document.hidden && !reducedMotion.matches) {
         if (frameId === undefined) frameId = requestAnimationFrame(frame);
       } else if (frameId !== undefined) {
         cancelAnimationFrame(frameId);
@@ -212,6 +213,7 @@
       syncAnimation();
     }).observe(reactor);
     document.addEventListener('visibilitychange', syncAnimation);
+    reducedMotion.addEventListener('change', syncAnimation);
   }
 
   // ---- Audio Playback / TTS ----
@@ -1221,14 +1223,17 @@
       if (!r.ok || !d.ok) throw new Error(d.error || 'Call prep failed');
 
       if (el('jarvisCallPrepOutput')) {
-        el('jarvisCallPrepOutput').classList.remove('hidden');
-        el('jarvisCallPrepOutput').innerHTML = `
+        const callOut = el('jarvisCallPrepOutput');
+        callOut.classList.remove('hidden');
+        callOut.innerHTML = `
           <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-white/10">
             <span class="text-[10px] font-mono text-emerald-300">✓ Saved: ${esc(d.briefingPath || '')}</span>
-            ${d.suggestedView ? `<button class="pillbtn !text-[10px]" onclick="show('${escAttr(d.suggestedView)}')">OPEN ${esc(d.suggestedView.toUpperCase())} →</button>` : ''}
+            ${d.suggestedView ? `<button class="pillbtn !text-[10px]" data-open-view="${escAttr(d.suggestedView)}">OPEN ${esc(d.suggestedView.toUpperCase())} →</button>` : ''}
           </div>
           <div class="text-xs leading-relaxed text-slate-200">${typeof renderMarkdown === 'function' ? renderMarkdown(d.markdown || '') : esc(d.markdown || '')}</div>
         `;
+        const openViewBtn = callOut.querySelector('[data-open-view]');
+        if (openViewBtn) openViewBtn.onclick = () => show(openViewBtn.dataset.openView);
       }
       if (startFocus) {
         if (el('jarvisFocusTarget')) el('jarvisFocusTarget').value = `Call: ${topic}`;
@@ -1283,9 +1288,10 @@
       const mm = String(Math.floor(rem / 60)).padStart(2, '0');
       const ss = String(rem % 60).padStart(2, '0');
       if (el('jarvisFocusStatus')) {
+        el('jarvisFocusStatus').classList.toggle('focus-locked', active);
         el('jarvisFocusStatus').innerHTML = active
           ? `<span class="text-emerald-300 font-bold">● LOCKED ${mm}:${ss}</span> · ${esc(J.focus.target)} · target: <b>${esc(J.focus.lockedView)}</b> · drifts: <b class="${J.focus.drifts ? 'text-rose-400' : 'text-slate-300'}">${J.focus.drifts || 0}</b>`
-          : `<span class="text-slate-500">○ Focus Lock Idle</span>`;
+          : `<span class="text-slate-400">○ Focus Lock Idle</span>`;
       }
       if (el('jarvisTopFocus')) {
         el('jarvisTopFocus').textContent = active ? `🔒 ${mm}:${ss}` : '';
@@ -1572,10 +1578,14 @@
       <p class="text-[11px] font-mono text-slate-500 truncate">${esc(t.path || '')}</p>
       <p class="text-xs text-slate-300 mt-2 leading-relaxed">${esc(t.summary || '(no summary)')}</p>
       <div class="flex flex-wrap gap-2 mt-3">
-        <button id="jarvisDraftTowerBtn" class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black" onclick="jarvisDraftCityFollowup('${escAttr(t.id)}')">✍ DRAFT FOLLOW-UP</button>
-        <button class="pillbtn !text-cyan-300 !border-cyan-500/40" onclick="runJarvisCommand('Analyze ${escAttr(t.title)} and summarize what needs attention.')">🎙 ASK JARVIS</button>
+        <button id="jarvisDraftTowerBtn" class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black" data-city-draft="${escAttr(t.id)}">✍ DRAFT FOLLOW-UP</button>
+        <button class="pillbtn !text-cyan-300 !border-cyan-500/40" data-city-ask="${escAttr(t.title)}">🎙 ASK JARVIS</button>
       </div>
     `;
+    const draftBtn = box.querySelector('[data-city-draft]');
+    if (draftBtn) draftBtn.onclick = () => jarvisDraftCityFollowup(draftBtn.dataset.cityDraft);
+    const askBtn = box.querySelector('[data-city-ask]');
+    if (askBtn) askBtn.onclick = () => runJarvisCommand(`Analyze ${askBtn.dataset.cityAsk} and summarize what needs attention.`);
   }
 
   function cityEmptyState() {
@@ -1593,6 +1603,31 @@
 
   function syncCitySelection() {
     const visible = filteredTowers();
+    const group = el('jarvisTowerButtons');
+    const focusedId = document.activeElement?.dataset.towerId;
+    const buttons = visible.map(tower => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pillbtn';
+      button.dataset.towerId = tower.id;
+      button.textContent = tower.title || tower.id;
+      button.onclick = () => selectCityTower(tower);
+      return button;
+    });
+    const current = buttons.find(button => button.dataset.towerId === focusedId) || buttons[0];
+    for (const button of buttons) button.tabIndex = button === current ? 0 : -1;
+    group.replaceChildren(...buttons);
+    if (focusedId !== undefined) current?.focus();
+    group.onkeydown = event => {
+      const direction = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1}[event.key];
+      const index = buttons.indexOf(event.target);
+      if (!direction || index < 0) return;
+      event.preventDefault();
+      const next = buttons[(index + direction + buttons.length) % buttons.length];
+      event.target.tabIndex = -1;
+      next.tabIndex = 0;
+      next.focus();
+    };
     const selected = visible.find(tower => tower.id === J.citySelected?.id) ||
       visible.find(tower => tower.status === 'quiet') || visible[0];
     if (selected) return selectCityTower(selected);
@@ -1653,11 +1688,17 @@
         </div>
         <div class="text-xs text-slate-300 mt-1.5 leading-relaxed">${typeof renderMarkdown === 'function' ? renderMarkdown(dr.draft || '') : esc(dr.draft || '')}</div>
         <div class="flex gap-2 mt-2">
-          <button class="pillbtn !text-[10px]" onclick="speakJarvisText(this.closest('.card').innerText)">🔊 READ</button>
-          <button class="pillbtn !text-[10px] !text-red-300" onclick="jarvisDeleteDraft('${escAttr(dr.id)}')">✕ DISMISS</button>
+          <button class="pillbtn !text-[10px]" data-draft-read="1">🔊 READ</button>
+          <button class="pillbtn !text-[10px] !text-red-300" data-draft-delete="${escAttr(dr.id)}">✕ DISMISS</button>
         </div>
       </div>
     `).join('');
+    box.querySelectorAll('[data-draft-read]').forEach(btn => {
+      btn.onclick = () => speakJarvisText(btn.closest('.card').innerText);
+    });
+    box.querySelectorAll('[data-draft-delete]').forEach(btn => {
+      btn.onclick = () => jarvisDeleteDraft(btn.dataset.draftDelete);
+    });
   }
 
   window.jarvisDraftCityFollowup = async function (nodeId) {

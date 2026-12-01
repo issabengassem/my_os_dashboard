@@ -339,18 +339,70 @@ def _handle_request(req: dict) -> dict:
     return {"ok": False, "error": f"Unknown op: {op}"}
 
 
+_CANCEL_LOCK = Lock()
+_CANCELLED_IDS: set[int] = set()
+
+
+def _mark_cancelled(req_id) -> None:
+    if req_id is None:
+        return
+    with _CANCEL_LOCK:
+        _CANCELLED_IDS.add(req_id)
+        if len(_CANCELLED_IDS) > 512:
+            # Keep memory bounded while retaining recent cancellation IDs
+            oldest = list(_CANCELLED_IDS)[:256]
+            for old_id in oldest:
+                _CANCELLED_IDS.discard(old_id)
+
+
+def _consume_cancelled(req_id) -> bool:
+    if req_id is None:
+        return False
+    with _CANCEL_LOCK:
+        if req_id in _CANCELLED_IDS:
+            _CANCELLED_IDS.discard(req_id)
+            return True
+    return False
+
+
 def _serve_loop() -> int:
+    import queue
     import threading
-    threading.Thread(target=_prewarm_worker, daemon=True).start()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        req_id = None
+
+    work_q: queue.Queue = queue.Queue()
+
+    def _stdin_reader() -> None:
         try:
-            req = json.loads(line)
-            req_id = req.get("id")
-            res = _handle_request(req)
+            for raw_line in sys.stdin:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                try:
+                    req = json.loads(line)
+                except Exception as exc:
+                    work_q.put((None, {"_parse_error": str(exc)}))
+                    continue
+                if isinstance(req, dict) and req.get("op") == "cancel":
+                    _mark_cancelled(req.get("cancelId"))
+                    continue
+                work_q.put((req.get("id") if isinstance(req, dict) else None, req))
+        finally:
+            work_q.put((None, None))
+
+    threading.Thread(target=_prewarm_worker, daemon=True).start()
+    threading.Thread(target=_stdin_reader, daemon=True).start()
+
+    while True:
+        req_id, req = work_q.get()
+        if req is None:
+            break
+        try:
+            if isinstance(req, dict) and "_parse_error" in req:
+                res = {"ok": False, "error": req["_parse_error"]}
+            elif _consume_cancelled(req_id):
+                res = {"ok": False, "cancelled": True, "error": "Cancelled"}
+            else:
+                res = _handle_request(req)
         except Exception as exc:
             res = {"ok": False, "error": str(exc)}
         res["id"] = req_id

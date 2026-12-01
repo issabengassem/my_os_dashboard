@@ -78,7 +78,7 @@ def run():
         page.wait_for_function("Object.values(n8nLatestExecs).some(run => run.id)", timeout=25000)
         selected = page.evaluate("Object.entries(n8nLatestExecs).map(([workflowId, run]) => [workflowId, String(run.id)])")
         for workflow_id, execution_id in selected:
-            button = page.locator(f'#wfGrid button[onclick="openRedactedPayload(\'{workflow_id}\')"]')
+            button = page.locator(f'#wfGrid button[data-wf-action="redacted"][data-wf-id="{workflow_id}"]')
             if button.count() != 1:
                 continue
             card = button.locator("xpath=ancestor::div[contains(@class, 'card')][1]")

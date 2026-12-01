@@ -31,7 +31,7 @@ if (process.env.DASH_AUDIT_FIXTURE) {
     const command = args.at(-1);
     let value = '';
     let error = null;
-    if (command.includes('hermes serve --status')) {
+    if (command.includes('hermes serve --status') || command.includes('hermes-gateway')) {
       const probe = Number(fs.readFileSync(process.env.DASH_AUDIT_FIXTURE, 'utf8'));
       fs.writeFileSync(process.env.DASH_AUDIT_FIXTURE, String(probe + 1));
       if (probe < 2) value = '1 hermes serve process running\n PID 123';

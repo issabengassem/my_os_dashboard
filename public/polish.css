@@ -1166,3 +1166,35 @@ div[id*="Modal"] > div[class*="card"] {
 .media-preview-missing { display: block; padding: .3rem; text-align: center; font-size: .67rem; color: #cbd5e1; }
 #activityViewport { --border: rgba(255, 255, 255, .1); }
 @media (max-width: 640px) { #costTotal, #costWeek, #costDay { font-size: clamp(.7rem, 3.2vw, 1rem); } }
+@media (max-width: 768px) {
+  #app-shell :is(#sidebar .navbtn, #topbar .navbtn, #menuBtn, #sidebarCloseBtn,
+    #sidebar [onclick="openSettings()"], #topbar [data-view="activity"],
+    #skillMicBtn, #chatMicBtn, #chatQuoteClearBtn, #sendBtn, #wfSearchClear,
+    [onclick="openConnectionsModal()"], [onclick="toggleDesignFullscreen()"],
+    [aria-label="Collapse inspector"]),
+  #tokenBanner [onclick="dismissTokenBanner()"],
+  #settingsModal [aria-label="Close settings"],
+  .overlay-dismiss,
+  #wfTriggerModal .overlay-dismiss {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+  #wfSearchInput { min-height: 44px; padding-right: 3.25rem; }
+}
+#jarvisTowerButtons:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#jarvisTowerButtons:focus-within { display: flex; flex-wrap: wrap; gap: .25rem; padding: .5rem; }
+
+#jarvisFocusStatus { transition: box-shadow var(--motion-control) var(--motion-ease); }
+#jarvisFocusStatus.focus-locked { box-shadow: 0 1px 0 rgba(52, 211, 153, .4); }
+
+@media (hover: hover) {
+  #jarvisPrepTopic:hover:not(:focus), #jarvisFocusTarget:hover:not(:focus) {
+    border-color: var(--border-highlight) !important;
+  }
+}

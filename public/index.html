@@ -395,7 +395,7 @@
     <button onclick="openTokenBannerPrompt()"
       class="bg-black/20 hover:bg-black/40 text-black font-bold text-xs px-3 py-1.5 rounded-lg transition">Enter
       Token</button>
-    <button onclick="dismissTokenBanner()" class="text-black/60 hover:text-black text-lg leading-none px-1">✕</button>
+    <button aria-label="Dismiss token banner" onclick="dismissTokenBanner()" class="text-black/60 hover:text-black text-lg leading-none px-1">✕</button>
   </div>
 
   <div id="app-shell" class="flex overflow-hidden">
@@ -410,7 +410,7 @@
           </div>
           <div>
             <p class="text-[13px] font-bold text-white leading-none">Agentic OS</p>
-            <p class="text-[10px] tracking-[.25em] text-slate-500 font-mono mt-1">JARVIS · HUB</p>
+            <p class="text-[10px] tracking-[.25em] text-slate-400 font-mono mt-1">JARVIS · HUB</p>
           </div>
         </div>
         <div class="flex items-center gap-1">
@@ -435,7 +435,7 @@
         <button class="navbtn" data-view="terminal"><span>>_</span> Terminal</button>
       </nav>
 
-      <p class="px-5 mt-5 mb-2 text-[10px] tracking-[.25em] text-slate-600 font-mono">AGENTS</p>
+      <p class="px-5 mt-5 mb-2 text-[10px] tracking-[.25em] text-slate-400 font-mono">AGENTS</p>
       <div class="px-3 space-y-2">
         <button data-view="agent"
           class="navbtn goldbtn !justify-center !text-[13px] rounded-lg py-2.5">HERMES-AGENT</button>
@@ -447,7 +447,7 @@
             I</div>
           <div>
             <p class="text-xs font-bold text-white leading-none">ISSA</p>
-            <p class="text-[10px] font-mono text-slate-500 mt-0.5">LOCAL</p>
+            <p class="text-[10px] font-mono text-slate-400 mt-0.5">LOCAL</p>
           </div>
         </div>
       </div>
@@ -460,8 +460,8 @@
         class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-edge bg-[#0a0e0e]/90 z-30">
         <div class="flex items-center gap-2 min-w-0">
           <button id="menuBtn" class="lg:hidden pillbtn" onclick="toggleMobileSidebar()" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
-          <span class="text-sm text-slate-300">Operator</span><span class="text-slate-600">/</span><span
-            class="text-sm text-slate-500">local</span>
+          <span class="text-sm text-slate-300">Operator</span><span class="text-slate-400">/</span><span
+            class="text-sm text-slate-400">local</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap justify-end">
           <span id="jarvisTopFocus" onclick="show('jarvis')"
@@ -507,22 +507,22 @@
           <div class="grid sm:grid-cols-3 gap-4 mt-4">
             <div class="statcard bg-gradient-to-br from-[#2a1608] to-[#120b06]">
               <p class="text-[10px] font-mono tracking-widest text-orange-300/70">⚡ VPS CHATS <span
-                  class="float-right text-slate-600">LIVE</span></p>
+                  class="float-right text-slate-400">LIVE</span></p>
               <p id="statVps" class="text-4xl font-extrabold text-orange-300 mt-1">…</p>
-              <p class="text-[11px] text-slate-500">answered via SSH · live</p>
+              <p class="text-[11px] text-slate-400">answered via SSH · live</p>
               <svg id="spark1" viewBox="0 0 200 36" class="absolute bottom-2 left-0 w-full h-9 opacity-80"></svg>
             </div>
             <div class="statcard bg-gradient-to-br from-[#0a241c] to-[#07110d]">
               <p class="text-[10px] font-mono tracking-widest text-emerald-300/70">✓ RUNS DONE <span
-                  class="float-right text-slate-600">LIVE</span></p>
+                  class="float-right text-slate-400">LIVE</span></p>
               <p id="statDoneH" class="text-4xl font-extrabold text-emerald-300 mt-1">…</p>
-              <p class="text-[11px] text-slate-500">successful runs · runs.log</p>
+              <p class="text-[11px] text-slate-400">successful runs · runs.log</p>
               <svg id="spark2" viewBox="0 0 200 36" class="absolute bottom-2 left-0 w-full h-9 opacity-80"></svg>
             </div>
             <div class="statcard bg-gradient-to-br from-[#1a1530] to-[#0c0a18]">
               <p class="text-[10px] font-mono tracking-widest text-violet-300/70">↗ ACTIVITY</p>
               <p id="statAct" class="text-4xl font-extrabold text-violet-200 mt-1">…</p>
-              <p class="text-[11px] text-slate-500">log lines · runs.log</p>
+              <p class="text-[11px] text-slate-400">log lines · runs.log</p>
               <svg id="spark3" viewBox="0 0 200 36" class="absolute bottom-2 left-0 w-full h-9 opacity-80"></svg>
             </div>
           </div>
@@ -688,15 +688,15 @@
           <!-- Telemetry Strip -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
             <div class="card p-3 border-l-2 border-l-cyan-400">
-              <p class="text-[10px] font-mono text-slate-500">LOCAL CPU</p>
+              <p class="text-[10px] font-mono text-slate-400">LOCAL CPU</p>
               <p id="jTelCpu" class="text-sm font-bold text-white font-mono mt-0.5">…</p>
             </div>
             <div class="card p-3 border-l-2 border-l-emerald-400">
-              <p class="text-[10px] font-mono text-slate-500">SYSTEM MEMORY</p>
+              <p class="text-[10px] font-mono text-slate-400">SYSTEM MEMORY</p>
               <p id="jTelRam" class="text-sm font-bold text-emerald-300 font-mono mt-0.5">…</p>
             </div>
             <div class="card p-3 border-l-2 border-l-gold">
-              <p class="text-[10px] font-mono text-slate-500">AUDIO ENGINE &amp; KEYS</p>
+              <p class="text-[10px] font-mono text-slate-400">AUDIO ENGINE &amp; KEYS</p>
               <p id="jTelAudio" class="text-[11px] font-bold text-gold font-mono mt-0.5 break-words">Checking…</p>
               <button id="jarvisSherpaBtn" type="button" onclick="prepareJarvisSherpaWake()"
                 class="hidden mt-1.5 text-[10px] font-mono px-2 py-0.5 rounded border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 transition">⬇ Cache Sherpa ONNX (13 MB)</button>
@@ -711,7 +711,7 @@
                   <canvas id="jarvisReactorCanvas" class="w-[200px] h-[200px]"></canvas>
                   <button id="jarvisMicBtn" type="button" onclick="jarvisToggleMic('jarvis')"
                     class="absolute w-16 h-16 rounded-full border border-sky-400/50 bg-[#0b1316]/90 text-white text-xl grid place-items-center hover:border-gold hover:text-gold transition shadow-xl"
-                    title="Click to Speak (Local Whisper)">🎙</button>
+                    aria-label="Start or stop Jarvis voice session" title="Click to Speak (Local Whisper)">🎙</button>
                 </div>
                 <div class="flex-1 min-w-0 w-full space-y-2.5">
                   <div class="flex flex-wrap gap-2">
@@ -721,7 +721,7 @@
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     <div>
-                      <label class="block text-[10px] font-mono text-slate-500 mb-1">VOICE PROVIDER</label>
+                      <label class="block text-[10px] font-mono text-slate-400 mb-1">VOICE PROVIDER</label>
                       <select id="jarvisTtsProvider" onchange="setJarvisTtsProvider(this.value)"
                         class="w-full px-2.5 py-1.5 text-xs font-mono">
                         <option value="auto">Auto (Local → ElevenLabs → HeyGen)</option>
@@ -733,14 +733,14 @@
                       </select>
                     </div>
                     <div>
-                      <label class="block text-[10px] font-mono text-slate-500 mb-1">VOICE</label>
+                      <label class="block text-[10px] font-mono text-slate-400 mb-1">VOICE</label>
                       <select id="jarvisTtsVoice" onchange="setJarvisTtsVoice(this.value)"
                         class="w-full px-2.5 py-1.5 text-xs font-mono">
                         <option value="Microsoft David Desktop">Microsoft David (Local Offline)</option>
                       </select>
                     </div>
                     <div>
-                      <label class="block text-[10px] font-mono text-slate-500 mb-1">EARS (STT)</label>
+                      <label class="block text-[10px] font-mono text-slate-400 mb-1">EARS (STT)</label>
                       <select id="jarvisSttMode" onchange="setJarvisSttMode(this.value)"
                         class="w-full px-2.5 py-1.5 text-xs font-mono">
                         <option value="whisper">Local Whisper Tiny (~1.2s · Fastest)</option>
@@ -749,7 +749,7 @@
                       </select>
                     </div>
                     <div>
-                      <label class="block text-[10px] font-mono text-slate-500 mb-1">BRAIN TARGET</label>
+                      <label class="block text-[10px] font-mono text-slate-400 mb-1">BRAIN TARGET</label>
                       <select id="jarvisBrainMode" onchange="setJarvisBrainMode(this.value)"
                         class="w-full px-2.5 py-1.5 text-xs font-mono">
                         <option value="deepseek" selected>DeepSeek Direct</option>
@@ -763,7 +763,7 @@
                     </div>
                   </div>
                   <div class="text-[11px] font-mono text-slate-400 bg-black/40 border border-edge rounded-lg px-3 py-2">
-                    <span class="text-slate-500">HEARD:</span> <span id="jarvisLastHeard" class="text-slate-200">Click the reactor mic or enable Wake Word…</span>
+                    <span class="text-slate-400">HEARD:</span> <span id="jarvisLastHeard" aria-live="polite" class="text-slate-200">Click the reactor mic or enable Wake Word…</span>
                   </div>
                 </div>
               </div>
@@ -840,6 +840,7 @@
             <div class="grid lg:grid-cols-[1.4fr_1fr] gap-4 mt-4">
               <div class="rounded-xl overflow-hidden border border-edge bg-[#05080b]">
                 <canvas id="jarvisCityCanvas" class="w-full h-[340px] block"></canvas>
+                <div id="jarvisTowerButtons" role="group" aria-label="Jarvis City towers"></div>
               </div>
               <div class="space-y-3">
                 <div id="jarvisCityInspector" class="card p-3.5 border border-edge">
@@ -1048,9 +1049,7 @@
             </div>
           </div>
           <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">CATEGORIES · MEMORY.md</h3>
-          <div id="memSections" class="grid sm:grid-cols-2 gap-3">
-            <div class="text-sm text-slate-600">loading…</div>
-          </div>
+          <div id="memSections" class="grid sm:grid-cols-2 gap-3"></div>
         </section>
 
         <!-- ===== VIEW: SECOND BRAIN (3D Knowledge Map) ===== -->
@@ -1118,8 +1117,8 @@
               <div class="flex items-center gap-2 text-slate-400">
                 <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
                 <span>LIVE WEBGL 3D ORBIT VIEW</span>
-                <span class="text-slate-600">·</span>
-                <span class="text-slate-500 hidden sm:inline">Drag to rotate · Scroll to zoom · Click nodes to view
+                <span class="text-slate-400">·</span>
+                <span class="text-slate-400 hidden sm:inline">Drag to rotate · Scroll to zoom · Click nodes to view
                   note</span>
               </div>
               <div class="flex items-center gap-2">
@@ -1341,11 +1340,11 @@
             <button class="pillbtn shrink-0" onclick="spinBtn(this,()=>loadCron(true))">⟳ REFRESH</button>
           </div>
           <div id="cronSched" class="card p-4 mt-4 text-sm font-mono text-slate-400">loading…</div>
-          <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">SCHEDULED JOBS</h3>
+          <h3 class="text-xs font-mono tracking-widest text-slate-400 mt-4 mb-2">SCHEDULED JOBS</h3>
           <div id="cronJobs" class="grid gap-3">
-            <div class="text-sm text-slate-600">loading…</div>
+            <div class="text-sm text-slate-400">loading…</div>
           </div>
-          <h3 class="text-xs font-mono tracking-widest text-slate-500 mt-4 mb-2">RECENT RUNS</h3>
+          <h3 class="text-xs font-mono tracking-widest text-slate-400 mt-4 mb-2">RECENT RUNS</h3>
           <div class="card overflow-hidden">
             <p id="cronHistoryState" role="status" class="px-4 pt-3 text-xs text-slate-400"></p>
             <div id="cronRuns" class="p-4 font-mono text-xs leading-relaxed">loading.</div>
@@ -1367,7 +1366,7 @@
                 <input id="wfSearchInput" type="text" placeholder="Search workflow name..."
                   oninput="onWfSearch(this.value)"
                   class="bg-black/60 border border-edge rounded-lg pl-8 pr-7 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-gold w-44 sm:w-56 placeholder:text-slate-600 transition">
-                <button id="wfSearchClear" class="hidden absolute right-2 text-xs text-slate-500 hover:text-white"
+                <button aria-label="Clear workflow search" id="wfSearchClear" class="hidden absolute right-2 text-xs text-slate-500 hover:text-white"
                   onclick="clearWfSearch()">✕</button>
               </div>
               <!-- Filter -->
@@ -1466,7 +1465,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-gold animate-pulse"></span>
                   <h3 id="trigModalTitle" class="font-bold text-white text-sm">Instant Execution (Run Now)</h3>
                 </div>
-                <button class="pillbtn hover:!text-red-300" onclick="closeTriggerModal()">✕</button>
+                <button aria-label="Close workflow trigger" class="overlay-dismiss pillbtn hover:!text-red-300" onclick="closeTriggerModal()">✕</button>
               </div>
               <p id="trigModalSubtitle" class="text-xs font-mono text-cyan-300/80 mb-2">Endpoint: /webhook/...</p>
               <div class="p-2.5 mb-3 rounded-lg bg-white/5 border border-edge text-[11px] text-slate-300">
@@ -1630,8 +1629,7 @@
                   <h2 class="text-sm font-bold text-white tracking-tight leading-none">Website OS</h2>
                   <select id="wSiteSelect" onchange="onSiteSelectChange(this.value)"
                     class="bg-black/60 border border-edge rounded px-2 py-0.5 text-[11px] font-mono text-gold focus:outline-none focus:border-gold">
-                    <option value="issa-ai" selected>ISSA+AI</option>
-                    <option value="tuiglo-store">Tuiglo Store (Netlify)</option>
+                    <option value="" disabled selected>Loading…</option>
                   </select>
                 </div>
                 <p id="wActiveSiteTagline" class="text-[10px] font-mono text-slate-500 mt-0.5">Kernel / Agent Systems —
@@ -2522,7 +2520,7 @@
               <div class="flex items-center gap-1 text-slate-400 pl-1 shrink-0">
                 <button onclick="openConnectionsModal()" title="Connections &amp; API Keys"
                   class="p-1.5 rounded-lg hover:bg-white/5 hover:text-white transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
                     </path>
@@ -2530,7 +2528,7 @@
                 </button>
                 <button onclick="toggleDesignFullscreen()" title="Toggle Fullscreen"
                   class="p-1.5 rounded-lg hover:bg-white/5 hover:text-white transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4">
                     </path>
@@ -3144,7 +3142,7 @@
                   class="text-[10px] font-mono text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/30">Kie.ai
                   Engine</span>
               </div>
-              <button onclick="closeAssetModal()" class="text-slate-400 hover:text-white">✕</button>
+              <button aria-label="Close asset replacement" onclick="closeAssetModal()" class="overlay-dismiss text-slate-400 hover:text-white">✕</button>
             </div>
 
             <!-- Provider Selection Pills (Kie.ai & Higgsfield) -->
@@ -3245,7 +3243,7 @@
           <div class="card w-full max-w-[calc(100vw-32px)] sm:max-w-md p-4 sm:p-5 border-edge space-y-4 bg-[#0d1214]">
             <div class="flex items-center justify-between border-b border-edge pb-3">
               <h3 class="font-bold text-white text-base">Create New Website</h3>
-              <button onclick="closeNewSiteModal()" class="text-slate-400 hover:text-white">✕</button>
+              <button aria-label="Close new site dialog" onclick="closeNewSiteModal()" class="overlay-dismiss text-slate-400 hover:text-white">✕</button>
             </div>
 
             <div>
@@ -3797,26 +3795,13 @@
       $('sidebarBackdrop').classList.add('open');
       sidebar.inert = false;
       $('menuBtn').setAttribute('aria-expanded', 'true');
-      $('app-main').inert = true;
-      $('topbar').inert = true;
-      const focusClose = () => {
-        if (sidebar.classList.contains('open') && !sidebar.contains(document.activeElement)) {
-          $('sidebarCloseBtn').focus({ preventScroll: true });
-        }
-      };
-      // The drawer can still be transitioning from its old viewport state
-      // when the menu is opened immediately after a resize.
-      requestAnimationFrame(focusClose);
-      const panelTime = parseFloat(getComputedStyle(sidebar).getPropertyValue('--motion-panel'));
-      setTimeout(() => requestAnimationFrame(focusClose), panelTime);
+      openOverlay('sidebar', closeMobileSidebar);
     }
     function closeMobileSidebar(restoreFocus = true) {
       if (!$('sidebar').classList.contains('open')) return;
       $('sidebar').classList.remove('open');
       $('sidebarBackdrop').classList.remove('open');
-      $('app-main').inert = false;
-      $('topbar').inert = false;
-      if (restoreFocus) $('menuBtn').focus({ preventScroll: true });
+      closeOverlay('sidebar', restoreFocus);
       $('sidebar').setAttribute('inert', '');
       $('menuBtn').setAttribute('aria-expanded', 'false');
     }
@@ -3892,12 +3877,31 @@
     /* rail dots = real VPS sessions, clickable */
     function paintRail(chats) {
       const el = $('raildots'); if (!el) return; const list = (chats || []).slice(0, 22);
-      el.innerHTML = list.length ? list.map(c => `<div onclick="openSession('${escAttr(c.id)}')" title="${escAttr(c.title || c.id)} · ${escAttr(c.age || '')}" class="w-8 h-8 rounded border border-gold/30 bg-gold/10 grid place-items-center text-[9px] text-gold cursor-pointer hover:bg-gold/25">◍</div>`).join('') : '<div class="text-[9px] text-slate-600 font-mono">none</div>';
+      if (!el.dataset.boundRail) {
+        el.dataset.boundRail = '1';
+        el.addEventListener('click', ev => {
+          const item = ev.target.closest('[data-session-id]');
+          if (item) openSession(item.dataset.sessionId);
+        });
+      }
+      el.innerHTML = list.length ? list.map(c => `<div data-session-id="${escAttr(c.id)}" title="${escAttr(c.title || c.id)} · ${escAttr(c.age || '')}" class="w-8 h-8 rounded border border-gold/30 bg-gold/10 grid place-items-center text-[9px] text-gold cursor-pointer hover:bg-gold/25">◍</div>`).join('') : '<div class="text-[9px] text-slate-600 font-mono">none</div>';
     }
 
     /* skills — loaded live via /api/skills */
     function paintSkills() {
-      $('skillsGrid').innerHTML = SKILLS.length ? SKILLS.map((s, i) => `
+      const grid = $('skillsGrid');
+      if (grid && !grid.dataset.boundSkills) {
+        grid.dataset.boundSkills = '1';
+        grid.addEventListener('click', ev => {
+          const btn = ev.target.closest('[data-skill-action]');
+          if (!btn) return;
+          const act = btn.dataset.skillAction;
+          if (act === 'run') runSkill(Number(btn.dataset.skillIndex), btn);
+          else if (act === 'docs') viewSkillDocs(btn.dataset.skillSlug);
+          else if (act === 'copy') copySkillCmd(btn.dataset.skillSlug, btn);
+        });
+      }
+      grid.innerHTML = SKILLS.length ? SKILLS.map((s, i) => `
     <div class="card p-5 text-left hover:border-gold/50 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition group flex flex-col justify-between">
       <div>
         <div class="flex items-center justify-between gap-2">
@@ -3912,9 +3916,9 @@
           <input id="skillArg-${i}" type="text" placeholder="Prompt arguments (optional)..." class="w-full bg-black/40 border border-edge rounded px-2.5 py-1 text-xs text-slate-200 outline-none focus:border-gold/60"/>
         </div>
         <div class="mt-3 flex gap-2 flex-wrap">
-          <button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="runSkill(${i},this)">⚡ RUN SKILL</button>
-          <button class="pillbtn !text-cyan-300 !border-cyan-500/40 hover:!bg-cyan-500/10 transition" onclick="viewSkillDocs('${escAttr(s.slug)}')">📖 DOCS</button>
-          <button class="pillbtn" onclick="copySkillCmd('${escAttr(s.slug)}',this)">📋 COPY CLI</button>
+          <button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" data-skill-action="run" data-skill-index="${i}">⚡ RUN SKILL</button>
+          <button class="pillbtn !text-cyan-300 !border-cyan-500/40 hover:!bg-cyan-500/10 transition" data-skill-action="docs" data-skill-slug="${escAttr(s.slug)}">📖 DOCS</button>
+          <button class="pillbtn" data-skill-action="copy" data-skill-slug="${escAttr(s.slug)}">📋 COPY CLI</button>
         </div>
       </div>
     </div>
@@ -3965,7 +3969,7 @@
       $('skillDocsTitle').textContent = '/' + slug + ' · Documentation';
       showDashboardSkeleton('skillDocsBody', 'Loading skill documentation');
       $('skillDocsPath').textContent = '';
-      m.classList.remove('hidden');
+      openOverlay('skillDocsModal', closeSkillDocs);
       const runBtn = $('skillDocsRunBtn');
       if (runBtn) runBtn.onclick = () => { closeSkillDocs(); const idx = SKILLS.findIndex(s => s.slug === slug); if (idx >= 0) runSkill(idx, null); };
       try {
@@ -3980,7 +3984,7 @@
         $('skillDocsBody').textContent = 'Error: ' + e.message;
       }
     }
-    function closeSkillDocs() { const m = $('skillDocsModal'); if (m) m.classList.add('hidden'); }
+    function closeSkillDocs() { closeOverlay('skillDocsModal'); }
     function copySkillCmd(slug, btn) {
       const cmd = 'claude -p "/' + slug + '"'; const done = () => { const o = btn.innerHTML; btn.innerHTML = '✓ COPIED'; setTimeout(() => { btn.innerHTML = o; }, 2000); };
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(cmd).then(done).catch(() => fallbackCopy(cmd, done)); return; }
@@ -4198,7 +4202,7 @@
             </span>
             <div class="flex items-center gap-1.5 ml-2 shrink-0">
               <span class="text-[9px] ${m.isDaily ? 'text-amber-300 bg-amber-400/20 px-1.5 py-0.5 rounded border border-amber-400/40 font-bold' : 'text-slate-400'} font-mono">${esc(m.badge || 'Cloud')}</span>
-              ${isCustom ? `<span onclick="deleteCustomOrModel('${escAttr(m.id)}', event)" title="Remove custom model" class="text-[10px] text-slate-500 hover:text-red-400 px-1 cursor-pointer">✕</span>` : ''}
+              ${isCustom ? `<span data-delete-custom-model="${escAttr(m.id)}" title="Remove custom model" class="text-[10px] text-slate-500 hover:text-red-400 px-1 cursor-pointer">✕</span>` : ''}
             </div>
           </div>
         `;
@@ -4263,6 +4267,9 @@
       $('modelDrop').innerHTML = searchHeader + `<div class="max-h-[380px] overflow-y-auto space-y-1">` + orHtml + hermesHtml + `</div>` + effortHtml;
 
       // Event handlers
+      $('modelDrop').querySelectorAll('[data-delete-custom-model]').forEach(delBtn => {
+        delBtn.onclick = (ev) => deleteCustomOrModel(delBtn.dataset.deleteCustomModel, ev);
+      });
       $('modelDrop').querySelectorAll('.modelitem').forEach(x => {
         x.onclick = () => {
           setModel(x.dataset.m, x.dataset.provider);
@@ -4845,10 +4852,10 @@
         confirmResolve = res;
         $('confirmTitle').textContent = title; $('confirmMsg').textContent = msg;
         $('confirmYes').textContent = yesLabel || 'Confirm';
-        $('confirmModal').classList.remove('hidden');
+        openOverlay('confirmModal', () => settleConfirm(false));
       });
     }
-    function settleConfirm(v) { $('confirmModal').classList.add('hidden'); if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(v); } }
+    function settleConfirm(v) { closeOverlay('confirmModal'); if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(v); } }
     $('confirmNo').onclick = () => settleConfirm(false);
     $('confirmYes').onclick = () => settleConfirm(true);
 
@@ -4945,8 +4952,12 @@
       }
     }
 
+    let memSectionsLoaded = false;
     function loadMemory(fresh) {
       if (memoryRequest) return memoryRequest;
+      if (!memSectionsLoaded && $('memSections')) {
+        showDashboardSkeleton('memSections', 'Loading memory categories', 'cards', 4);
+      }
       memoryRequest = (async () => {
         try {
           const response = await api('/api/memory' + (fresh ? '?fresh=1' : ''));
@@ -4959,6 +4970,7 @@
           ).join('');
           $('memSections').innerHTML = (data.sections || []).map(section => `<div class="card p-3.5"><p class="font-mono text-[11px] text-gold">## ${esc(section.title)}</p><p class="text-sm text-slate-400 mt-1">${esc(section.preview)}</p></div>`).join('') ||
             (['ready', 'empty'].includes(memCache['MEMORY.md']?.state) ? '<p>No sections in MEMORY.md.</p>' : '<p>Memory categories unavailable.</p>');
+          memSectionsLoaded = true;
         } catch (error) {
           const detail = 'Could not refresh memory. ' + (error.message || 'Check the dashboard connection and retry.');
           memCache = Object.fromEntries(Object.values(memoryNames).map(name => {
@@ -4966,6 +4978,9 @@
             return [name, { ...old, state: old.content !== undefined ? 'stale' : 'error', detail }];
           }));
           $('memProvider').textContent = 'Unavailable';
+          if (!memSectionsLoaded && $('memSections')) {
+            $('memSections').innerHTML = dashboardEmpty('Memory categories unavailable.', 'Retry', 'loadMemory(true)');
+          }
         }
       })().finally(() => {
         memoryRequest = null;
@@ -4999,6 +5014,26 @@
           stale: 'History is stale · refresh failed' + (historyTime ? ' · Last loaded ' + historyTime : ''),
           error: 'History could not be loaded from Hermes.'
         }[d.historyState] || '';
+        const cronJobsEl = $('cronJobs');
+        if (cronJobsEl && !cronJobsEl.dataset.boundCron) {
+          cronJobsEl.dataset.boundCron = '1';
+          cronJobsEl.addEventListener('click', ev => {
+            const btn = ev.target.closest('[data-cron-action]');
+            if (!btn) return;
+            if (btn.dataset.cronAction === 'trigger') triggerCron(btn.dataset.cronId, btn.dataset.cronName, btn);
+            else if (btn.dataset.cronAction === 'log') openLogModal(btn.dataset.cronId, btn.dataset.cronName, btn.dataset.cronExec || '');
+          });
+        }
+        const cronRunsEl = $('cronRuns');
+        if (cronRunsEl && !cronRunsEl.dataset.boundCron) {
+          cronRunsEl.dataset.boundCron = '1';
+          cronRunsEl.addEventListener('click', ev => {
+            const btn = ev.target.closest('[data-cron-action]');
+            if (btn && btn.dataset.cronAction === 'log') {
+              openLogModal(btn.dataset.cronId, btn.dataset.cronName || 'Execution', btn.dataset.cronExec || '');
+            }
+          });
+        }
         $('cronJobs').innerHTML = (d.jobs || []).map(j => {
           const schedText = String(j.schedule || '').replace(/^every\s+(\d+)m$/, (_, m) => {
             const mins = parseInt(m, 10);
@@ -5012,8 +5047,8 @@
       </div>
       <p class="text-[11px] font-mono text-slate-500 mt-2">next <b class="text-slate-300">${escAttr(j.next || '?')}</b> · last <b class="text-slate-300">${escAttr(j.last || '?')}</b>${j.script ? ' · <span class="text-slate-600">' + escAttr(j.script) + '</span>' : ''}</p>
       <div class="mt-2.5 flex gap-2">
-        <button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" onclick="triggerCron('${escAttr(j.id)}','${escAttr(j.name || j.id)}',this)">▶ RUN NOW</button>
-        <button class="pillbtn" onclick="openLogModal('${escAttr(j.id)}','${escAttr(j.name || j.id)}')">📄 VIEW LOG</button>
+        <button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition" data-cron-action="trigger" data-cron-id="${escAttr(j.id)}" data-cron-name="${escAttr(j.name || j.id)}">▶ RUN NOW</button>
+        <button class="pillbtn" data-cron-action="log" data-cron-id="${escAttr(j.id)}" data-cron-name="${escAttr(j.name || j.id)}">📄 VIEW LOG</button>
       </div>
     </div>`;
         }).join('') || dashboardEmpty('No scheduled jobs.', 'Refresh schedule', 'loadCron(true)');
@@ -5022,7 +5057,7 @@
           <span class="text-slate-400">${escAttr(run.at && new Date(run.at).toLocaleString())}</span>
           <span class="${run.status === 'failed' ? 'text-red-300' : 'text-emerald-300'}">${escAttr(run.status)}</span>
           <span>${escAttr(jobNames.get(run.job) || run.job)}</span>
-          <button class="pillbtn ml-auto" onclick="openLogModal('${escAttr(run.job)}','Execution','${escAttr(run.id)}')">View Log</button>
+          <button class="pillbtn ml-auto" data-cron-action="log" data-cron-id="${escAttr(run.job)}" data-cron-name="Execution" data-cron-exec="${escAttr(run.id)}">View Log</button>
         </div>`).join('') || dashboardEmpty(d.historyState === 'error' ? 'Run history unavailable.' : 'No recorded runs to display.', 'Refresh runs', 'loadCron(true)');
         cronLoaded = true;
       } catch (e) {
@@ -5191,6 +5226,20 @@
       }
 
       const storedRuns = getStoredRuns();
+      const wfGridEl = $('wfGrid');
+      if (wfGridEl && !wfGridEl.dataset.boundWf) {
+        wfGridEl.dataset.boundWf = '1';
+        wfGridEl.addEventListener('click', ev => {
+          const btn = ev.target.closest('[data-wf-action]');
+          if (!btn || btn.disabled) return;
+          const act = btn.dataset.wfAction;
+          if (act === 'trigger') openTriggerModal(btn.dataset.wfId, btn.dataset.wfName, btn.dataset.wfHook, btn);
+          else if (act === 'internal') showInternalWfInfo(btn.dataset.wfId);
+          else if (act === 'toggle') toggleWf(btn.dataset.wfId, btn.dataset.wfName, btn.dataset.wfActive === 'true', btn);
+          else if (act === 'payload') openPayloadFor(btn.dataset.wfId, btn.dataset.wfName);
+          else if (act === 'redacted') openRedactedPayload(btn.dataset.wfId);
+        });
+      }
 
       $('wfGrid').innerHTML = wf.map(w => {
         const triggerBadge = w.hasWebhook
@@ -5200,8 +5249,8 @@
             : `<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-500">Internal</span>`);
 
         const triggerBtn = w.hasWebhook
-          ? `<button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition truncate" onclick="openTriggerModal('${escAttr(w.id)}','${escAttr(w.name)}','${escAttr(w.webhookPath || w.id)}',this)">▶ TRIGGER</button>`
-          : `<button class="pillbtn !text-slate-500 !border-edge opacity-70 truncate" title="Internal trigger only. Click to see instructions on adding a Webhook." onclick="showInternalWfInfo('${escAttr(w.id)}')">ⓘ INTERNAL</button>`;
+          ? `<button class="pillbtn !text-gold !border-gold/50 hover:!bg-gold hover:!text-black transition truncate" data-wf-action="trigger" data-wf-id="${escAttr(w.id)}" data-wf-name="${escAttr(w.name)}" data-wf-hook="${escAttr(w.webhookPath || w.id)}">▶ TRIGGER</button>`
+          : `<button class="pillbtn !text-slate-500 !border-edge opacity-70 truncate" title="Internal trigger only. Click to see instructions on adding a Webhook." data-wf-action="internal" data-wf-id="${escAttr(w.id)}">ⓘ INTERNAL</button>`;
 
         const stored = n8nLatestExecs[String(w.id)] || storedRuns[String(w.id)];
         let initialLastRun = '—';
@@ -5236,9 +5285,9 @@
       </div>
       <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
         ${triggerBtn}
-        <button class="pillbtn w-full ${w.active ? '!text-amber-300 !border-amber-500/50 hover:!bg-amber-500/20' : '!text-emerald-300 !border-emerald-500/50 hover:!bg-emerald-500/20'} transition font-mono text-[11px] truncate" title="${w.active ? 'Unpublish (Deactivate) — stops production triggers' : 'Publish (Activate) — makes triggers live'}" onclick="toggleWf('${escAttr(w.id)}','${escAttr(w.name)}',${w.active ? 'true' : 'false'},this)">${w.active ? '⏹ UNPUBLISH' : '🚀 PUBLISH'}</button>
-        <button class="pillbtn w-full truncate" onclick="openPayloadFor('${escAttr(w.id)}','${escAttr(w.name)}')">Last execution</button>
-        <button class="pillbtn w-full" ${n8nLatestExecs[String(w.id)]?.id ? '' : 'disabled'} onclick="openRedactedPayload('${escAttr(w.id)}')">Redacted payload</button>
+        <button class="pillbtn w-full ${w.active ? '!text-amber-300 !border-amber-500/50 hover:!bg-amber-500/20' : '!text-emerald-300 !border-emerald-500/50 hover:!bg-emerald-500/20'} transition font-mono text-[11px] truncate" title="${w.active ? 'Unpublish (Deactivate) — stops production triggers' : 'Publish (Activate) — makes triggers live'}" data-wf-action="toggle" data-wf-id="${escAttr(w.id)}" data-wf-name="${escAttr(w.name)}" data-wf-active="${w.active ? 'true' : 'false'}">${w.active ? '⏹ UNPUBLISH' : '🚀 PUBLISH'}</button>
+        <button class="pillbtn w-full truncate" data-wf-action="payload" data-wf-id="${escAttr(w.id)}" data-wf-name="${escAttr(w.name)}">Last execution</button>
+        <button class="pillbtn w-full" ${n8nLatestExecs[String(w.id)]?.id ? '' : 'disabled'} data-wf-action="redacted" data-wf-id="${escAttr(w.id)}">Redacted payload</button>
         ${n8nLatestExecs[String(w.id)]?.id ? '' : '<span class="text-[11px] text-slate-400 self-center">' +
           (executionSample === 'loading' ? 'Loading execution history…' : executionSample === 'error' ? 'Execution history unavailable.' : 'No execution in this sample.') + '</span>'}
       </div>
@@ -5283,9 +5332,9 @@ How to add a Webhook in n8n:
         source: 'Agentic OS',
         timestamp: new Date().toISOString()
       }, null, 2);
-      $('wfTriggerModal').classList.remove('hidden');
+      openOverlay('wfTriggerModal', closeTriggerModal);
       const inp = $('trigModalMsg');
-      setTimeout(() => { inp.focus(); inp.select(); }, 50);
+      inp.focus(); inp.select();
       inp.onkeydown = (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -5294,7 +5343,7 @@ How to add a Webhook in n8n:
       };
     }
     function closeTriggerModal() {
-      $('wfTriggerModal').classList.add('hidden');
+      closeOverlay('wfTriggerModal');
       pendingTriggerWf = null;
     }
 
@@ -5417,11 +5466,11 @@ How to add a Webhook in n8n:
           link.classList.add('hidden');
         }
       }
-      $('wfPayloadModal').classList.remove('hidden');
+      openOverlay('wfPayloadModal', closePayloadModal);
     }
     function closePayloadModal() {
       payloadRequest++;
-      $('wfPayloadModal').classList.add('hidden');
+      closeOverlay('wfPayloadModal');
     }
 
     function openPayloadFor(id, name) {
@@ -5477,47 +5526,78 @@ How to add a Webhook in n8n:
     }
 
     /* cron run-log viewer */
-    let logPoll = null, logJobId = null;
+    let logPollTimer = null, logAbort = null, logJobId = null;
     let logExecutionId;
+    function scheduleNextCronLogPoll() {
+      if (logPollTimer) { clearTimeout(logPollTimer); logPollTimer = null; }
+      const auto = $('logAuto');
+      if (!logJobId || (auto && !auto.checked)) return;
+      logPollTimer = setTimeout(() => {
+        logPollTimer = null;
+        if (logJobId && (!auto || auto.checked)) fetchCronLog();
+      }, 4000);
+    }
     async function fetchCronLog() {
       const job = logJobId;
       const execution = logExecutionId;
       if (!job) return;
+      if (logPollTimer) { clearTimeout(logPollTimer); logPollTimer = null; }
+      if (logAbort) { try { logAbort.abort(); } catch {} }
+      const ac = new AbortController();
+      logAbort = ac;
+      let shouldRepoll = true;
       try {
-        const r = await api('/api/cron/log/' + encodeURIComponent(job) + (execution ? '?execution=' + encodeURIComponent(execution) : '')); const d = await r.json();
-        if (logJobId !== job || logExecutionId !== execution) return;
+        const r = await api('/api/cron/log/' + encodeURIComponent(job) + (execution ? '?execution=' + encodeURIComponent(execution) : ''), { signal: ac.signal });
+        const d = await r.json();
+        if (ac.signal.aborted || logJobId !== job || logExecutionId !== execution) return;
         if (!d.ok) throw new Error(d.error || ('HTTP ' + r.status));
         if (d.execution) $('logTitle').textContent = 'Execution ' + d.execution.id + ' · ' + d.source;
         $('cronLogPre').textContent = d.log || '(empty)';
         $('cronLogPre').scrollTop = $('cronLogPre').scrollHeight;
         const st = $('logState');
-        if (d.completed === true) { st.textContent = d.execution?.status?.toUpperCase() || 'DONE'; st.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded border border-emerald-500/40 text-emerald-300'; if (logPoll) { clearInterval(logPoll); logPoll = null; } }
-        else { st.textContent = d.completed === false ? '● RUNNING' : '● LOG AVAILABLE'; st.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded border border-gold/50 text-gold'; }
+        if (d.completed === true) {
+          shouldRepoll = false;
+          st.textContent = d.execution?.status?.toUpperCase() || 'DONE';
+          st.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded border border-emerald-500/40 text-emerald-300';
+        } else {
+          st.textContent = d.completed === false ? '● RUNNING' : '● LOG AVAILABLE';
+          st.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded border border-gold/50 text-gold';
+        }
       } catch (error) {
-        if (logJobId !== job || logExecutionId !== execution) return;
+        if (error?.name === 'AbortError' || ac.signal.aborted || logJobId !== job || logExecutionId !== execution) return;
         if (error.status === 404) {
+          shouldRepoll = false;
           $('cronLogPre').textContent = error.message || 'No retained output for this execution.';
           setDashboardStatus('logState', 'No output');
-          clearInterval(logPoll);
-          logPoll = null;
           return;
         }
         $('cronLogPre').innerHTML = dashboardEmpty('Could not retrieve the execution log from Hermes.', 'Retry', 'fetchCronLog()');
         const st = $('logState'); st.textContent = '● ERROR'; st.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded border border-red-500/40 text-red-300';
+      } finally {
+        if (logAbort === ac) logAbort = null;
+        if (shouldRepoll && !ac.signal.aborted && logJobId === job && logExecutionId === execution) {
+          scheduleNextCronLogPoll();
+        }
       }
     }
     function openLogModal(id, name, execution = '') {
+      if (logPollTimer) { clearTimeout(logPollTimer); logPollTimer = null; }
+      if (logAbort) { try { logAbort.abort(); } catch {} logAbort = null; }
       logJobId = id;
       logExecutionId = execution;
       $('logTitle').textContent = 'Run log · ' + name;
       $('logState').className = 'text-[10px] font-mono px-1.5 py-0.5 rounded border border-edge text-slate-400';
       setDashboardStatus('logState', 'Checking');
       showDashboardSkeleton('cronLogPre', 'Loading execution log', 'lines', 4);
-      $('logModal').classList.remove('hidden'); fetchCronLog();
-      if (logPoll) clearInterval(logPoll);
-      logPoll = setInterval(() => { const a = $('logAuto'); if (a && a.checked && logJobId) fetchCronLog(); }, 4000);
+      openOverlay('logModal', closeLogModal);
+      fetchCronLog();
     }
-    function closeLogModal() { if (logPoll) { clearInterval(logPoll); logPoll = null; } logJobId = null; $('logModal').classList.add('hidden'); }
+    function closeLogModal() {
+      if (logPollTimer) { clearTimeout(logPollTimer); logPollTimer = null; }
+      if (logAbort) { try { logAbort.abort(); } catch {} logAbort = null; }
+      logJobId = null;
+      closeOverlay('logModal');
+    }
     function copyCronLog() {
       const t = $('cronLogPre').textContent || '';
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(() => { }); return; }
@@ -5603,7 +5683,7 @@ How to add a Webhook in n8n:
       })().finally(() => { vpsStatusRequest = null; });
       return vpsStatusRequest;
     }
-    setInterval(() => { if (!document.hidden) checkVps(); }, 15000);
+    setInterval(() => { if (!document.hidden) checkVps(); }, 60000);
     /* chat list refreshes itself every 60s (server-cached, cheap) — no reload needed */
     setInterval(() => { if (!document.hidden && currentView === 'chats' && !sending) loadChats(); }, 60000);
 
@@ -5670,7 +5750,6 @@ How to add a Webhook in n8n:
         requestAnimationFrame(() => {
           try {
             if (s.fit) s.fit.fit();
-            if (s.obj) s.obj.focus();
           } catch { }
         });
       }
@@ -5684,7 +5763,6 @@ How to add a Webhook in n8n:
       requestAnimationFrame(() => {
         try {
           if (s.fit) s.fit.fit();
-          if (s.obj) s.obj.focus();
         } catch { }
       });
     }
@@ -5738,9 +5816,10 @@ How to add a Webhook in n8n:
       connectTermSession(target);
     }
 
-    function connectTermSession(target) {
+    async function connectTermSession(target) {
       const s = termSessions[target];
       if (!s.obj) return;
+      const connSeq = (s.connSeq = (s.connSeq || 0) + 1);
       clearTimeout(s.startupTimer);
       const oldSocket = s.ws;
       s.ws = null;
@@ -5758,9 +5837,23 @@ How to add a Webhook in n8n:
         placeholder.classList.add('terminal-startup-error');
         placeholder.textContent = message;
       };
+      let ticket = '';
+      try {
+        const res = await api('/api/terminal/ticket', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target }),
+        });
+        const data = await res.json();
+        if (s.connSeq !== connSeq) return;
+        if (!data.ok || !data.ticket) throw new Error(data.error || 'Could not authorize terminal session.');
+        ticket = data.ticket;
+      } catch (err) {
+        if (s.connSeq === connSeq) fail(err?.message || 'Terminal authorization failed. Check settings and select Reconnect.');
+        return;
+      }
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      let url = proto + '://' + location.host + '/ws/terminal?target=' + target;
-      if (dashToken) url += '&token=' + encodeURIComponent(dashToken);
+      const url = proto + '://' + location.host + '/ws/terminal?target=' + encodeURIComponent(target) + '&ticket=' + encodeURIComponent(ticket);
       let socket;
       try { socket = s.ws = new WebSocket(url); }
       catch { fail('Terminal transport could not connect. Select Reconnect to retry.'); return; }
@@ -5815,7 +5908,6 @@ How to add a Webhook in n8n:
       const s = termSessions[activeTermTarget];
       if (!s.obj) { initTermSession(activeTermTarget); return; }
       s.obj.clear();
-      s.obj.focus();
       connectTermSession(activeTermTarget);
     }
 
@@ -5830,7 +5922,6 @@ How to add a Webhook in n8n:
         toast('Open the Terminal tab first.');
         return;
       }
-      try { s.obj.focus(); } catch { }
       if (s.state === 'Shell ready' && s.ws?.readyState === 1) {
         try { s.ws.send(JSON.stringify({ t: 'in', d: cmd })); } catch { }
       } else {
@@ -5990,7 +6081,7 @@ How to add a Webhook in n8n:
 
     /* settings modal — real /api/config */
     async function openSettings() {
-      $('settingsModal').classList.remove('hidden');
+      openOverlay('settingsModal', closeSettings);
       showDashboardSkeleton('settingsBody', 'Loading settings', 'threads', 4);
       if ($('settingsTokenInput')) $('settingsTokenInput').value = dashToken || '';
       if ($('settingsOrKeyInput')) $('settingsOrKeyInput').value = localStorage.getItem('openrouter_api_key') || '';
@@ -6125,7 +6216,7 @@ How to add a Webhook in n8n:
       } catch { toast('✓ Voice keys saved in browser'); }
       openSettings();
     }
-    function closeSettings() { $('settingsModal').classList.add('hidden'); }
+    function closeSettings() { closeOverlay('settingsModal'); }
     function clearToken() {
       localStorage.removeItem('dash_token');
       dashToken = '';
@@ -6160,7 +6251,7 @@ How to add a Webhook in n8n:
     /* =========================================================================
        WEBSITE OS CONTROLLER (Live Customization, Copy, Slop Monster, Graphics)
        ========================================================================= */
-    let activeSiteId = 'issa-ai';
+    let activeSiteId = '';
     let activeSiteData = null;
     const websitePreview = $('wPreviewIframe');
     const websiteFrameFeedback = watchDashboardFrame(websitePreview, 'Loading website preview', 'preview');
@@ -6264,8 +6355,8 @@ How to add a Webhook in n8n:
     async function loadWebsiteOs(siteId) {
       if (!siteId && activeSiteData && hasUnsavedChanges) return;
       const requestSequence = ++websiteLoadSequence;
-      const requestedSite = siteId || activeSiteId;
-      const switchingSite = activeSiteData?.id !== requestedSite;
+      let requestedSite = siteId || activeSiteId;
+      let switchingSite = !!requestedSite && activeSiteData?.id !== requestedSite;
       const previousPreview = websitePreview.getAttribute('src');
       if (switchingSite) websiteFrameFeedback.show();
       if (!$('wAllSitesList').dataset.loaded) showDashboardSkeleton('wAllSitesList', 'Loading websites', 'cards', 2);
@@ -6273,16 +6364,34 @@ How to add a Webhook in n8n:
         // 1. Fetch site list for switcher
         const sitesRes = await api('/api/websites').then(r => r.json());
         if (requestSequence !== websiteLoadSequence) return;
-        if (sitesRes.ok && Array.isArray(sitesRes.websites)) {
-          renderSitesDropdown(sitesRes.websites);
-          renderAllSitesList(sitesRes.websites);
+        const websites = (sitesRes.ok && Array.isArray(sitesRes.websites)) ? sitesRes.websites : null;
+        if (websites) {
+          if (!requestedSite || (!siteId && !websites.some(s => s.id === requestedSite))) {
+            requestedSite = websites[0]?.id || '';
+            switchingSite = !!requestedSite && activeSiteData?.id !== requestedSite;
+          }
+          renderSitesDropdown(websites);
+          renderAllSitesList(websites);
           $('wAllSitesList').dataset.loaded = 'true';
         } else if (!$('wAllSitesList').dataset.loaded) {
           $('wAllSitesList').innerHTML = dashboardEmpty('Could not load websites.', 'Retry', 'loadWebsiteOs()');
         }
 
+        if (!requestedSite) {
+          resetEditorDraftFrame();
+          activeSiteId = '';
+          activeSiteData = null;
+          lastSavedSiteData = null;
+          hasUnsavedChanges = false;
+          websitePreview.removeAttribute('src');
+          websiteFrameFeedback.hide();
+          setWebsitePreviewStatus('No websites configured. Create a website to preview.');
+          if ($('wInspectorBreadcrumb')) $('wInspectorBreadcrumb').textContent = 'Website OS';
+          return;
+        }
+
         // 2. Fetch active website details
-        const res = await api('/api/websites/' + requestedSite).then(r => r.json());
+        const res = await api('/api/websites/' + encodeURIComponent(requestedSite)).then(r => r.json());
         if (requestSequence !== websiteLoadSequence) return;
         if (!res.ok || !res.website) {
           if (switchingSite) websiteFrameFeedback.failed('Website preview unavailable.', 'loadWebsiteOs()');
@@ -7057,7 +7166,7 @@ How to add a Webhook in n8n:
       if ($('wAssetGenStatus')) $('wAssetGenStatus').classList.add('hidden');
       if ($('wAssetTargetProductRow')) $('wAssetTargetProductRow').classList.toggle('hidden', activeSiteId !== 'tuiglo-store');
       setAssetModalProvider(currentAssetModalProvider || 'kie');
-      $('wAssetModal').classList.remove('hidden');
+      openOverlay('wAssetModal', closeAssetModal);
     }
 
     function openKieModalForProduct(slug, nameAr) {
@@ -7069,11 +7178,11 @@ How to add a Webhook in n8n:
       if ($('wAssetTargetProductRow')) $('wAssetTargetProductRow').classList.remove('hidden');
       if ($('wAssetGenStatus')) $('wAssetGenStatus').classList.add('hidden');
       setAssetModalProvider(currentAssetModalProvider || 'kie');
-      $('wAssetModal').classList.remove('hidden');
+      openOverlay('wAssetModal', closeAssetModal);
     }
 
     function closeAssetModal() {
-      $('wAssetModal').classList.add('hidden');
+      closeOverlay('wAssetModal');
     }
 
     function setAssetStylePreset(style) {
@@ -7472,11 +7581,11 @@ How to add a Webhook in n8n:
     // Modal: New Website
     function openNewSiteModal() {
       $('wNewSiteName').value = '';
-      $('wNewSiteModal').classList.remove('hidden');
+      openOverlay('wNewSiteModal', closeNewSiteModal);
     }
 
     function closeNewSiteModal() {
-      $('wNewSiteModal').classList.add('hidden');
+      closeOverlay('wNewSiteModal');
     }
 
     async function submitNewWebsite() {
@@ -7676,7 +7785,7 @@ How to add a Webhook in n8n:
             ` : ''}
             ${meta?.imageUrl ? `
               <div class="mt-2 rounded-lg overflow-hidden border border-cyan-500/40 bg-black/60 relative group">
-                <img src="${esc(meta.imageUrl)}" alt="Generated Media" class="w-full h-36 object-cover" />
+                <img src="${esc(meta.imageUrl)}" alt="${esc(meta.title || meta.prompt || 'Generated website image')}" class="w-full h-36 object-cover" />
                 <div class="p-1.5 bg-black/80 text-[10px] font-mono text-cyan-300 flex items-center justify-between">
                   <span>✨ Generated via Kie.ai</span>
                   <a href="${esc(meta.imageUrl)}" target="_blank" class="hover:underline">View full</a>
@@ -7864,7 +7973,7 @@ How to add a Webhook in n8n:
 
             appendAiChatBubble('assistant', res.message || res.explanation || '✓ Generated new high-definition media and applied it to the hero section.', {
               model,
-              imageUrl: mediaUrl
+              prompt, imageUrl: mediaUrl
             });
             showAiFeedback(`✓ New media generated and applied to ${targetKey}`);
             toast('✓ AI media generated and updated on canvas');
@@ -8143,7 +8252,7 @@ How to add a Webhook in n8n:
         if (ratioEl) ratioEl.textContent = ratio || '16:9';
 
         if (mediaCont) {
-          mediaCont.innerHTML = `<img src="${esc(imgUrl)}" alt="${esc(title || 'Inspiration')}" class="w-full h-full object-contain max-h-[460px] rounded-lg shadow-2xl transition-all" />`;
+          mediaCont.innerHTML = `<img src="${esc(imgUrl)}" alt="${esc(title || text || 'Inspiration')}" class="w-full h-full object-contain max-h-[460px] rounded-lg shadow-2xl transition-all" />`;
         }
         if (dlBtn) {
           dlBtn.href = imgUrl;
@@ -8679,7 +8788,7 @@ How to add a Webhook in n8n:
       } else if (isVideo) {
         host.innerHTML = `<video id="dStudioActiveMedia" onerror="markMediaMissing(this)" src="${esc(mediaUrl)}" controls autoplay loop class="max-w-full max-h-[460px] object-contain rounded-xl shadow-2xl transition-transform duration-200"></video>`;
       } else {
-        host.innerHTML = `<img id="dStudioActiveMedia" src="${esc(mediaUrl)}" alt="${esc(asset.prompt || 'Studio Asset')}" data-fallback="${esc(asset.originalUrl || '')}" onerror="markMediaMissing(this)" class="max-w-full max-h-[460px] object-contain rounded-xl shadow-2xl transition-transform duration-200" />`;
+        host.innerHTML = `<img id="dStudioActiveMedia" src="${esc(mediaUrl)}" alt="${esc(asset.title || asset.prompt || 'Studio image')}" data-fallback="${esc(asset.originalUrl || '')}" onerror="markMediaMissing(this)" class="max-w-full max-h-[460px] object-contain rounded-xl shadow-2xl transition-transform duration-200" />`;
       }
 
       studioZoomScale = 1.0;
@@ -8879,11 +8988,24 @@ How to add a Webhook in n8n:
         return;
       }
 
-      grid.innerHTML = items.map(item => {
+      let renderedLibItems = [];
+      renderedLibItems = items;
+      if (!grid.dataset.boundLib) {
+        grid.dataset.boundLib = '1';
+        grid.addEventListener('click', ev => {
+          const btn = ev.target.closest('[data-lib-action]');
+          if (!btn) return;
+          const act = btn.dataset.libAction;
+          if (act === 'studio') openInStudio(renderedLibItems[Number(btn.dataset.libIdx)]);
+          else if (act === 'site') useLibraryMediaInSite(btn.dataset.libSrc);
+          else if (act === 'delete') deleteMediaFromLibrary(btn.dataset.libId, ev);
+        });
+      }
+
+      grid.innerHTML = items.map((item, idx) => {
         const mediaSrc = item.url || item.localPath || (item.filename ? `/media/${item.filename}` : '') || item.originalUrl || '';
         const isVideo = item.type === 'video' || (mediaSrc && mediaSrc.endsWith('.mp4'));
         const provLabel = (item.provider || 'AI').replace('.ai', '');
-        const itemJson = esc(JSON.stringify(item));
         const jobId = String(item.requestId || item.id || item.filename || '');
         const timestamp = new Date(item.createdAt);
         const date = Number.isFinite(+timestamp) ? timestamp.toLocaleString(undefined, {
@@ -8893,10 +9015,10 @@ How to add a Webhook in n8n:
         return `
           <div class="card p-3 bg-[#0a0f12] border border-edge rounded-xl space-y-2 hover:border-slate-500 transition-all flex flex-col justify-between group shadow-lg">
             <div class="space-y-2">
-              <div class="h-44 rounded-lg bg-black/80 overflow-hidden flex items-center justify-center relative cursor-pointer" onclick='openInStudio(${itemJson})'>
+              <div class="h-44 rounded-lg bg-black/80 overflow-hidden flex items-center justify-center relative cursor-pointer" data-lib-action="studio" data-lib-idx="${idx}">
                 ${!mediaSrc ? '<span class="media-preview-missing">Preview unavailable</span>' : isVideo
             ? `<video src="${esc(mediaSrc)}" data-src="${esc(mediaSrc)}" preload="metadata" class="w-full h-full object-cover" muted loop onerror="markMediaMissing(this)" onmouseenter="previewLibraryVideo(this)" onmouseleave="this.pause()"></video>`
-            : `<img src="${esc(mediaSrc)}" alt="${esc(item.prompt || 'Generated Media')}" data-fallback="${esc(item.originalUrl || '')}" onerror="markMediaMissing(this)" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
+            : `<img src="${esc(mediaSrc)}" alt="${esc(item.title || item.prompt || 'Generated image')}" data-fallback="${esc(item.originalUrl || '')}" onerror="markMediaMissing(this)" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
           }
                 <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center pointer-events-none">
                   <span class="text-xs font-mono font-bold text-white bg-black/70 px-2.5 py-1 rounded-full border border-white/20">Open in Studio 🎨</span>
@@ -8917,11 +9039,11 @@ How to add a Webhook in n8n:
             </div>
             <div class="pt-2 border-t border-edge/50 flex items-center justify-between gap-1 text-[11px]">
               <div class="flex items-center gap-1">
-                <button onclick='openInStudio(${itemJson})' class="pillbtn !py-1 !px-2 text-cyan-300 hover:text-white" title="Open in Studio">🎨</button>
+                <button class="pillbtn !py-1 !px-2 text-cyan-300 hover:text-white" title="Open in Studio" data-lib-action="studio" data-lib-idx="${idx}">🎨</button>
                 <a href="${esc(mediaSrc)}" download target="_blank" class="pillbtn !py-1 !px-2" title="Download">⬇</a>
-                <button onclick="useLibraryMediaInSite('${esc(mediaSrc)}')" class="pillbtn !py-1 !px-2 !text-gold" title="Send to Website OS">🌐</button>
+                <button class="pillbtn !py-1 !px-2 !text-gold" title="Send to Website OS" data-lib-action="site" data-lib-src="${esc(mediaSrc)}">🌐</button>
               </div>
-              <button onclick="deleteMediaFromLibrary('${esc(item.id || item.filename)}', event)" class="pillbtn !py-1 !px-2 text-red-400 hover:!bg-red-500/20 hover:text-red-300" title="Delete">🗑</button>
+              <button class="pillbtn !py-1 !px-2 text-red-400 hover:!bg-red-500/20 hover:text-red-300" title="Delete" data-lib-action="delete" data-lib-id="${esc(item.id || item.filename)}">🗑</button>
             </div>
           </div>
         `;
@@ -8967,16 +9089,26 @@ How to add a Webhook in n8n:
           if (!res.recent.length) {
             list.innerHTML = dashboardEmpty('No design activity yet.', 'Create media', "switchDesignTab('create')");
           } else {
-            list.innerHTML = res.recent.map(item => {
+            if (!list.dataset.boundRecent) {
+              list.dataset.boundRecent = '1';
+              list.addEventListener('click', ev => {
+                const btn = ev.target.closest('[data-recent-idx]');
+                if (btn && Array.isArray(list._recentItems)) {
+                  const item = list._recentItems[Number(btn.dataset.recentIdx)];
+                  if (item) openInStudio(item);
+                }
+              });
+            }
+            list._recentItems = res.recent;
+            list.innerHTML = res.recent.map((item, idx) => {
               const mediaSrc = item.url || item.localPath || (item.filename ? `/media/${item.filename}` : '') || item.originalUrl || '';
-              const itemJson = JSON.stringify(item).replace(/"/g, '&quot;');
               return `
                 <div class="flex items-center justify-between p-2.5 rounded-lg bg-black/40 border border-edge/60 text-xs">
                   <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-md bg-black overflow-hidden flex items-center justify-center shrink-0 border border-edge">
                       ${!mediaSrc ? '<span class="media-preview-missing">Preview unavailable</span>' : item.type === 'video'
                   ? '<span class="text-xs">🎬</span>'
-                  : `<img src="${esc(mediaSrc)}" class="w-full h-full object-cover" onerror="markMediaMissing(this)" />`
+                  : `<img src="${esc(mediaSrc)}" alt="${esc(item.title || item.prompt || '')}" class="w-full h-full object-cover" onerror="markMediaMissing(this)" />`
                 }
                     </div>
                     <div class="min-w-0">
@@ -8991,7 +9123,7 @@ How to add a Webhook in n8n:
                       <p class="text-[10px] text-slate-400 break-all">Run ${esc(item.requestId || item.id || item.filename || 'ID unavailable')}</p>
                     </div>
                   </div>
-                  <button onclick='openInStudio(${itemJson})' class="pillbtn text-[10px] text-cyan-300 shrink-0 ml-2">Inspect 🎨</button>
+                  <button data-recent-idx="${idx}" class="pillbtn text-[10px] text-cyan-300 shrink-0 ml-2">Inspect 🎨</button>
                 </div>
               `;
             }).join('');

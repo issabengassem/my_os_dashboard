@@ -529,3 +529,78 @@ document.querySelectorAll('input,textarea,select').forEach(el=>{
 const modelTrigger=$('dCustomModelPicker')?.querySelector('button');
 if(modelTrigger) {modelTrigger.setAttribute('aria-haspopup','true');modelTrigger.setAttribute('aria-label','Choose generation model');}
 new MutationObserver(()=>{const t=$('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite');}}).observe(document.body,{childList:true});
+const overlayStack = [];
+const overlayInert = new Set();
+
+function isolateOverlay() {
+  for (const element of overlayInert) element.inert = false;
+  overlayInert.clear();
+  let branch = overlayStack.at(-1)?.element;
+  while (branch && branch !== document.body) {
+    for (const sibling of branch.parentElement.children) {
+      if (sibling === branch || sibling.inert) continue;
+      sibling.inert = true;
+      overlayInert.add(sibling);
+    }
+    branch = branch.parentElement;
+  }
+}
+
+function overlayControls(element) {
+  return [...element.querySelectorAll('button, a[href], input, textarea, select, summary, [tabindex]')]
+    .filter(control => control.tabIndex >= 0 && !control.matches(':disabled') &&
+      !control.closest('[inert]') && control.checkVisibility({visibilityProperty: true}));
+}
+
+function openOverlay(id, dismiss) {
+  const element = document.getElementById(id);
+  if (overlayStack.some(entry => entry.element === element)) return;
+  const trigger = document.activeElement;
+  if (id !== 'sidebar') element.classList.remove('hidden');
+  overlayStack.push({element, trigger, dismiss});
+  isolateOverlay();
+  const focusFirst = () => {
+    if (overlayStack.at(-1)?.element === element && !element.contains(document.activeElement))
+      (id === 'sidebar' ? document.getElementById('sidebarCloseBtn') : overlayControls(element)[0])?.focus();
+  };
+  focusFirst();
+  requestAnimationFrame(focusFirst);
+  if (id === 'sidebar') {
+    const delay = parseFloat(getComputedStyle(element).getPropertyValue('--motion-panel'));
+    setTimeout(() => requestAnimationFrame(focusFirst), delay);
+  }
+}
+
+function closeOverlay(id, restoreFocus = true) {
+  const index = overlayStack.findIndex(entry => entry.element.id === id);
+  if (index < 0) return;
+  const wasTop = index === overlayStack.length - 1;
+  const [{element, trigger}] = overlayStack.splice(index, 1);
+  if (id !== 'sidebar') element.classList.add('hidden');
+  isolateOverlay();
+  if (wasTop && restoreFocus) trigger?.focus({preventScroll: true});
+}
+
+document.addEventListener('keydown', event => {
+  const entry = overlayStack.at(-1);
+  if (!entry) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    entry.dismiss();
+  } else if (event.key === 'Tab') {
+    const controls = overlayControls(entry.element);
+    const edge = event.shiftKey ? controls[0] : controls.at(-1);
+    if (!controls.includes(document.activeElement) || document.activeElement === edge) {
+      event.preventDefault();
+      (event.shiftKey ? controls.at(-1) : controls[0])?.focus();
+    }
+  }
+}, true);
+
+// The backdrop is inert along with the other siblings of the drawer.
+document.addEventListener('pointerdown', event => {
+  const entry = overlayStack.at(-1);
+  if (entry?.element.id === 'sidebar' && !entry.element.contains(event.target) &&
+      event.target !== document.getElementById('menuBtn')) entry.dismiss();
+});

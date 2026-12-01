@@ -52,7 +52,14 @@ async def main():
         history_gate = await hold('**/api/chats', json={'ok': True, 'chats': chats})
         skills_gate = await hold('**/api/skills', json={'ok': True, 'skills': []})
         mem_gate = await hold('**/api/memory', json={
-            'ok': True, 'provider': 'built-in', 'files': [], 'memory': '## Schedule\nA plan',
+            'ok': True, 'provider': 'built-in',
+            'documents': {
+                'MEMORY.md': {
+                    'state': 'ready', 'content': '## Schedule\nA plan', 'bytes': 18,
+                    'revision': 'rev-1', 'readAt': 1795551765000,
+                },
+                'USER.md': {'state': 'missing'},
+            },
             'sections': [{'title': 'Schedule', 'preview': 'A plan', 'lines': 2, 'chars': 18}],
         })
         graph_gate = await hold('**/second-brain/index.html', body='<canvas></canvas>', content_type='text/html')

@@ -47,7 +47,7 @@ async def main():
 
     await page.locator('#sidebar [data-view="cron"]').click()
     await expect(page.locator('#cronJobs')).to_contain_text('Fixture job')
-    await page.locator('#cronJobs button[onclick^="triggerCron"]').click()
+    await page.locator('#cronJobs button[data-cron-action="trigger"]').click()
     await expect(page.locator('#confirmModal')).to_be_visible()
     await page.locator('#confirmYes').click()
     await expect(page.locator('#cronJobs')).to_contain_text('Test service unavailable')
@@ -56,11 +56,11 @@ async def main():
     await page.locator('#sidebar [data-view="workflows"]').click()
     await expect(page.locator('#wfGrid')).to_contain_text('Fixture workflow')
     await expect(page.locator('#wfErrorRate')).to_have_text('50%')
-    await page.locator('#wfGrid button[onclick^="openPayloadFor"]').first.click()
+    await page.locator('#wfGrid button[data-wf-action="payload"]').first.click()
     await expect(page.locator('#payloadTitle')).to_contain_text('Last execution')
     await expect(page.locator('#payloadPre')).to_contain_text('Execution 1')
     await page.locator('button[onclick="closePayloadModal()"]:visible').first.click()
-    await page.locator('#wfGrid button[onclick^="openTriggerModal"]').click()
+    await page.locator('#wfGrid button[data-wf-action="trigger"]').click()
     await expect(page.locator('#wfTriggerModal')).to_be_visible()
     await page.locator('#trigModalSubmitBtn').click()
     await expect(page.locator('#toast')).to_contain_text('Test service unavailable')
@@ -69,12 +69,12 @@ async def main():
     await expect(page.locator('#payloadPre')).to_contain_text('[redacted]')
     await expect(page.locator('#payloadPre')).not_to_contain_text('Hello from Agentic OS Dashboard')
     await page.locator('button[onclick="closePayloadModal()"]:visible').first.click()
-    await page.locator('#wfGrid button[onclick^="toggleWf"]').first.click()
+    await page.locator('#wfGrid button[data-wf-action="toggle"]').first.click()
     await page.locator('#confirmYes').click()
     await expect(page.locator('#toast')).to_contain_text('Test service unavailable')
     assert 'n8n/toggle/fixture-flow' in writes
     assert (await page.locator('#wfGrid').inner_text()).count('ACTIVE')>=1
-    await page.locator('#wfGrid button[onclick^="showInternalWfInfo"]').click()
+    await page.locator('#wfGrid button[data-wf-action="internal"]').click()
     await expect(page.locator('#payloadPre')).to_contain_text('does not have an HTTP Webhook')
     await page.screenshot(path=str(OUT/'workflows.png'))
     assert not errors,errors
